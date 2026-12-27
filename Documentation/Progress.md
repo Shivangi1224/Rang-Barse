@@ -10,7 +10,7 @@ Tracking milestones **P01–P18**.
 | P02 | Done | Graybox 30×30 m courtyard (walls, North/West balconies, stairs, central well, stage, 8 hanging cloths), `GameTuning`, New Input System map, third-person motor, over-the-shoulder camera with wall collision |
 | P03 | Done | Six-zone `ColorBody` with owned white kurta shells, `TestDummy`, pooled arcing `GulalPouch` & puff VFX (`0.45 s` cooldown), 11/11 EditMode tests |
 | P04 | Done | `PigmentLayer` grainy matte dry dust, `DripAnchor` chains for all 8 cloths & both balcony lips, pooled `Drip` with ribbon/trail & surface repaint, soft `DripTelegraph` disc (≥ 0.4 s lead), ballistic aim convergence, temporary `DebugWetKey` (`F`) & `DebugCrosshair`, 18/18 EditMode tests |
-| P05 | Not started | |
+| P05 | Done | `IPigmentTarget` interface on `ColorBody`/`PigmentLayer`, `PichkariTool` (`4 s` tank, held stream), pooled `WaterBalloon` rigidbody arc/LOS burst (self-splash enabled, `4` carried, `1.1 s` cooldown), `WellRefillZone` (`2 s` refill), `ToolController` (`1–4`, scroll, bumpers), `DebugWetKey` removed |
 | P06 | Not started | |
 | P07 | Not started | |
 | P08 | Not started | |
@@ -45,10 +45,15 @@ Tracking milestones **P01–P18**.
 - Wired all 8 hanging cloths (`Cloth_01..08` → ground, 2 anchors each) and both balcony lips (`NorthBalconyLip_01..04` and `WestBalconyLip_01..04` → cloth → ground, 3 anchors each) plus `DripSystem` in `Courtyard.unity`.
 - Fixed pouch aim convergence (ballistic arc solver targeting screen-centre raycast point), set `DebugWetKey` (`F`) to ignore `Player` layer (`45 m` range), and added temporary `DebugCrosshair` dot.
 - Added 7 EditMode tests in `PigmentAndDripTests` (18/18 EditMode tests passing).
+- Added `IPigmentTarget` interface (`ApplyPigment`, `ApplyWet`) implemented on `ColorBody` and `PigmentLayer`, and switched `GulalPouchProjectile` plus new water tools to use it.
+- Extended `GameTuning` with Pichkari, WaterBalloon, and Well parameters.
+- Added `PichkariTool` (`4 s` tank, held stream, continuous wetting and direct character hits).
+- Added pooled rigidbody `WaterBalloonProjectile`, `WaterBalloonPool`, and `WaterBalloonTool` (`1.1 s` cooldown, `4` carried, line-of-sight `OverlapSphereNonAlloc` burst that can splash the thrower).
+- Added `WellRefillZone` on `CentralWell` (`2 s` refill), `ToolType`, and `ToolController` (`1–4` keys, scroll wheel, gamepad bumpers); updated `RangBarseInput.inputactions` and `PlayerInputReader`; removed `DebugWetKey` from scene and scripts.
 
 ## Next
 
-- P04 committed and pushed to `main`. Next: begin P05.
+- P05 committed and pushed to `main`. Next: begin P06.
 
 ## Known Issues
 

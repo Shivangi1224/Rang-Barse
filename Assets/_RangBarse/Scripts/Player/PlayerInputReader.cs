@@ -19,9 +19,18 @@ namespace RangBarse.Player
         private InputAction pauseAction;
         private InputAction lockCursorAction;
         private InputAction throwAction;
+        private InputAction selectTool1Action;
+        private InputAction selectTool2Action;
+        private InputAction selectTool3Action;
+        private InputAction selectTool4Action;
+        private InputAction cycleToolPrevAction;
+        private InputAction cycleToolNextAction;
+        private InputAction scrollToolAction;
 
         private bool jumpQueued;
         private bool throwQueued;
+        private int queuedToolIndex = -1;
+        private int queuedToolCycleDelta;
         private bool isCursorLocked;
 
         /// <summary>Raised when Pause is pressed (Escape, P, or Gamepad Start).</summary>
@@ -31,6 +40,20 @@ namespace RangBarse.Player
         public Vector2 LookInput => lookAction != null ? lookAction.ReadValue<Vector2>() : Vector2.zero;
         public bool IsUsingGamepadLook => lookAction != null && lookAction.activeControl != null && lookAction.activeControl.device is Gamepad;
         public bool IsCursorLocked => isCursorLocked;
+
+        /// <summary>Returns true while Throw/Fire is held with locked cursor or on gamepad.</summary>
+        public bool IsThrowHeld
+        {
+            get
+            {
+                if (throwAction == null || !throwAction.IsPressed())
+                {
+                    return false;
+                }
+
+                return isCursorLocked || (throwAction.activeControl != null && throwAction.activeControl.device is Gamepad);
+            }
+        }
 
         /// <summary>Returns true once per Jump press and clears the queued state.</summary>
         public bool ConsumeJumpPressed()
@@ -56,6 +79,42 @@ namespace RangBarse.Player
             return true;
         }
 
+        /// <summary>Returns true once if tool key 1–4 was pressed and outputs its 0-based index.</summary>
+        public bool ConsumeSelectToolIndex(out int toolIndex)
+        {
+            if (queuedToolIndex < 0)
+            {
+                toolIndex = -1;
+                return false;
+            }
+
+            toolIndex = queuedToolIndex;
+            queuedToolIndex = -1;
+            return true;
+        }
+
+        /// <summary>Returns accumulated tool cycle delta (-1 or +1) from scroll wheel or bumpers.</summary>
+        public int ConsumeToolCycleDelta()
+        {
+            int delta = queuedToolCycleDelta;
+            queuedToolCycleDelta = 0;
+
+            if (delta == 0 && scrollToolAction != null)
+            {
+                float scrollY = scrollToolAction.ReadValue<float>();
+                if (scrollY > 0.1f)
+                {
+                    delta = -1;
+                }
+                else if (scrollY < -0.1f)
+                {
+                    delta = 1;
+                }
+            }
+
+            return delta;
+        }
+
         private void Awake()
         {
             BindActions();
@@ -68,50 +127,32 @@ namespace RangBarse.Player
                 gameplayMap.Enable();
             }
 
-            if (jumpAction != null)
-            {
-                jumpAction.performed += OnJumpPerformed;
-            }
-
-            if (pauseAction != null)
-            {
-                pauseAction.performed += OnPausePerformed;
-            }
-
-            if (lockCursorAction != null)
-            {
-                lockCursorAction.performed += OnLockCursorPerformed;
-            }
-
-            if (throwAction != null)
-            {
-                throwAction.performed += OnThrowPerformed;
-            }
+            SubscribeAction(jumpAction, OnJumpPerformed);
+            SubscribeAction(pauseAction, OnPausePerformed);
+            SubscribeAction(lockCursorAction, OnLockCursorPerformed);
+            SubscribeAction(throwAction, OnThrowPerformed);
+            SubscribeAction(selectTool1Action, OnSelectTool1);
+            SubscribeAction(selectTool2Action, OnSelectTool2);
+            SubscribeAction(selectTool3Action, OnSelectTool3);
+            SubscribeAction(selectTool4Action, OnSelectTool4);
+            SubscribeAction(cycleToolPrevAction, OnCycleToolPrev);
+            SubscribeAction(cycleToolNextAction, OnCycleToolNext);
 
             SetCursorLocked(false);
         }
 
         private void OnDisable()
         {
-            if (jumpAction != null)
-            {
-                jumpAction.performed -= OnJumpPerformed;
-            }
-
-            if (pauseAction != null)
-            {
-                pauseAction.performed -= OnPausePerformed;
-            }
-
-            if (lockCursorAction != null)
-            {
-                lockCursorAction.performed -= OnLockCursorPerformed;
-            }
-
-            if (throwAction != null)
-            {
-                throwAction.performed -= OnThrowPerformed;
-            }
+            UnsubscribeAction(jumpAction, OnJumpPerformed);
+            UnsubscribeAction(pauseAction, OnPausePerformed);
+            UnsubscribeAction(lockCursorAction, OnLockCursorPerformed);
+            UnsubscribeAction(throwAction, OnThrowPerformed);
+            UnsubscribeAction(selectTool1Action, OnSelectTool1);
+            UnsubscribeAction(selectTool2Action, OnSelectTool2);
+            UnsubscribeAction(selectTool3Action, OnSelectTool3);
+            UnsubscribeAction(selectTool4Action, OnSelectTool4);
+            UnsubscribeAction(cycleToolPrevAction, OnCycleToolPrev);
+            UnsubscribeAction(cycleToolNextAction, OnCycleToolNext);
 
             if (gameplayMap != null)
             {
@@ -136,6 +177,29 @@ namespace RangBarse.Player
             pauseAction = gameplayMap.FindAction("Pause", true);
             lockCursorAction = gameplayMap.FindAction("LockCursor", true);
             throwAction = gameplayMap.FindAction("Throw", true);
+            selectTool1Action = gameplayMap.FindAction("SelectTool1", false);
+            selectTool2Action = gameplayMap.FindAction("SelectTool2", false);
+            selectTool3Action = gameplayMap.FindAction("SelectTool3", false);
+            selectTool4Action = gameplayMap.FindAction("SelectTool4", false);
+            cycleToolPrevAction = gameplayMap.FindAction("CycleToolPrev", false);
+            cycleToolNextAction = gameplayMap.FindAction("CycleToolNext", false);
+            scrollToolAction = gameplayMap.FindAction("ScrollTool", false);
+        }
+
+        private static void SubscribeAction(InputAction action, Action<InputAction.CallbackContext> callback)
+        {
+            if (action != null)
+            {
+                action.performed += callback;
+            }
+        }
+
+        private static void UnsubscribeAction(InputAction action, Action<InputAction.CallbackContext> callback)
+        {
+            if (action != null)
+            {
+                action.performed -= callback;
+            }
         }
 
         private void OnJumpPerformed(InputAction.CallbackContext context)
@@ -164,6 +228,13 @@ namespace RangBarse.Player
                 throwQueued = true;
             }
         }
+
+        private void OnSelectTool1(InputAction.CallbackContext context) => queuedToolIndex = 0;
+        private void OnSelectTool2(InputAction.CallbackContext context) => queuedToolIndex = 1;
+        private void OnSelectTool3(InputAction.CallbackContext context) => queuedToolIndex = 2;
+        private void OnSelectTool4(InputAction.CallbackContext context) => queuedToolIndex = 3;
+        private void OnCycleToolPrev(InputAction.CallbackContext context) => queuedToolCycleDelta = -1;
+        private void OnCycleToolNext(InputAction.CallbackContext context) => queuedToolCycleDelta = 1;
 
         private void OnApplicationFocus(bool hasFocus)
         {
