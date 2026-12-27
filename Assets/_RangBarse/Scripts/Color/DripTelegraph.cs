@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace RangBarse.Color
@@ -7,8 +8,14 @@ namespace RangBarse.Color
     /// Soft ground disc shown at a drip's predicted landing point in the drip's own colour
     /// at least 0.4 s before arrival. Never uses a red warning flash.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class DripTelegraph : MonoBehaviour
     {
+        private static readonly List<DripTelegraph> activeTelegraphs = new List<DripTelegraph>(16);
+
+        /// <summary>Currently active landing telegraph discs (for AI evasion checks without FindObjectsByType).</summary>
+        public static IReadOnlyList<DripTelegraph> ActiveTelegraphs => activeTelegraphs;
+
         private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
         private static readonly int LegacyColorProperty = Shader.PropertyToID("_Color");
 
@@ -22,6 +29,9 @@ namespace RangBarse.Color
         private bool fadingOut;
         private float fadeElapsed;
         private const float FadeOutDuration = 0.25f;
+
+        public float TargetRadius => targetRadius;
+        public bool IsActiveWarning => gameObject.activeInHierarchy && !fadingOut;
 
         /// <summary>
         /// Initializes the horizontal soft disc quad once when pooled.
@@ -64,7 +74,16 @@ namespace RangBarse.Color
             fadeElapsed = 0f;
 
             gameObject.SetActive(true);
+            if (!activeTelegraphs.Contains(this))
+            {
+                activeTelegraphs.Add(this);
+            }
             ApplyVisual(0f, 0.35f);
+        }
+
+        private void OnDisable()
+        {
+            activeTelegraphs.Remove(this);
         }
 
         /// <summary>
