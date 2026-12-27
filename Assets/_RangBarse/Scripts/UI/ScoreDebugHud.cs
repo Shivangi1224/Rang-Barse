@@ -10,7 +10,7 @@ namespace RangBarse.UI
     /// </summary>
     public class ScoreDebugHud : MonoBehaviour
     {
-        [SerializeField] private bool showHud = true;
+        [SerializeField] private bool showHud;
 
         private readonly Scoreboard scoreboard = new Scoreboard();
         private readonly List<string> characterOrder = new List<string>(4);

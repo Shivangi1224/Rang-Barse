@@ -15,7 +15,7 @@ Tracking milestones **P01–P18**.
 | P07 | Done | `BucketDumpTool` (`0.7 s` windup cancelled on switch, `4.4×4.4×4.4 m` volume below/front, wakes dusty surfaces + direct-hits characters, `6 s` cooldown), tiny camera tilt on `OverTheShoulderCamera`, wired to `ToolController` slot 4 |
 | P08 | Done | Baked `Courtyard_NavMesh.asset` (`PathComplete` over both staircases), `BotPersonality` assets (`Cousin` yellow balloon kiter, `Mira` blue cloth waker, `Uncle` green balcony bucket), `BotBrain` state machine using exact same player tools/cooldowns, multi-visitor `WellRefillZone`, `MatchPhaseProvider` |
 | P09 | Done | `GameState`/`GameManager` (clean rematch reset of all pools, surfaces, zones, scores, rain, spawns), `SongDirector` (`0–45–135–180 s`, early Festival ≥ `105 s`, tool locks, `1.5×` drip speed), `ColourRainController`, `ResetPool()` on all pools |
-| P10 | Not started | |
+| P10 | Done | `UITheme` (`UIDesign.md §3.1`), `Tools/hindi_sprites.html` (Baloo 2 exporter), `AssetCredits.md`, full `1920×1080` `CanvasScaler` Match HUD (song ring, tool tray, body diagram, Joy dhol, Rang total, aim ring, hint plate, pooled max-2 toasts, bot nameplates), debug readout removed |
 | P11 | Not started | |
 | P12 | Not started | |
 | P13 | Not started | |
@@ -56,10 +56,12 @@ Tracking milestones **P01–P18**.
 - Upgraded `WellRefillZone` to support multiple simultaneous visitors and added zero-alloc active registry on `DripTelegraph` for `0.3 s` delayed bot evasion.
 - Added `GameState`/`GameManager` (`Menu`, `Dust`, `Water`, `Festival`, `Photo`, `Results`) with clean rematch reset (all pools, `PigmentLayer` surfaces, `ColorBody` zones, tool ammo/windup, scoreboard/Joy meter, rain, cached spawn transforms).
 - Added `SongDirector` enforcing `0–45 s` Dust, `45–135 s` Water, `135–180 s` Festival (early Festival at full Joy ≥ `105 s`, hard end `180 s`), `ColourRainController`, `ResetPool()` on all 5 pools, and `SetUnlockedTools(...)` on `ToolController`.
+- Added `UITheme` (`Assets/_RangBarse/Data/UITheme.asset`), `Tools/hindi_sprites.html` (Baloo 2 transparent PNG exporter), and `Documentation/AssetCredits.md`.
+- Built `1920×1080` `CanvasScaler` (`match=0.5`) Match HUD (`UISpriteFactory`, `SongRingView`, `ToolTrayView`, `BodyDiagramView`, `JoyDholView`, `AimRingView`, `HintPlateView`, `ScoreToastPool`, `BotNameplateManager`); removed `DebugCrosshair` and disabled `ScoreDebugHud` OnGUI output.
 
 ## Next
 
-- P09 committed and pushed to `main`. Next: begin P10.
+- P10 committed and pushed to `main`. Next: begin P11.
 
 ## Known Issues
 
