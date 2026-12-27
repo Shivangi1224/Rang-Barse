@@ -28,6 +28,17 @@ namespace RangBarse.Core
         [SerializeField] private float cameraCollisionBuffer = 0.1f;
         [SerializeField] private float cameraFollowSharpness = 18f;
 
+        [Header("Gulal Pouch")]
+        [SerializeField] private float pouchCooldown = 0.45f;
+        [SerializeField] private float pouchSpeed = 16f;
+        [SerializeField] private float pouchUpwardBoost = 3.2f;
+        [SerializeField] private float pouchGravity = -18f;
+        [SerializeField] private float pouchRadius = 0.14f;
+        [SerializeField] private float pouchMaxLifetime = 3.5f;
+        [SerializeField] private int pouchPoolSize = 16;
+        [SerializeField] private int puffPoolSize = 20;
+        [SerializeField] private float puffDuration = 0.45f;
+
         public float MoveSpeed => moveSpeed;
         public float TurnSpeed => turnSpeed;
         public float JumpHeight => jumpHeight;
@@ -45,5 +56,15 @@ namespace RangBarse.Core
         public float CameraCollisionRadius => cameraCollisionRadius;
         public float CameraCollisionBuffer => cameraCollisionBuffer;
         public float CameraFollowSharpness => cameraFollowSharpness;
+
+        public float PouchCooldown => pouchCooldown;
+        public float PouchSpeed => pouchSpeed;
+        public float PouchUpwardBoost => pouchUpwardBoost;
+        public float PouchGravity => pouchGravity;
+        public float PouchRadius => pouchRadius;
+        public float PouchMaxLifetime => pouchMaxLifetime;
+        public int PouchPoolSize => pouchPoolSize;
+        public int PuffPoolSize => puffPoolSize;
+        public float PuffDuration => puffDuration;
     }
 }

@@ -18,8 +18,10 @@ namespace RangBarse.Player
         private InputAction jumpAction;
         private InputAction pauseAction;
         private InputAction lockCursorAction;
+        private InputAction throwAction;
 
         private bool jumpQueued;
+        private bool throwQueued;
         private bool isCursorLocked;
 
         /// <summary>Raised when Pause is pressed (Escape, P, or Gamepad Start).</summary>
@@ -39,6 +41,18 @@ namespace RangBarse.Player
             }
 
             jumpQueued = false;
+            return true;
+        }
+
+        /// <summary>Returns true once per Throw press and clears the queued state.</summary>
+        public bool ConsumeThrowPressed()
+        {
+            if (!throwQueued)
+            {
+                return false;
+            }
+
+            throwQueued = false;
             return true;
         }
 
@@ -69,6 +83,11 @@ namespace RangBarse.Player
                 lockCursorAction.performed += OnLockCursorPerformed;
             }
 
+            if (throwAction != null)
+            {
+                throwAction.performed += OnThrowPerformed;
+            }
+
             SetCursorLocked(false);
         }
 
@@ -87,6 +106,11 @@ namespace RangBarse.Player
             if (lockCursorAction != null)
             {
                 lockCursorAction.performed -= OnLockCursorPerformed;
+            }
+
+            if (throwAction != null)
+            {
+                throwAction.performed -= OnThrowPerformed;
             }
 
             if (gameplayMap != null)
@@ -111,6 +135,7 @@ namespace RangBarse.Player
             jumpAction = gameplayMap.FindAction("Jump", true);
             pauseAction = gameplayMap.FindAction("Pause", true);
             lockCursorAction = gameplayMap.FindAction("LockCursor", true);
+            throwAction = gameplayMap.FindAction("Throw", true);
         }
 
         private void OnJumpPerformed(InputAction.CallbackContext context)
@@ -129,6 +154,14 @@ namespace RangBarse.Player
             if (!isCursorLocked)
             {
                 SetCursorLocked(true);
+            }
+        }
+
+        private void OnThrowPerformed(InputAction.CallbackContext context)
+        {
+            if (isCursorLocked || (context.control != null && context.control.device is Gamepad))
+            {
+                throwQueued = true;
             }
         }
 
