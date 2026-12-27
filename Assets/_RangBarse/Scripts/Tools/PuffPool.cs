@@ -13,7 +13,23 @@ namespace RangBarse.Tools
         [SerializeField] private Material puffMaterial;
 
         private readonly Queue<PuffVfx> available = new Queue<PuffVfx>();
+        private readonly List<PuffVfx> allInstances = new List<PuffVfx>();
         private Material runtimeMaterial;
+
+        /// <summary>Deactivates every active puff VFX and returns all instances to the queue.</summary>
+        public void ResetPool()
+        {
+            available.Clear();
+            for (int i = 0; i < allInstances.Count; i++)
+            {
+                PuffVfx v = allInstances[i];
+                if (v != null)
+                {
+                    v.gameObject.SetActive(false);
+                    available.Enqueue(v);
+                }
+            }
+        }
 
         private void Awake()
         {
@@ -69,6 +85,7 @@ namespace RangBarse.Tools
             go.transform.SetParent(transform, false);
             PuffVfx vfx = go.AddComponent<PuffVfx>();
             vfx.Initialize(mat, ReturnInstance);
+            allInstances.Add(vfx);
             available.Enqueue(vfx);
             return vfx;
         }

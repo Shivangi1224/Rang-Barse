@@ -19,8 +19,31 @@ namespace RangBarse.Color
         [SerializeField] private LayerMask bodyHitMask = ~0;
 
         private readonly Queue<Drip> available = new Queue<Drip>();
+        private readonly List<Drip> allInstances = new List<Drip>();
         private Material runtimeDripMaterial;
         private Material runtimeTrailMaterial;
+        private float globalSpeedMultiplier = 1.0f;
+
+        /// <summary>Sets the active speed multiplier (1.0 normal, 1.5 during Festival).</summary>
+        public void SetSpeedMultiplier(float multiplier)
+        {
+            globalSpeedMultiplier = Mathf.Max(0.1f, multiplier);
+        }
+
+        /// <summary>Deactivates every active drip and returns all instances to the queue.</summary>
+        public void ResetPool()
+        {
+            available.Clear();
+            for (int i = 0; i < allInstances.Count; i++)
+            {
+                Drip d = allInstances[i];
+                if (d != null)
+                {
+                    d.gameObject.SetActive(false);
+                    available.Enqueue(d);
+                }
+            }
+        }
 
         private void Awake()
         {
@@ -76,7 +99,7 @@ namespace RangBarse.Color
                 ownerId,
                 floorHeight,
                 secondsPerFloor,
-                speedMultiplier,
+                speedMultiplier * globalSpeedMultiplier,
                 minLead,
                 hitRadius,
                 telegraphRadius,
@@ -124,6 +147,7 @@ namespace RangBarse.Color
                 telegraphPool,
                 ReturnInstance);
 
+            allInstances.Add(drip);
             available.Enqueue(drip);
             return drip;
         }

@@ -15,7 +15,23 @@ namespace RangBarse.Tools
         [SerializeField] private Material pouchMaterial;
 
         private readonly Queue<GulalPouchProjectile> available = new Queue<GulalPouchProjectile>();
+        private readonly List<GulalPouchProjectile> allInstances = new List<GulalPouchProjectile>();
         private Material runtimeMaterial;
+
+        /// <summary>Deactivates every active pooled pouch and returns all instances to the queue.</summary>
+        public void ResetPool()
+        {
+            available.Clear();
+            for (int i = 0; i < allInstances.Count; i++)
+            {
+                GulalPouchProjectile p = allInstances[i];
+                if (p != null)
+                {
+                    p.gameObject.SetActive(false);
+                    available.Enqueue(p);
+                }
+            }
+        }
 
         private void Awake()
         {
@@ -82,6 +98,7 @@ namespace RangBarse.Tools
             go.transform.SetParent(transform, false);
             GulalPouchProjectile projectile = go.AddComponent<GulalPouchProjectile>();
             projectile.Initialize(mat, puffPool, ReturnInstance);
+            allInstances.Add(projectile);
             available.Enqueue(projectile);
             return projectile;
         }

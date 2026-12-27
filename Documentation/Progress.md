@@ -14,7 +14,7 @@ Tracking milestones **P01–P18**.
 | P06 | Done | Pure C# `ScoreRules`, `HitEvent`, `ScoreAward`, `CharacterScore`, `JoyMeter` (float half-step, 0–100), `Scoreboard`, temporary `ScoreDebugHud`, 14 new EditMode tests (32/32 passing) |
 | P07 | Done | `BucketDumpTool` (`0.7 s` windup cancelled on switch, `4.4×4.4×4.4 m` volume below/front, wakes dusty surfaces + direct-hits characters, `6 s` cooldown), tiny camera tilt on `OverTheShoulderCamera`, wired to `ToolController` slot 4 |
 | P08 | Done | Baked `Courtyard_NavMesh.asset` (`PathComplete` over both staircases), `BotPersonality` assets (`Cousin` yellow balloon kiter, `Mira` blue cloth waker, `Uncle` green balcony bucket), `BotBrain` state machine using exact same player tools/cooldowns, multi-visitor `WellRefillZone`, `MatchPhaseProvider` |
-| P09 | Not started | |
+| P09 | Done | `GameState`/`GameManager` (clean rematch reset of all pools, surfaces, zones, scores, rain, spawns), `SongDirector` (`0–45–135–180 s`, early Festival ≥ `105 s`, tool locks, `1.5×` drip speed), `ColourRainController`, `ResetPool()` on all pools |
 | P10 | Not started | |
 | P11 | Not started | |
 | P12 | Not started | |
@@ -54,10 +54,12 @@ Tracking milestones **P01–P18**.
 - Added `BucketDumpTool` (`0.7 s` windup cancelled on tool switch, `6 s` cooldown, `OverlapBoxNonAlloc` volume below/front, gizmo box) and subtle decaying camera tilt on `OverTheShoulderCamera`, wired to `ToolController` slot 4 in `Courtyard.unity`.
 - Baked `Courtyard_NavMesh.asset` (`PathComplete` Ground → North & West balconies via stairs) with `NavMeshBootstrap` (`[DefaultExecutionOrder(-500)]`), added `MatchPhase`/`MatchPhaseProvider`, `BotRole`, `BotState`, `BotPersonality` assets, and `BotBrain` state machine driving the exact same tool components as the player for `Cousin`, `Mira`, and `Uncle`.
 - Upgraded `WellRefillZone` to support multiple simultaneous visitors and added zero-alloc active registry on `DripTelegraph` for `0.3 s` delayed bot evasion.
+- Added `GameState`/`GameManager` (`Menu`, `Dust`, `Water`, `Festival`, `Photo`, `Results`) with clean rematch reset (all pools, `PigmentLayer` surfaces, `ColorBody` zones, tool ammo/windup, scoreboard/Joy meter, rain, cached spawn transforms).
+- Added `SongDirector` enforcing `0–45 s` Dust, `45–135 s` Water, `135–180 s` Festival (early Festival at full Joy ≥ `105 s`, hard end `180 s`), `ColourRainController`, `ResetPool()` on all 5 pools, and `SetUnlockedTools(...)` on `ToolController`.
 
 ## Next
 
-- P08 committed and pushed to `main`. Next: begin P09.
+- P09 committed and pushed to `main`. Next: begin P10.
 
 ## Known Issues
 

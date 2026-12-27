@@ -6053,6 +6053,9 @@ GameObject:
   m_Component:
   - component: {fileID: 622018454}
   - component: {fileID: 622018453}
+  - component: {fileID: 622018457}
+  - component: {fileID: 622018456}
+  - component: {fileID: 622018455}
   m_Layer: 0
   m_Name: MatchSystem
   m_TagString: Untagged
@@ -6088,6 +6091,60 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &622018455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 622018452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c2751f48ed5f694ea4bb745f8886d5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.Core.SongDirector
+  gameManager: {fileID: 622018456}
+  playerToolController: {fileID: 1240256120}
+  dripPool: {fileID: 898031577}
+  colourRain: {fileID: 622018457}
+  scoreHud: {fileID: 1988516322}
+--- !u!114 &622018456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 622018452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a05fa90195b3ba64e9ddd424646a64c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.Core.GameManager
+  startingState: 1
+  phaseProvider: {fileID: 622018453}
+  songDirector: {fileID: 622018455}
+  colourRain: {fileID: 622018457}
+  scoreHud: {fileID: 1988516322}
+  pouchPool: {fileID: 1209200422}
+  balloonPool: {fileID: 1456007957}
+  puffPool: {fileID: 754983322}
+  dripPool: {fileID: 898031577}
+  telegraphPool: {fileID: 1834768108}
+--- !u!114 &622018457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 622018452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d97bee36a2c687f4382c7ebce0b52858, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.Color.ColourRainController
+  courtyardWidth: 28
+  emitHeight: 10
+  emissionRate: 110
 --- !u!1 &642652551
 GameObject:
   m_ObjectHideFlags: 0

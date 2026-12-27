@@ -15,7 +15,29 @@ namespace RangBarse.Tools
         [SerializeField] private Material balloonMaterial;
 
         private readonly Queue<WaterBalloonProjectile> available = new Queue<WaterBalloonProjectile>();
+        private readonly List<WaterBalloonProjectile> allInstances = new List<WaterBalloonProjectile>();
         private Material runtimeMaterial;
+
+        /// <summary>Deactivates every active pooled balloon and returns all instances to the queue.</summary>
+        public void ResetPool()
+        {
+            available.Clear();
+            for (int i = 0; i < allInstances.Count; i++)
+            {
+                WaterBalloonProjectile b = allInstances[i];
+                if (b != null)
+                {
+                    Rigidbody rb = b.GetComponent<Rigidbody>();
+                    if (rb != null)
+                    {
+                        rb.linearVelocity = Vector3.zero;
+                        rb.angularVelocity = Vector3.zero;
+                    }
+                    b.gameObject.SetActive(false);
+                    available.Enqueue(b);
+                }
+            }
+        }
 
         private void Awake()
         {
@@ -93,6 +115,7 @@ namespace RangBarse.Tools
             go.transform.SetParent(transform, false);
             WaterBalloonProjectile balloon = go.AddComponent<WaterBalloonProjectile>();
             balloon.Initialize(balloonMaterial != null ? balloonMaterial : runtimeMaterial, puffPool, ReturnInstance);
+            allInstances.Add(balloon);
             available.Enqueue(balloon);
             return balloon;
         }

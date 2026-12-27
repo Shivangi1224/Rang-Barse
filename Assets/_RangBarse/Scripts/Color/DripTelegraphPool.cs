@@ -13,7 +13,23 @@ namespace RangBarse.Color
         [SerializeField] private Material telegraphMaterial;
 
         private readonly Queue<DripTelegraph> available = new Queue<DripTelegraph>();
+        private readonly List<DripTelegraph> allInstances = new List<DripTelegraph>();
         private Material runtimeMaterial;
+
+        /// <summary>Hides every active landing telegraph disc and returns all instances to the queue.</summary>
+        public void ResetPool()
+        {
+            available.Clear();
+            for (int i = 0; i < allInstances.Count; i++)
+            {
+                DripTelegraph t = allInstances[i];
+                if (t != null)
+                {
+                    t.gameObject.SetActive(false);
+                    available.Enqueue(t);
+                }
+            }
+        }
 
         private void Awake()
         {
@@ -76,6 +92,7 @@ namespace RangBarse.Color
             go.transform.SetParent(transform, false);
             DripTelegraph telegraph = go.AddComponent<DripTelegraph>();
             telegraph.Initialize(telegraphMaterial != null ? telegraphMaterial : runtimeMaterial, ReturnInstance);
+            allInstances.Add(telegraph);
             available.Enqueue(telegraph);
             return telegraph;
         }
