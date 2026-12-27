@@ -8,7 +8,7 @@ Tracking milestones **P01–P18**.
 |---|---|---|
 | P01 | Done | Git history cleaned of `Assets/SyntyStudios/`; `.gitignore`, `.gitattributes`, `LICENSE`, `GameDesign.md` updated; `Assets/_RangBarse/` structure, asmdefs, `Courtyard` and `MainMenu` scenes created |
 | P02 | Done | Graybox 30×30 m courtyard (walls, North/West balconies, stairs, central well, stage, 8 hanging cloths), `GameTuning`, New Input System map, third-person motor, over-the-shoulder camera with wall collision |
-| P03 | Not started | |
+| P03 | Done | Six-zone `ColorBody` with owned white kurta shells, `TestDummy`, pooled arcing `GulalPouch` & puff VFX (`0.45 s` cooldown), 11/11 EditMode tests |
 | P04 | Not started | |
 | P05 | Not started | |
 | P06 | Not started | |
@@ -36,10 +36,12 @@ Tracking milestones **P01–P18**.
 - Created `Assets/_RangBarse/` folders, `RangBarse.asmdef`, `RangBarse.Tests.asmdef`, `Courtyard.unity`, and `MainMenu.unity`.
 - Built 30×30 m graybox `Courtyard.unity` (ground, 8 m walls, North/West balconies with 0.72 m railings and pillars, East/South 16-step staircases, central octagonal well, stage + step, 8 hanging cloth planes, URP graybox materials).
 - Added `GameTuning` ScriptableObject (`GameTuning.asset`), `RangBarseInput.inputactions` (keyboard/mouse & gamepad, Pause on `Esc`/`P`/`Start`), `PlayerInputReader`, `ThirdPersonMotor` (`5.5 m/s`, small jump, stairs only), and `OverTheShoulderCamera` (spherecast wall collision, `Player` layer excluded).
+- Fixed P02 layout: all 8 hanging cloths raised/aligned 2.0 m in front of North/West balconies (`bottom = 2.50 m`, `top = 3.80 m`, balcony floor `4.00 m`) with 16 visible cantilever rod supports and open walkways underneath.
+- Added six-zone `ColorBody` (`BodyZone`, `RangColor`, `ZonePaintEvent`), white low-poly kurta shells on `Player` and stationary `TestDummy` (`CapsuleCollider` on root only), pooled `GulalPouch` projectile & `PuffVfx` (`0.45 s` cooldown), and 11 passing EditMode tests (`ColorBodyTests`).
 
 ## Next
 
-- P02 committed and pushed to `main`. Next: begin P03.
+- P03 committed and pushed to `main`. Next: begin P04.
 
 ## Known Issues
 
