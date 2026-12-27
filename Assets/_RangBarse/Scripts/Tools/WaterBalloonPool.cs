@@ -100,13 +100,7 @@ namespace RangBarse.Tools
                 return;
             }
 
-            Shader lit = Shader.Find("Universal Render Pipeline/Lit");
-            if (lit == null)
-            {
-                lit = Shader.Find("Standard");
-            }
-            runtimeMaterial = new Material(lit);
-            runtimeMaterial.SetFloat("_Smoothness", 0.7f);
+            Debug.LogWarning("[WaterBalloonPool] Missing balloonMaterial asset; assign a URP Lit material.", this);
         }
 
         private WaterBalloonProjectile CreateInstance()

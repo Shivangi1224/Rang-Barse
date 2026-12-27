@@ -16,6 +16,7 @@ namespace RangBarse.Color
         [SerializeField] private string initialOwnerId = "You";
         [SerializeField] private float initialDustAmount = 0.68f;
         [SerializeField] private float pulseSpeed = 2.6f;
+        [SerializeField] private Material hintMaterial;
 
         private Transform hintRing;
         private Material runtimeMat;
@@ -138,16 +139,19 @@ namespace RangBarse.Color
             Collider col = quad.GetComponent<Collider>();
             if (col != null) Destroy(col);
 
-            Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
-            if (unlit == null) unlit = Shader.Find("Unlit/Transparent");
-            runtimeMat = new Material(unlit);
-            runtimeMat.SetColor("_BaseColor", new UnityEngine.Color(0.95f, 0.63f, 0.03f, 0.24f));
-            runtimeMat.SetFloat("_Surface", 1f);
-            runtimeMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            runtimeMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            runtimeMat.SetInt("_ZWrite", 0);
-            runtimeMat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-            runtimeMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            if (hintMaterial != null)
+            {
+                runtimeMat = new Material(hintMaterial);
+            }
+            else
+            {
+                Debug.LogWarning("[GuidedFirstDrip] Missing hintMaterial asset; assign a transparent URP Unlit material.", this);
+                hintRing = quad.transform;
+                hintRing.gameObject.SetActive(false);
+                Renderer missingRend = quad.GetComponent<Renderer>();
+                if (missingRend != null) missingRend.enabled = false;
+                return;
+            }
 
             Renderer rend = quad.GetComponent<Renderer>();
             rend.sharedMaterial = runtimeMat;

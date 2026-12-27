@@ -112,23 +112,12 @@ namespace RangBarse.Color
         {
             if (dripMaterial == null && runtimeDripMaterial == null)
             {
-                Shader lit = Shader.Find("Universal Render Pipeline/Lit");
-                if (lit == null)
-                {
-                    lit = Shader.Find("Standard");
-                }
-                runtimeDripMaterial = new Material(lit);
-                runtimeDripMaterial.SetFloat("_Smoothness", 0.55f);
+                Debug.LogWarning("[DripPool] Missing dripMaterial asset; assign a URP Lit material.", this);
             }
 
             if (trailMaterial == null && runtimeTrailMaterial == null)
             {
-                Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
-                if (unlit == null)
-                {
-                    unlit = Shader.Find("Unlit/Color");
-                }
-                runtimeTrailMaterial = new Material(unlit);
+                Debug.LogWarning("[DripPool] Missing trailMaterial asset; assign a URP Unlit material.", this);
             }
         }
 

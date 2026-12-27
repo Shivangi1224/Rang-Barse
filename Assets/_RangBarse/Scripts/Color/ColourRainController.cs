@@ -11,6 +11,7 @@ namespace RangBarse.Color
         [SerializeField] private float courtyardWidth = 28f;
         [SerializeField] private float emitHeight = 10f;
         [SerializeField] private float emissionRate = 80f;
+        [SerializeField] private Material rainMaterial;
 
         private ParticleSystem rainParticles;
         private bool isRaining;
@@ -99,14 +100,14 @@ namespace RangBarse.Color
             shape.rotation = new Vector3(180f, 0f, 0f); // Emit downward
 
             var renderer = go.GetComponent<ParticleSystemRenderer>();
-            Shader unlit = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            if (unlit == null)
+            if (rainMaterial != null)
             {
-                unlit = Shader.Find("Particles/Standard Unlit");
+                renderer.sharedMaterial = rainMaterial;
             }
-            if (unlit != null)
+            else
             {
-                renderer.sharedMaterial = new Material(unlit);
+                Debug.LogWarning("[ColourRainController] Missing rainMaterial asset; assign a URP Particles/Unlit material.", this);
+                renderer.enabled = false;
             }
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;

@@ -73,3 +73,12 @@ Tracking milestones **P01–P18**.
 ## Known Issues
 
 - None yet.
+
+## Hotfix (WebGL Build)
+
+- Fixed `VisualArtFallback.cs` to verify art children have valid URP materials before hiding graybox renderers.
+- Disabled 8 non-URP (`Standard` shader) Synty props under `HaveliArtDressing` in `Courtyard.unity` and re-enabled the 8 graybox renderers.
+- Replaced all unprotected `Shader.Find` calls in 9 runtime scripts with serialized real URP material assets under `Assets/_RangBarse/Materials/` (plus `Tex_SoftDisc.png` for `Mat_DripTelegraph.mat`), and wired all 13 references in `Courtyard.unity`.
+- Added `HomeSceneLoader.cs` in `MainMenu.unity` and reordered Build Settings (`MainMenu.unity` first, `Courtyard.unity` second).
+- Locked WebGL settings in both `ProjectSettings/ProjectSettings.asset` and `Assets/Settings/Build Profiles/Web - Desktop - Release.asset`: WebGL2 (`OpenGLES3`) only, `webWasm2023 = false`, Gzip compression, Decompression Fallback on, `PROJECT:RangBarse16x9` template.
+- Rebuilt clean WebGL player into `Builds/Web` (`0` errors, `12.5 MB`, `*.unityweb`) and packaged its contents into `Builds/rang-barse-final.zip` (excluded from Git).

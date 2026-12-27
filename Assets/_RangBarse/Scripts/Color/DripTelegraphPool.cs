@@ -68,22 +68,7 @@ namespace RangBarse.Color
                 return;
             }
 
-            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (shader == null)
-            {
-                shader = Shader.Find("Unlit/Transparent");
-            }
-
-            runtimeMaterial = new Material(shader);
-            runtimeMaterial.name = "Mat_DripTelegraph_Runtime";
-            runtimeMaterial.SetTexture("_BaseMap", PigmentGrainTexture.GetSoftDiscTexture());
-            runtimeMaterial.SetFloat("_Surface", 1f); // Transparent in URP
-            runtimeMaterial.SetFloat("_Blend", 0f);   // Alpha
-            runtimeMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            runtimeMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            runtimeMaterial.SetInt("_ZWrite", 0);
-            runtimeMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-            runtimeMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            Debug.LogWarning("[DripTelegraphPool] Missing telegraphMaterial asset; assign a transparent URP Unlit material.", this);
         }
 
         private DripTelegraph CreateInstance()

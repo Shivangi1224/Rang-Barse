@@ -11,6 +11,7 @@ namespace RangBarse.Color
         [SerializeField] private float courtyardSpread = 24f;
         [SerializeField] private float maxParticles = 48;
         [SerializeField] private float emissionRate = 7f;
+        [SerializeField] private Material particleMaterial;
 
         private ParticleSystem motes;
 
@@ -68,9 +69,15 @@ namespace RangBarse.Color
             shape.scale = new Vector3(courtyardSpread, 4.5f, courtyardSpread);
 
             var rend = go.GetComponent<ParticleSystemRenderer>();
-            Shader unlit = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            if (unlit == null) unlit = Shader.Find("Particles/Standard Unlit");
-            if (unlit != null) rend.sharedMaterial = new Material(unlit);
+            if (particleMaterial != null)
+            {
+                rend.sharedMaterial = particleMaterial;
+            }
+            else
+            {
+                Debug.LogWarning("[AmbientGulalMotes] Missing particleMaterial asset; assign a URP Particles/Unlit material.", this);
+                rend.enabled = false;
+            }
             rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             rend.receiveShadows = false;
         }

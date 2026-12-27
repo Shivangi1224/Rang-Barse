@@ -267,13 +267,8 @@ namespace RangBarse.Tools
             }
             else
             {
-                Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
-                if (unlit == null)
-                {
-                    unlit = Shader.Find("Unlit/Color");
-                }
-                runtimeStreamMaterial = new Material(unlit);
-                streamLine.sharedMaterial = runtimeStreamMaterial;
+                Debug.LogWarning("[PichkariTool] Missing streamMaterial asset; assign a URP Unlit material.", this);
+                streamLine.enabled = false;
             }
 
             float width = tuning != null ? tuning.PichkariStreamWidth : 0.08f;

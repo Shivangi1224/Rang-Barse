@@ -29,7 +29,10 @@ namespace RangBarse.Color
             ApplyFallback();
         }
 
-        /// <summary>Shows the graybox renderer only when no active art child is present.</summary>
+        /// <summary>
+        /// Shows the graybox renderer when no active art child with valid URP materials is present.
+        /// Disables broken art renderers if they are missing a material or shader.
+        /// </summary>
         public void ApplyFallback()
         {
             if (fallbackRenderer == null)
@@ -37,8 +40,59 @@ namespace RangBarse.Color
                 return;
             }
 
-            bool hasArt = artChild != null && artChild.gameObject.activeInHierarchy;
-            fallbackRenderer.enabled = !hasArt;
+            bool hasValidArt = HasValidArtChild(artChild);
+            fallbackRenderer.enabled = !hasValidArt;
+        }
+
+        private static bool HasValidArtChild(Transform root)
+        {
+            if (root == null || !root.gameObject.activeInHierarchy)
+            {
+                return false;
+            }
+
+            Renderer[] renderers = root.GetComponentsInChildren<Renderer>(false);
+            if (renderers == null || renderers.Length == 0)
+            {
+                return false;
+            }
+
+            int validCount = 0;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Renderer r = renderers[i];
+                if (r == null || !r.enabled)
+                {
+                    continue;
+                }
+
+                Material[] mats = r.sharedMaterials;
+                bool ok = mats != null && mats.Length > 0;
+                if (ok)
+                {
+                    for (int m = 0; m < mats.Length; m++)
+                    {
+                        Material mat = mats[m];
+                        if (mat == null || mat.shader == null || !mat.shader.isSupported ||
+                            mat.shader.name == "Hidden/InternalErrorShader")
+                        {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (ok)
+                {
+                    validCount++;
+                }
+                else
+                {
+                    r.enabled = false;
+                }
+            }
+
+            return validCount > 0;
         }
     }
 }

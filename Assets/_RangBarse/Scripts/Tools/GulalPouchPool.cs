@@ -38,13 +38,7 @@ namespace RangBarse.Tools
             Material mat = pouchMaterial;
             if (mat == null)
             {
-                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-                if (shader == null)
-                {
-                    shader = Shader.Find("Standard");
-                }
-                runtimeMaterial = new Material(shader);
-                mat = runtimeMaterial;
+                Debug.LogWarning("[GulalPouchPool] Missing pouchMaterial asset; assign a URP Lit material.", this);
             }
 
             int count = tuning != null ? Mathf.Max(4, tuning.PouchPoolSize) : 16;

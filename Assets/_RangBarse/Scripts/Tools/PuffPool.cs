@@ -36,13 +36,7 @@ namespace RangBarse.Tools
             Material mat = puffMaterial;
             if (mat == null)
             {
-                Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-                if (shader == null)
-                {
-                    shader = Shader.Find("Unlit/Color");
-                }
-                runtimeMaterial = new Material(shader);
-                mat = runtimeMaterial;
+                Debug.LogWarning("[PuffPool] Missing puffMaterial asset; assign a URP Unlit material.", this);
             }
 
             int count = tuning != null ? Mathf.Max(4, tuning.PuffPoolSize) : 20;
