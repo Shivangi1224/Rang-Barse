@@ -18,7 +18,6 @@ namespace RangBarse.Color
         [SerializeField] private float pulseSpeed = 2.6f;
 
         private Transform hintRing;
-        private Renderer hintRenderer;
         private Material runtimeMat;
         private bool hintActive;
 
@@ -150,10 +149,10 @@ namespace RangBarse.Color
             runtimeMat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             runtimeMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
 
-            hintRenderer = quad.GetComponent<Renderer>();
-            hintRenderer.sharedMaterial = runtimeMat;
-            hintRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            hintRenderer.receiveShadows = false;
+            Renderer rend = quad.GetComponent<Renderer>();
+            rend.sharedMaterial = runtimeMat;
+            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            rend.receiveShadows = false;
             hintRing = quad.transform;
             hintRing.gameObject.SetActive(false);
         }

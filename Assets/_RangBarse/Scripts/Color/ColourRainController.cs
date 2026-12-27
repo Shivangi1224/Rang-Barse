@@ -1,4 +1,3 @@
-using RangBarse.Color;
 using UnityEngine;
 
 namespace RangBarse.Color

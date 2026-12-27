@@ -16,6 +16,7 @@ namespace RangBarse.Color
         private static readonly int LegacyColorProperty = Shader.PropertyToID("_Color");
 
         private const int MaxOverlapColliders = 16;
+        private const float RibbonTailFraction = 0.15f;
 
         private readonly List<DripAnchor> chain = new List<DripAnchor>(8);
         private readonly List<Vector3> positions = new List<Vector3>(8);
@@ -253,7 +254,7 @@ namespace RangBarse.Color
             transform.position = newPos;
             dropHead.position = newPos;
 
-            Vector3 ribbonTail = Vector3.Lerp(segStart, newPos, Mathf.Clamp01(1f - 0.85f));
+            Vector3 ribbonTail = Vector3.Lerp(segStart, newPos, RibbonTailFraction);
             ribbon.SetPosition(0, ribbonTail);
             ribbon.SetPosition(1, newPos);
 
