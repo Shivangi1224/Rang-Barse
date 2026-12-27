@@ -6,7 +6,7 @@ namespace RangBarse.UI
 {
     /// <summary>
     /// Floating world-to-screen bot nameplates (appear within 12 m, fade by 18 m).
-    /// Displays family name + 6-dot strip of zone colours with no health bar (UIDesign.md §5.4).
+    /// Displays family name + 6-dot strip of zone colours with no status bar (UIDesign.md §5.4).
     /// </summary>
     public class BotNameplateManager : MonoBehaviour
     {
@@ -29,31 +29,70 @@ namespace RangBarse.UI
         [SerializeField] private RectTransform canvasRect;
         [SerializeField] private Entry[] entries;
 
+        private System.Action<ZonePaintEvent>[] paintHandlers;
+
         public void Configure(UITheme uiTheme, Camera cam, RectTransform rootCanvas, Entry[] plateEntries)
         {
+            UnsubscribeAll();
             theme = uiTheme;
             targetCamera = cam;
             canvasRect = rootCanvas;
             entries = plateEntries;
+            SubscribeAll();
+        }
 
-            if (entries != null)
+        private void OnEnable()
+        {
+            SubscribeAll();
+        }
+
+        private void OnDisable()
+        {
+            UnsubscribeAll();
+        }
+
+        private void SubscribeAll()
+        {
+            if (entries == null || paintHandlers != null)
             {
-                for (int i = 0; i < entries.Length; i++)
+                return;
+            }
+
+            paintHandlers = new System.Action<ZonePaintEvent>[entries.Length];
+            for (int i = 0; i < entries.Length; i++)
+            {
+                Entry e = entries[i];
+                if (e != null && e.Body != null)
                 {
-                    Entry e = entries[i];
-                    if (e != null && e.Body != null)
+                    int captured = i;
+                    System.Action<ZonePaintEvent> handler = evt =>
                     {
-                        int captured = i;
-                        e.Body.OnZonePainted += evt =>
+                        if (entries != null && captured < entries.Length && entries[captured].DotPulseTimers != null)
                         {
-                            if (entries[captured].DotPulseTimers != null)
-                            {
-                                entries[captured].DotPulseTimers[(int)evt.Zone] = 0.45f;
-                            }
-                        };
-                    }
+                            entries[captured].DotPulseTimers[(int)evt.Zone] = 0.45f;
+                        }
+                    };
+                    paintHandlers[i] = handler;
+                    e.Body.OnZonePainted += handler;
                 }
             }
+        }
+
+        private void UnsubscribeAll()
+        {
+            if (entries == null || paintHandlers == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < entries.Length && i < paintHandlers.Length; i++)
+            {
+                if (entries[i] != null && entries[i].Body != null && paintHandlers[i] != null)
+                {
+                    entries[i].Body.OnZonePainted -= paintHandlers[i];
+                }
+            }
+            paintHandlers = null;
         }
 
         private void LateUpdate()

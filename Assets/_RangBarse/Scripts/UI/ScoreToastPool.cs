@@ -5,7 +5,7 @@ namespace RangBarse.UI
 {
     /// <summary>
     /// Pooled top-left score toast stack holding at most 2 visible stylish event chips.
-    /// Cloth chip + pigment pip, no floating damage numbers (UIDesign.md §4.10).
+    /// Cloth chip + pigment pip, no floating hit numbers (UIDesign.md §4.10).
     /// </summary>
     public class ScoreToastPool : MonoBehaviour
     {

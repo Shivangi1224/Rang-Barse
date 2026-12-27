@@ -27,6 +27,7 @@ namespace RangBarse.Tools
         private string lastPaintedTargetId = string.Empty;
         private float lastPaintedTime = -999f;
         private float cooldownRemaining;
+        private Action<ZonePaintEvent>[] paintHandlers;
 
         /// <summary>Raised whenever the player triggers the "Bura na mano" emote.</summary>
         public event Action<bool> OnEmotePerformed; // bool = forgivenessGranted
@@ -158,11 +159,12 @@ namespace RangBarse.Tools
 
         private void SubscribeBodies()
         {
-            if (otherBodies == null)
+            if (otherBodies == null || paintHandlers != null)
             {
                 return;
             }
 
+            paintHandlers = new Action<ZonePaintEvent>[otherBodies.Length];
             for (int i = 0; i < otherBodies.Length; i++)
             {
                 ColorBody body = otherBodies[i];
@@ -171,19 +173,34 @@ namespace RangBarse.Tools
                     continue;
                 }
 
-                body.OnZonePainted += evt =>
+                string targetId = body.CharacterId;
+                Action<ZonePaintEvent> handler = evt =>
                 {
                     if (evt.OwnerId == playerCharacterId)
                     {
-                        RecordPaintedSomeone(body.CharacterId, Time.time);
+                        RecordPaintedSomeone(targetId, Time.time);
                     }
                 };
+                paintHandlers[i] = handler;
+                body.OnZonePainted += handler;
             }
         }
 
         private void UnsubscribeBodies()
         {
-            // Anonymous handlers are scoped to the lifetime of the scene.
+            if (otherBodies == null || paintHandlers == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < otherBodies.Length && i < paintHandlers.Length; i++)
+            {
+                if (otherBodies[i] != null && paintHandlers[i] != null)
+                {
+                    otherBodies[i].OnZonePainted -= paintHandlers[i];
+                }
+            }
+            paintHandlers = null;
         }
     }
 }

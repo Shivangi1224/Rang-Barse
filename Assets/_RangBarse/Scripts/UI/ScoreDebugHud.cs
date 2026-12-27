@@ -14,6 +14,7 @@ namespace RangBarse.UI
 
         private readonly Scoreboard scoreboard = new Scoreboard();
         private readonly List<string> characterOrder = new List<string>(4);
+        private readonly System.Text.StringBuilder textBuilder = new System.Text.StringBuilder(160);
         private string cachedText = string.Empty;
         private bool isDirty = true;
 
@@ -62,17 +63,17 @@ namespace RangBarse.UI
                 characterOrder.Add(id);
             }
 
-            var sb = new System.Text.StringBuilder(160);
-            sb.AppendFormat("Joy Meter: {0:0.0} / 100\n", scoreboard.JoyMeter.Value);
+            textBuilder.Clear();
+            textBuilder.AppendFormat("Joy Meter: {0:0.0} / 100\n", scoreboard.JoyMeter.Value);
 
             for (int i = 0; i < characterOrder.Count; i++)
             {
                 string id = characterOrder[i];
                 CharacterScore s = scoreboard.Scores[id];
-                sb.AppendFormat("{0}: R {1} | Sp {2} | J {3} | St {4}\n", id, s.Rang, s.Splash, s.Joy, s.Style);
+                textBuilder.AppendFormat("{0}: R {1} | Sp {2} | J {3} | St {4}\n", id, s.Rang, s.Splash, s.Joy, s.Style);
             }
 
-            cachedText = sb.ToString();
+            cachedText = textBuilder.ToString();
         }
     }
 }

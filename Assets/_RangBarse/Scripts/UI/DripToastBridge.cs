@@ -22,16 +22,13 @@ namespace RangBarse.UI
 
         private void OnDestroy()
         {
-            if (gameManager != null)
-            {
-                gameManager.OnStateChanged -= HandleStateChanged;
-            }
+            Unsubscribe();
         }
 
         /// <summary>Wires scene references in code.</summary>
         public void Configure(ScoreToastPool pool, GameManager gm, PigmentLayer[] allSurfaces)
         {
-            if (gameManager != null) gameManager.OnStateChanged -= HandleStateChanged;
+            Unsubscribe();
             toastPool = pool;
             gameManager = gm;
             surfaces = allSurfaces;
@@ -52,6 +49,24 @@ namespace RangBarse.UI
                     PigmentLayer layer = surfaces[i];
                     if (layer == null) continue;
                     layer.OnWoken += HandleSurfaceWoken;
+                }
+            }
+        }
+
+        private void Unsubscribe()
+        {
+            if (gameManager != null)
+            {
+                gameManager.OnStateChanged -= HandleStateChanged;
+            }
+
+            if (surfaces != null)
+            {
+                for (int i = 0; i < surfaces.Length; i++)
+                {
+                    PigmentLayer layer = surfaces[i];
+                    if (layer == null) continue;
+                    layer.OnWoken -= HandleSurfaceWoken;
                 }
             }
         }
