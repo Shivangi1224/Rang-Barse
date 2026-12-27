@@ -39,6 +39,26 @@ namespace RangBarse.Core
         [SerializeField] private int puffPoolSize = 20;
         [SerializeField] private float puffDuration = 0.45f;
 
+        [Header("Dust & Wet")]
+        [SerializeField] private float pouchDustAmount = 0.34f;
+        [SerializeField] private float dustWakeThreshold = 0.5f;
+        [SerializeField] private float pichkariWetRate = 2.0f;
+        [SerializeField] private float balloonWetAmount = 1.0f;
+        [SerializeField] private float bucketWetAmount = 1.0f;
+        [SerializeField] private float debugWetAmount = 0.6f;
+
+        [Header("Drip & Telegraph")]
+        [SerializeField] private float floorHeight = 4.0f;
+        [SerializeField] private float secondsPerFloor = 0.6f;
+        [SerializeField] private float festivalDripSpeedMultiplier = 1.5f;
+        [SerializeField] private float minTelegraphLeadTime = 0.4f;
+        [SerializeField] private int dripPoolSize = 12;
+        [SerializeField] private int dripTelegraphPoolSize = 12;
+        [SerializeField] private float dripHitRadius = 0.45f;
+        [SerializeField] private float dripRibbonWidth = 0.16f;
+        [SerializeField] private float dripSplashDuration = 0.45f;
+        [SerializeField] private float telegraphDiscRadius = 0.65f;
+
         public float MoveSpeed => moveSpeed;
         public float TurnSpeed => turnSpeed;
         public float JumpHeight => jumpHeight;
@@ -66,5 +86,23 @@ namespace RangBarse.Core
         public int PouchPoolSize => pouchPoolSize;
         public int PuffPoolSize => puffPoolSize;
         public float PuffDuration => puffDuration;
+
+        public float PouchDustAmount => pouchDustAmount;
+        public float DustWakeThreshold => dustWakeThreshold;
+        public float PichkariWetRate => pichkariWetRate;
+        public float BalloonWetAmount => balloonWetAmount;
+        public float BucketWetAmount => bucketWetAmount;
+        public float DebugWetAmount => debugWetAmount;
+
+        public float FloorHeight => floorHeight;
+        public float SecondsPerFloor => secondsPerFloor;
+        public float FestivalDripSpeedMultiplier => festivalDripSpeedMultiplier;
+        public float MinTelegraphLeadTime => minTelegraphLeadTime;
+        public int DripPoolSize => dripPoolSize;
+        public int DripTelegraphPoolSize => dripTelegraphPoolSize;
+        public float DripHitRadius => dripHitRadius;
+        public float DripRibbonWidth => dripRibbonWidth;
+        public float DripSplashDuration => dripSplashDuration;
+        public float TelegraphDiscRadius => telegraphDiscRadius;
     }
 }

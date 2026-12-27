@@ -20,6 +20,8 @@ namespace RangBarse.Tools
         [SerializeField] private RangColor pouchColor = RangColor.Magenta;
         [SerializeField] private LayerMask hitMask = ~0;
         [SerializeField] private Vector3 throwOriginOffset = new Vector3(0.32f, 1.32f, 0.35f);
+        [SerializeField] private float maxAimDistance = 40f;
+        [SerializeField] private float maxFlightTime = 1.6f;
 
         private float cooldownRemaining;
 
@@ -44,17 +46,15 @@ namespace RangBarse.Tools
         }
 
         /// <summary>
-        /// Immediately spawns a release puff VFX and launches one arcing pooled gulal pouch.
+        /// Immediately spawns a release puff VFX and launches one arcing pooled gulal pouch
+        /// aimed to converge on the screen-centre target point.
         /// </summary>
         public void ThrowPouch()
         {
             cooldownRemaining = tuning.PouchCooldown;
 
             Vector3 origin = transform.TransformPoint(throwOriginOffset);
-            Vector3 forward = cameraTransform != null ? cameraTransform.forward : transform.forward;
-            forward.Normalize();
-
-            Vector3 initialVelocity = forward * tuning.PouchSpeed + Vector3.up * tuning.PouchUpwardBoost;
+            Vector3 initialVelocity = ComputeAimVelocity(origin);
 
             if (puffPool != null)
             {
@@ -62,6 +62,43 @@ namespace RangBarse.Tools
             }
 
             pouchPool.Launch(origin, initialVelocity, pouchColor, ownerId, transform, hitMask);
+        }
+
+        private Vector3 ComputeAimVelocity(Vector3 origin)
+        {
+            if (cameraTransform == null)
+            {
+                return transform.forward.normalized * tuning.PouchSpeed + Vector3.up * tuning.PouchUpwardBoost;
+            }
+
+            Vector3 camOrigin = cameraTransform.position;
+            Vector3 camForward = cameraTransform.forward;
+            Vector3 aimPoint = camOrigin + camForward * maxAimDistance;
+
+            if (Physics.Raycast(camOrigin, camForward, out RaycastHit hit, maxAimDistance, hitMask, QueryTriggerInteraction.Ignore))
+            {
+                if (!hit.collider.transform.IsChildOf(transform))
+                {
+                    aimPoint = hit.point;
+                }
+            }
+
+            Vector3 toTarget = aimPoint - origin;
+            Vector3 horizontal = new Vector3(toTarget.x, 0f, toTarget.z);
+            float horizontalDist = horizontal.magnitude;
+
+            if (horizontalDist < 0.05f)
+            {
+                return toTarget.normalized * tuning.PouchSpeed;
+            }
+
+            float speed = Mathf.Max(1f, tuning.PouchSpeed);
+            float flightTime = Mathf.Clamp(horizontalDist / speed, 0.08f, maxFlightTime);
+            float vx = toTarget.x / flightTime;
+            float vz = toTarget.z / flightTime;
+            float vy = (toTarget.y - 0.5f * tuning.PouchGravity * flightTime * flightTime) / flightTime;
+
+            return new Vector3(vx, vy, vz);
         }
     }
 }

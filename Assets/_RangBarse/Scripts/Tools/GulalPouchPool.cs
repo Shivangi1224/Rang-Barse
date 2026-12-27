@@ -70,8 +70,9 @@ namespace RangBarse.Tools
             float gravity = tuning != null ? tuning.PouchGravity : -18f;
             float radius = tuning != null ? tuning.PouchRadius : 0.14f;
             float lifetime = tuning != null ? tuning.PouchMaxLifetime : 3.5f;
+            float dustAmount = tuning != null ? tuning.PouchDustAmount : 0.34f;
 
-            projectile.Launch(startPosition, initialVelocity, gravity, radius, lifetime, color, ownerId, throwerRoot, hitMask);
+            projectile.Launch(startPosition, initialVelocity, gravity, radius, lifetime, dustAmount, color, ownerId, throwerRoot, hitMask);
             return projectile;
         }
 

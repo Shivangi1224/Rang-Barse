@@ -22,6 +22,7 @@ namespace RangBarse.Tools
         private float radius;
         private float lifetime;
         private float elapsed;
+        private float dustAmount;
         private RangColor rangColor;
         private string ownerId;
         private Transform ignoredRoot;
@@ -64,6 +65,7 @@ namespace RangBarse.Tools
             float gravityAcceleration,
             float castRadius,
             float maxLifetime,
+            float pouchDustAmount,
             RangColor color,
             string throwerId,
             Transform throwerRoot,
@@ -74,6 +76,7 @@ namespace RangBarse.Tools
             gravity = gravityAcceleration;
             radius = castRadius;
             lifetime = maxLifetime;
+            dustAmount = pouchDustAmount;
             elapsed = 0f;
             rangColor = color;
             ownerId = throwerId;
@@ -127,6 +130,14 @@ namespace RangBarse.Tools
                         if (body != null)
                         {
                             body.PaintAtWorldPoint(hit.point, rangColor, ownerId);
+                        }
+                        else
+                        {
+                            PigmentLayer layer = hit.collider.GetComponentInParent<PigmentLayer>();
+                            if (layer != null)
+                            {
+                                layer.AddDust(dustAmount, rangColor, ownerId);
+                            }
                         }
 
                         Release(hit.point, true);
