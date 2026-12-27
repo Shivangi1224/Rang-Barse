@@ -14,9 +14,9 @@ namespace RangBarse.Core
     /// </summary>
     public class SongDirector : MonoBehaviour
     {
-        public const float DustEndSeconds = 45f;
-        public const float WaterEndSeconds = 135f;
-        public const float EarlyFestivalMinSeconds = 105f;
+        public const float DustEndSeconds = 10f;
+        public const float WaterEndSeconds = 60f;
+        public const float EarlyFestivalMinSeconds = 60f;
         public const float MatchEndSeconds = 180f;
         public const float PhotoDurationSeconds = 3.5f;
         public const float FestivalDripSpeedMultiplier = 1.5f;

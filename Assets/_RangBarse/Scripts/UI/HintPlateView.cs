@@ -12,11 +12,11 @@ namespace RangBarse.UI
     {
         private const float AutoHideSeconds = 9.0f;
 
-        private const string DustStartHint = "Dust cloth & stone — throw powder now!";
-        private const string DustFollowupHint = "Hit cloth & balconies to set up big drips!";
-        private const string WaterStartHint = "Wake the dust — spray cloth or toss a balloon!";
-        private const string WaterBalloonHint = "Toss balloons up high — the well refills you!";
-        private const string FestivalStartHint = "Festival! Drips fall faster — paint everyone!";
+        private const string DustStartHint = "Throw dry colour (1) onto the hanging cloths!";
+        private const string DustFollowupHint = "Dust is waiting — Stream (2) & Balloon (3) unlock soon!";
+        private const string WaterStartHint = "Press 2 (Stream) or 3 (Balloon) to wet the cloth!";
+        private const string WaterBalloonHint = "Wet dusty cloth & balconies to make colourful drips fall!";
+        private const string FestivalStartHint = "Press 4 (Bucket)! Drips fall faster — soak everyone!";
 
         [SerializeField] private UITheme theme;
         [SerializeField] private GameManager gameManager;
@@ -77,12 +77,12 @@ namespace RangBarse.UI
                 }
 
                 float elapsed = songDirector != null ? songDirector.MatchElapsedSeconds : 0f;
-                if (state == GameState.Dust && !dustFollowupShown && elapsed >= 8.0f)
+                if (state == GameState.Dust && !dustFollowupShown && elapsed >= 5.0f)
                 {
                     dustFollowupShown = true;
                     ShowHint(DustFollowupHint);
                 }
-                else if (state == GameState.Water && !waterBalloonShown && elapsed >= 53.0f)
+                else if (state == GameState.Water && !waterBalloonShown && elapsed >= 18.0f)
                 {
                     waterBalloonShown = true;
                     ShowHint(WaterBalloonHint);
