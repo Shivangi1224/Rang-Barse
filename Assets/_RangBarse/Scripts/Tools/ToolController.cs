@@ -18,12 +18,33 @@ namespace RangBarse.Tools
         [SerializeField] private BucketDumpTool bucketDumpTool;
         [SerializeField] private ToolType startingTool = ToolType.Pouch;
 
+        private readonly bool[] unlockedTools = { true, true, true, true };
         private ToolType activeTool;
 
         /// <summary>Raised whenever the active tool slot changes.</summary>
         public event Action<ToolType> OnToolChanged;
 
         public ToolType ActiveTool => activeTool;
+
+        /// <summary>Returns whether the given tool slot is currently unlocked by the match phase.</summary>
+        public bool IsToolUnlocked(ToolType tool)
+        {
+            return unlockedTools[(int)tool];
+        }
+
+        /// <summary>Locks or unlocks tool slots for the player and falls back to Pouch if active tool becomes locked.</summary>
+        public void SetUnlockedTools(bool pouch, bool pichkari, bool balloon, bool bucket)
+        {
+            unlockedTools[(int)ToolType.Pouch] = pouch;
+            unlockedTools[(int)ToolType.Pichkari] = pichkari;
+            unlockedTools[(int)ToolType.WaterBalloon] = balloon;
+            unlockedTools[(int)ToolType.Bucket] = bucket;
+
+            if (!IsToolUnlocked(activeTool))
+            {
+                SelectTool(ToolType.Pouch, true);
+            }
+        }
 
         private void Start()
         {
@@ -46,18 +67,30 @@ namespace RangBarse.Tools
             int cycleDelta = inputReader.ConsumeToolCycleDelta();
             if (cycleDelta != 0)
             {
-                int next = ((int)activeTool + cycleDelta) % ToolCount;
-                if (next < 0)
+                for (int step = 1; step <= ToolCount; step++)
                 {
-                    next += ToolCount;
+                    int next = ((int)activeTool + cycleDelta * step) % ToolCount;
+                    if (next < 0)
+                    {
+                        next += ToolCount;
+                    }
+                    if (IsToolUnlocked((ToolType)next))
+                    {
+                        SelectTool((ToolType)next);
+                        break;
+                    }
                 }
-                SelectTool((ToolType)next);
             }
         }
 
-        /// <summary>Switches to the specified tool slot and activates only that tool.</summary>
+        /// <summary>Switches to the specified tool slot (if unlocked) and activates only that tool.</summary>
         public void SelectTool(ToolType tool, bool forceNotify = false)
         {
+            if (!IsToolUnlocked(tool))
+            {
+                return;
+            }
+
             if (!forceNotify && activeTool == tool)
             {
                 return;
