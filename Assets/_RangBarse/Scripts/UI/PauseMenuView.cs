@@ -1,3 +1,4 @@
+using RangBarse.Audio;
 using RangBarse.Core;
 using RangBarse.Player;
 using UnityEngine;
@@ -30,6 +31,14 @@ namespace RangBarse.UI
         [SerializeField] private Button startAgainButton;
         [SerializeField] private Slider musicSlider;
         [SerializeField] private Slider effectsSlider;
+        [SerializeField] private AudioManager audioManager;
+
+        /// <summary>Assigns the AudioManager controlled by the Music and Effects sliders.</summary>
+        public void SetAudioManager(AudioManager manager)
+        {
+            audioManager = manager;
+            OnVolumeChanged(0f);
+        }
 
         private bool isPaused;
 
@@ -212,10 +221,17 @@ namespace RangBarse.UI
 
         private void OnVolumeChanged(float value)
         {
-            // Keep overall AudioListener volume responsive until dedicated mixer groups are authored.
             float m = musicSlider != null ? musicSlider.value : 1f;
             float e = effectsSlider != null ? effectsSlider.value : 1f;
-            AudioListener.volume = Mathf.Clamp01(Mathf.Max(m, e));
+            if (audioManager != null)
+            {
+                audioManager.SetMusicVolume(m);
+                audioManager.SetEffectsVolume(e);
+            }
+            else
+            {
+                AudioListener.volume = Mathf.Clamp01(Mathf.Max(m, e));
+            }
         }
 
         private void WireListeners()
