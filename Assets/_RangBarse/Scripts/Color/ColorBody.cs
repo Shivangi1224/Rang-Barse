@@ -6,7 +6,7 @@ namespace RangBarse.Color
     /// <summary>
     /// Tracks six paintable body zones (each starting white) and tints their kurta shell renderers.
     /// </summary>
-    public class ColorBody : MonoBehaviour
+    public class ColorBody : MonoBehaviour, IPigmentTarget
     {
         private const int ZoneCount = 6;
         private const float HeadThresholdY = 1.42f;
@@ -93,6 +93,19 @@ namespace RangBarse.Color
             BodyZone zone = SelectZone(localHit);
             PaintZone(zone, color, ownerId);
             return zone;
+        }
+
+        /// <inheritdoc />
+        public void ApplyPigment(Vector3 worldHitPoint, float dustAmount, RangColor color, string ownerId)
+        {
+            PaintAtWorldPoint(worldHitPoint, color, ownerId);
+        }
+
+        /// <inheritdoc />
+        public bool ApplyWet(float amount)
+        {
+            // Water does not wash colour off and does not wake characters.
+            return false;
         }
 
         /// <summary>

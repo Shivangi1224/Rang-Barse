@@ -8,7 +8,7 @@ namespace RangBarse.Color
     /// Holds dry dust state on a surface (amount 0..1, one colour, one owner) and wakes
     /// into a single drip when wetness reaches the threshold defined in <see cref="GameTuning"/>.
     /// </summary>
-    public class PigmentLayer : MonoBehaviour
+    public class PigmentLayer : MonoBehaviour, IPigmentTarget
     {
         public const float DefaultWakeThreshold = 0.5f;
 
@@ -131,6 +131,18 @@ namespace RangBarse.Color
             }
 
             return true;
+        }
+
+        /// <inheritdoc />
+        public void ApplyPigment(Vector3 worldHitPoint, float dustAmount, RangColor color, string ownerId)
+        {
+            AddDust(dustAmount, color, ownerId);
+        }
+
+        /// <inheritdoc />
+        public bool ApplyWet(float amount)
+        {
+            return Wet(amount);
         }
 
         /// <summary>

@@ -24,8 +24,16 @@ namespace RangBarse.Tools
         [SerializeField] private float maxFlightTime = 1.6f;
 
         private float cooldownRemaining;
+        private bool isToolActive = true;
 
         public float CooldownRemaining => cooldownRemaining;
+        public bool IsToolActive => isToolActive;
+
+        /// <summary>Enables or disables throwing for this tool slot.</summary>
+        public void SetToolActive(bool active)
+        {
+            isToolActive = active;
+        }
 
         private void Update()
         {
@@ -34,7 +42,7 @@ namespace RangBarse.Tools
                 cooldownRemaining = Mathf.Max(0f, cooldownRemaining - Time.deltaTime);
             }
 
-            if (tuning == null || inputReader == null || pouchPool == null)
+            if (tuning == null || inputReader == null || pouchPool == null || !isToolActive)
             {
                 return;
             }

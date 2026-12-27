@@ -126,18 +126,10 @@ namespace RangBarse.Tools
                 {
                     if (ignoredRoot == null || !hit.collider.transform.IsChildOf(ignoredRoot))
                     {
-                        ColorBody body = hit.collider.GetComponentInParent<ColorBody>();
-                        if (body != null)
+                        IPigmentTarget target = hit.collider.GetComponentInParent<IPigmentTarget>();
+                        if (target != null)
                         {
-                            body.PaintAtWorldPoint(hit.point, rangColor, ownerId);
-                        }
-                        else
-                        {
-                            PigmentLayer layer = hit.collider.GetComponentInParent<PigmentLayer>();
-                            if (layer != null)
-                            {
-                                layer.AddDust(dustAmount, rangColor, ownerId);
-                            }
+                            target.ApplyPigment(hit.point, dustAmount, rangColor, ownerId);
                         }
 
                         Release(hit.point, true);

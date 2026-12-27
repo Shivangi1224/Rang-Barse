@@ -59,6 +59,25 @@ namespace RangBarse.Core
         [SerializeField] private float dripSplashDuration = 0.45f;
         [SerializeField] private float telegraphDiscRadius = 0.65f;
 
+        [Header("Pichkari")]
+        [SerializeField] private float pichkariTankSeconds = 4.0f;
+        [SerializeField] private float pichkariRange = 16.0f;
+        [SerializeField] private float pichkariStreamWidth = 0.08f;
+        [SerializeField] private float pichkariHitRadius = 0.14f;
+        [SerializeField] private float pichkariCharacterPaintInterval = 0.18f;
+
+        [Header("Water Balloon")]
+        [SerializeField] private float balloonCooldown = 1.1f;
+        [SerializeField] private int balloonMaxCarried = 4;
+        [SerializeField] private float balloonSpeed = 14.5f;
+        [SerializeField] private float balloonRadius = 0.16f;
+        [SerializeField] private float balloonBurstRadius = 3.2f;
+        [SerializeField] private float balloonMaxLifetime = 4.0f;
+        [SerializeField] private int balloonPoolSize = 10;
+
+        [Header("Well")]
+        [SerializeField] private float wellRefillDuration = 2.0f;
+
         public float MoveSpeed => moveSpeed;
         public float TurnSpeed => turnSpeed;
         public float JumpHeight => jumpHeight;
@@ -104,5 +123,21 @@ namespace RangBarse.Core
         public float DripRibbonWidth => dripRibbonWidth;
         public float DripSplashDuration => dripSplashDuration;
         public float TelegraphDiscRadius => telegraphDiscRadius;
+
+        public float PichkariTankSeconds => pichkariTankSeconds;
+        public float PichkariRange => pichkariRange;
+        public float PichkariStreamWidth => pichkariStreamWidth;
+        public float PichkariHitRadius => pichkariHitRadius;
+        public float PichkariCharacterPaintInterval => pichkariCharacterPaintInterval;
+
+        public float BalloonCooldown => balloonCooldown;
+        public int BalloonMaxCarried => balloonMaxCarried;
+        public float BalloonSpeed => balloonSpeed;
+        public float BalloonRadius => balloonRadius;
+        public float BalloonBurstRadius => balloonBurstRadius;
+        public float BalloonMaxLifetime => balloonMaxLifetime;
+        public int BalloonPoolSize => balloonPoolSize;
+
+        public float WellRefillDuration => wellRefillDuration;
     }
 }
