@@ -1,5 +1,7 @@
 # Rang Barse — Complete UI Design
 
+> **Shipped-Build Alignment Note:** [Rules.md](Rules.md) overrides this document wherever they differ. In the shipped build: per-colour stat meanings, roles, NPC crowd, and water washing off are **cut**; Devanagari Hindi is rendered **exclusively** as transparent PNG sprites via `Tools/hindi_sprites.html` (never TextMeshPro); Pause Hindi is locked to `एक साँस`; sensitivity and UI-scale sliders are deferred.
+
 **Product:** Rang Barse  
 **Festival:** Holi  
 **Platform:** Unity (URP), third-person courtyard, 1 player + 3 bots  

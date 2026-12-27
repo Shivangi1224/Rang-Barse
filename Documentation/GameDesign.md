@@ -1,5 +1,7 @@
 # Rang Barse — Complete Design Bible
 
+> **Shipped-Build Alignment Note:** [Rules.md](Rules.md) overrides this document wherever they differ. In the shipped build: multiplayer, roles, NPC crowd/gossip, per-colour stat effects, dominant-colour transformations, water washing colour off, and mantling are **cut**; drip scoring is `20 / 25 / 30` for `1 / 2 / 3+` surfaces; song phases are `0–45` Dust, `45–135` Water, `135–180` Festival (early Festival at full Joy never before `105 s`, hard end `180 s`); Devanagari uses transparent PNG sprites only.
+
 **Game title:** Rang Barse  
 **Festival:** Holi (Festival of Colors)  
 **Engine:** Unity (Unity Hub + Unity Editor) + Antigravity  

@@ -22,8 +22,8 @@ Tracking milestones **P01–P18**.
 | P14 | Done | Warm morning lighting & exponential fog, restrained URP `Bloom` + `ColorAdjustments` (`Courtyard_VolumeProfile.asset`), `AmbientGulalMotes`, 3-layer phase-reactive `AudioManager` + SFX slots (awaiting user-supplied audio files), `UIButtonSquash` on all 16 buttons |
 | P15 | Done | `GuidedFirstDrip` (pre-dusted `Cloth_02` + soft pulsing glow), `DripToastBridge` (`"Cloth drip ×2"`, `"Balcony drip ×3"`, `"Style ×2"`), tuned `GameTuning.asset` from 5-match simulation (`pouchSpeed=18`, `pichkariRange=18`, `balloonBurstRadius=3.6`, `bucketHalfExt=2.5`, `secondsPerFloor=0.55`) |
 | P16 | Done | Shadow/particle pass trimmed (`112` small casters off, `shadowDistance=28`, rain `260`, motes `48`), custom 16:9 WebGL template `RangBarse16x9` with Fullscreen button, WebGL PlayerSettings (`Gzip`, decompression fallback, `stripEngineCode`, `Medium` stripping) |
-| P17 | Not started | |
-| P18 | Not started | |
+| P17 | Done | Code audit & cleanup: fixed comment terms, proper event unsubscribes (`EmoteController`, `BotNameplateManager`, `DripToastBridge`), removed unused field/using, named ribbon constant, reused `StringBuilder` |
+| P18 | Done | Final `README.md` (play link slot, Mermaid architecture, Synty licence note, honest Google Antigravity AI disclosure), aligned `GameDesign.md`/`UIDesign.md` shipped notes, finalised `AssetCredits.md` |
 
 ## Done
 
@@ -64,10 +64,11 @@ Tracking milestones **P01–P18**.
 - Added warm morning lighting, soft exponential fog, restrained URP `Bloom` + `ColorAdjustments` (`Courtyard_VolumeProfile.asset`), `AmbientGulalMotes`, 3-layer `AudioManager` (wired to Pause Music & Effects sliders, awaiting user-supplied audio clips), and `UIButtonSquash` on all 16 buttons.
 - Added `GuidedFirstDrip` (pre-dusted `Cloth_02` with soft pulsing guide glow), `DripToastBridge` (explanatory drip/Festival toasts), and balanced `GameTuning.asset` from 5 simulated full matches.
 - Optimized shadow/particle costs (`112` small beads/mounds shadows off, `shadowDistance=28`, rain `260`, motes `48`), added `Assets/WebGLTemplates/RangBarse16x9/index.html`, and configured WebGL Player Settings (`Gzip`, decompression fallback, `stripEngineCode`, `Medium` stripping).
+- Completed P17 code cleanup (event unsubscribes, forbidden-term comments, unused field/using, ribbon constant, reused `StringBuilder`) and P18 documentation (`README.md`, `AssetCredits.md`, shipped-build alignment notes in `GameDesign.md` and `UIDesign.md`).
 
 ## Next
 
-- P16 committed and pushed to `main`. Next: verify finished `Builds/Web` output and begin P17.
+- All milestones **P01–P18** complete. Remaining manual steps: drop in user-supplied audio clips + Hindi PNG sprites, capture screenshots/GIF into `Documentation/Media/`, and re-run EditMode tests once the WebGL build finishes.
 
 ## Known Issues
 
