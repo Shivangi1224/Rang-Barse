@@ -9,7 +9,7 @@ Tracking milestones **P01–P18**.
 | P01 | Done | Git history cleaned of `Assets/SyntyStudios/`; `.gitignore`, `.gitattributes`, `LICENSE`, `GameDesign.md` updated; `Assets/_RangBarse/` structure, asmdefs, `Courtyard` and `MainMenu` scenes created |
 | P02 | Done | Graybox 30×30 m courtyard (walls, North/West balconies, stairs, central well, stage, 8 hanging cloths), `GameTuning`, New Input System map, third-person motor, over-the-shoulder camera with wall collision |
 | P03 | Done | Six-zone `ColorBody` with owned white kurta shells, `TestDummy`, pooled arcing `GulalPouch` & puff VFX (`0.45 s` cooldown), 11/11 EditMode tests |
-| P04 | Not started | |
+| P04 | Done | `PigmentLayer` grainy matte dry dust, `DripAnchor` chains for all 8 cloths & both balcony lips, pooled `Drip` with ribbon/trail & surface repaint, soft `DripTelegraph` disc (≥ 0.4 s lead), ballistic aim convergence, temporary `DebugWetKey` (`F`) & `DebugCrosshair`, 18/18 EditMode tests |
 | P05 | Not started | |
 | P06 | Not started | |
 | P07 | Not started | |
@@ -38,10 +38,17 @@ Tracking milestones **P01–P18**.
 - Added `GameTuning` ScriptableObject (`GameTuning.asset`), `RangBarseInput.inputactions` (keyboard/mouse & gamepad, Pause on `Esc`/`P`/`Start`), `PlayerInputReader`, `ThirdPersonMotor` (`5.5 m/s`, small jump, stairs only), and `OverTheShoulderCamera` (spherecast wall collision, `Player` layer excluded).
 - Fixed P02 layout: all 8 hanging cloths raised/aligned 2.0 m in front of North/West balconies (`bottom = 2.50 m`, `top = 3.80 m`, balcony floor `4.00 m`) with 16 visible cantilever rod supports and open walkways underneath.
 - Added six-zone `ColorBody` (`BodyZone`, `RangColor`, `ZonePaintEvent`), white low-poly kurta shells on `Player` and stationary `TestDummy` (`CapsuleCollider` on root only), pooled `GulalPouch` projectile & `PuffVfx` (`0.45 s` cooldown), and 11 passing EditMode tests (`ColorBodyTests`).
+- Extended `GameTuning` with dust/wet/drip/telegraph parameters (`0.34` pouch dust, `0.5` wake threshold, `0.6 s` per `4.0 m` floor, `1.5×` Festival multiplier, `0.4 s` min telegraph lead).
+- Added `PigmentLayer`, `PigmentWakeEvent`, `PigmentGrainTexture`, `Tex_PigmentGrain.png`, and `Mat_PigmentDust.mat`; wired `GulalPouchProjectile`/`GulalPouchPool` to deposit `0.34` dust on `PigmentLayer` hits.
+- Added `DripAnchor` (with directional gizmos), `DripPath`, pooled `Drip` (ribbon + trail, surface repaint, single-hit `ColorBody` paint, ground splash), and `DripPool`.
+- Added pooled `DripTelegraph` and `DripTelegraphPool` (soft colour-matched ground disc, no red flash, first segment lengthened when fall < `0.4 s`).
+- Wired all 8 hanging cloths (`Cloth_01..08` → ground, 2 anchors each) and both balcony lips (`NorthBalconyLip_01..04` and `WestBalconyLip_01..04` → cloth → ground, 3 anchors each) plus `DripSystem` in `Courtyard.unity`.
+- Fixed pouch aim convergence (ballistic arc solver targeting screen-centre raycast point), set `DebugWetKey` (`F`) to ignore `Player` layer (`45 m` range), and added temporary `DebugCrosshair` dot.
+- Added 7 EditMode tests in `PigmentAndDripTests` (18/18 EditMode tests passing).
 
 ## Next
 
-- P03 committed and pushed to `main`. Next: begin P04.
+- P04 committed and pushed to `main`. Next: begin P05.
 
 ## Known Issues
 
