@@ -69,3 +69,5 @@ crashlytics-build.properties
 # Paid / Asset Store packs (excluded from public repo)
 Assets/SyntyStudios/
 Assets/SyntyStudios.meta
+
+Documentation/
