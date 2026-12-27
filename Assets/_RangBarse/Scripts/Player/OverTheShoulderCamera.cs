@@ -18,6 +18,19 @@ namespace RangBarse.Player
         private float yaw;
         private float pitch;
         private float currentDistance;
+        private float tiltDegrees;
+        private float tiltElapsed;
+        private float tiltDuration;
+
+        /// <summary>
+        /// Triggers a subtle decaying pitch tilt (used by BucketDump).
+        /// </summary>
+        public void TriggerTilt(float degrees, float duration)
+        {
+            tiltDegrees = degrees;
+            tiltDuration = Mathf.Max(0.05f, duration);
+            tiltElapsed = 0f;
+        }
 
         private void Start()
         {
@@ -67,7 +80,19 @@ namespace RangBarse.Player
 
         private void UpdateCameraTransform(float dt)
         {
-            Quaternion orbitRotation = Quaternion.Euler(pitch, yaw, 0f);
+            float tiltOffset = 0f;
+            if (tiltDuration > 0f)
+            {
+                tiltElapsed += dt;
+                float u = Mathf.Clamp01(tiltElapsed / tiltDuration);
+                tiltOffset = Mathf.Sin(u * Mathf.PI) * tiltDegrees;
+                if (u >= 1f)
+                {
+                    tiltDuration = 0f;
+                }
+            }
+
+            Quaternion orbitRotation = Quaternion.Euler(pitch + tiltOffset, yaw, 0f);
             Vector3 pivot = target.position + Vector3.up * tuning.CameraHeightOffset;
             Vector3 shoulder = orbitRotation * (Vector3.right * tuning.CameraShoulderOffset);
             Vector3 desiredOffset = orbitRotation * (Vector3.back * tuning.CameraDistance);

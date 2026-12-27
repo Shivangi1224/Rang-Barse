@@ -15,6 +15,7 @@ namespace RangBarse.Tools
         [SerializeField] private GulalPouchThrower pouchThrower;
         [SerializeField] private PichkariTool pichkariTool;
         [SerializeField] private WaterBalloonTool waterBalloonTool;
+        [SerializeField] private BucketDumpTool bucketDumpTool;
         [SerializeField] private ToolType startingTool = ToolType.Pouch;
 
         private ToolType activeTool;
@@ -83,6 +84,11 @@ namespace RangBarse.Tools
             if (waterBalloonTool != null)
             {
                 waterBalloonTool.SetToolActive(activeTool == ToolType.WaterBalloon);
+            }
+
+            if (bucketDumpTool != null)
+            {
+                bucketDumpTool.SetToolActive(activeTool == ToolType.Bucket);
             }
 
             OnToolChanged?.Invoke(activeTool);

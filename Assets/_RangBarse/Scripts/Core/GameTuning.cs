@@ -78,6 +78,15 @@ namespace RangBarse.Core
         [Header("Well")]
         [SerializeField] private float wellRefillDuration = 2.0f;
 
+        [Header("Bucket Dump")]
+        [SerializeField] private float bucketCooldown = 6.0f;
+        [SerializeField] private float bucketWindup = 0.7f;
+        [SerializeField] private float bucketVolumeForwardOffset = 2.0f;
+        [SerializeField] private float bucketVolumeDownOffset = 1.6f;
+        [SerializeField] private Vector3 bucketVolumeHalfExtents = new Vector3(2.2f, 2.2f, 2.2f);
+        [SerializeField] private float bucketTiltDegrees = 4.5f;
+        [SerializeField] private float bucketTiltDuration = 0.28f;
+
         public float MoveSpeed => moveSpeed;
         public float TurnSpeed => turnSpeed;
         public float JumpHeight => jumpHeight;
@@ -139,5 +148,13 @@ namespace RangBarse.Core
         public int BalloonPoolSize => balloonPoolSize;
 
         public float WellRefillDuration => wellRefillDuration;
+
+        public float BucketCooldown => bucketCooldown;
+        public float BucketWindup => bucketWindup;
+        public float BucketVolumeForwardOffset => bucketVolumeForwardOffset;
+        public float BucketVolumeDownOffset => bucketVolumeDownOffset;
+        public Vector3 BucketVolumeHalfExtents => bucketVolumeHalfExtents;
+        public float BucketTiltDegrees => bucketTiltDegrees;
+        public float BucketTiltDuration => bucketTiltDuration;
     }
 }

@@ -10180,6 +10180,7 @@ GameObject:
   - component: {fileID: 1240256122}
   - component: {fileID: 1240256121}
   - component: {fileID: 1240256120}
+  - component: {fileID: 1240256123}
   m_Layer: 8
   m_Name: Player
   m_TagString: Untagged
@@ -10334,6 +10335,7 @@ MonoBehaviour:
   pouchThrower: {fileID: 1240256116}
   pichkariTool: {fileID: 1240256122}
   waterBalloonTool: {fileID: 1240256121}
+  bucketDumpTool: {fileID: 1240256123}
   startingTool: 0
 --- !u!114 &1240256121
 MonoBehaviour:
@@ -10385,6 +10387,27 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967039
   nozzleOffset: {x: 0.32, y: 1.32, z: 0.42}
+--- !u!114 &1240256123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1240256111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 916cb52813a9cb146a95d858874a2627, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.Tools.BucketDumpTool
+  tuning: {fileID: 11400000, guid: cf1128c80ea4c204c8fb78e6d048f03c, type: 2}
+  inputReader: {fileID: 1240256113}
+  cameraController: {fileID: 71001015}
+  puffPool: {fileID: 754983322}
+  ownerId: You
+  bucketColor: 1
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967039
 --- !u!1 &1245190204
 GameObject:
   m_ObjectHideFlags: 0
@@ -15378,6 +15401,51 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1983720674}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1988516321
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1988516323}
+  - component: {fileID: 1988516322}
+  m_Layer: 0
+  m_Name: ScoreSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1988516322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988516321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c30faacb649929d43904efc8fe8bcd14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.ScoreDebugHud
+  showHud: 1
+--- !u!4 &1988516323
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988516321}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1992087491
 GameObject:
   m_ObjectHideFlags: 0
@@ -16674,3 +16742,4 @@ SceneRoots:
   - {fileID: 464467065}
   - {fileID: 1276022929}
   - {fileID: 1456007958}
+  - {fileID: 1988516323}

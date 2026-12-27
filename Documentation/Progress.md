@@ -11,8 +11,8 @@ Tracking milestones **P01–P18**.
 | P03 | Done | Six-zone `ColorBody` with owned white kurta shells, `TestDummy`, pooled arcing `GulalPouch` & puff VFX (`0.45 s` cooldown), 11/11 EditMode tests |
 | P04 | Done | `PigmentLayer` grainy matte dry dust, `DripAnchor` chains for all 8 cloths & both balcony lips, pooled `Drip` with ribbon/trail & surface repaint, soft `DripTelegraph` disc (≥ 0.4 s lead), ballistic aim convergence, temporary `DebugWetKey` (`F`) & `DebugCrosshair`, 18/18 EditMode tests |
 | P05 | Done | `IPigmentTarget` interface on `ColorBody`/`PigmentLayer`, `PichkariTool` (`4 s` tank, held stream), pooled `WaterBalloon` rigidbody arc/LOS burst (self-splash enabled, `4` carried, `1.1 s` cooldown), `WellRefillZone` (`2 s` refill), `ToolController` (`1–4`, scroll, bumpers), `DebugWetKey` removed |
-| P06 | Not started | |
-| P07 | Not started | |
+| P06 | Done | Pure C# `ScoreRules`, `HitEvent`, `ScoreAward`, `CharacterScore`, `JoyMeter` (float half-step, 0–100), `Scoreboard`, temporary `ScoreDebugHud`, 14 new EditMode tests (32/32 passing) |
+| P07 | Done | `BucketDumpTool` (`0.7 s` windup cancelled on switch, `4.4×4.4×4.4 m` volume below/front, wakes dusty surfaces + direct-hits characters, `6 s` cooldown), tiny camera tilt on `OverTheShoulderCamera`, wired to `ToolController` slot 4 |
 | P08 | Not started | |
 | P09 | Not started | |
 | P10 | Not started | |
@@ -50,10 +50,12 @@ Tracking milestones **P01–P18**.
 - Added `PichkariTool` (`4 s` tank, held stream, continuous wetting and direct character hits).
 - Added pooled rigidbody `WaterBalloonProjectile`, `WaterBalloonPool`, and `WaterBalloonTool` (`1.1 s` cooldown, `4` carried, line-of-sight `OverlapSphereNonAlloc` burst that can splash the thrower).
 - Added `WellRefillZone` on `CentralWell` (`2 s` refill), `ToolType`, and `ToolController` (`1–4` keys, scroll wheel, gamepad bumpers); updated `RangBarseInput.inputactions` and `PlayerInputReader`; removed `DebugWetKey` from scene and scripts.
+- Added pure C# `HitEvent`, `ScoreAward`, `CharacterScore`, `ScoreRules` (exact `Rules.md` scoring and `1.0 s` direct-hit cooldown), `JoyMeter` (float half-step, `0..100`), `Scoreboard`, temporary `ScoreDebugHud`, and 14 EditMode tests in `ScoreRulesTests` (32/32 passing).
+- Added `BucketDumpTool` (`0.7 s` windup cancelled on tool switch, `6 s` cooldown, `OverlapBoxNonAlloc` volume below/front, gizmo box) and subtle decaying camera tilt on `OverTheShoulderCamera`, wired to `ToolController` slot 4 in `Courtyard.unity`.
 
 ## Next
 
-- P05 committed and pushed to `main`. Next: begin P06.
+- P06 and P07 committed and pushed to `main`. Next: begin P08.
 
 ## Known Issues
 
