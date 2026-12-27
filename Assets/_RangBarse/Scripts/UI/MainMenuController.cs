@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -8,7 +9,7 @@ namespace RangBarse.UI
     /// <summary>
     /// Standalone controller for the MainMenu scene: festive Home screen with
     /// "RANG BARSE", tagline, one-sentence goal, PLAY, and HOW TO PLAY (4 picture cards + controls).
-    /// Never auto-loads the match; only PLAY loads Courtyard.
+    /// Supports Enter = Play and Escape/Backspace = Back. Never auto-loads the match.
     /// </summary>
     public class MainMenuController : MonoBehaviour
     {
@@ -26,11 +27,35 @@ namespace RangBarse.UI
         private void Awake()
         {
             Time.timeScale = 1f;
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-
+            UnlockCursor();
             WireButtons();
             ShowHome();
+        }
+
+        private void Start()
+        {
+            UnlockCursor();
+            WireButtons();
+        }
+
+        private void Update()
+        {
+            Keyboard kb = Keyboard.current;
+            if (kb == null)
+            {
+                return;
+            }
+
+            if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)
+            {
+                PlayGame();
+                return;
+            }
+
+            if ((kb.escapeKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame) && IsHowToPlayVisible)
+            {
+                ShowHome();
+            }
         }
 
         public void Configure(
@@ -53,10 +78,11 @@ namespace RangBarse.UI
 
         public void ShowHome()
         {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
+            UnlockCursor();
             SetGroup(homeGroup, true);
             SetGroup(howToPlayGroup, false);
+            EnsureButtonOnTop(playButton);
+            EnsureButtonOnTop(howToPlayButton);
             if (playButton != null && EventSystem.current != null)
             {
                 EventSystem.current.SetSelectedGameObject(playButton.gameObject);
@@ -65,10 +91,11 @@ namespace RangBarse.UI
 
         public void ShowHowToPlay()
         {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
+            UnlockCursor();
             SetGroup(homeGroup, false);
             SetGroup(howToPlayGroup, true);
+            EnsureButtonOnTop(backButton);
+            EnsureButtonOnTop(howToPlayPlayButton);
             if (backButton != null && EventSystem.current != null)
             {
                 EventSystem.current.SetSelectedGameObject(backButton.gameObject);
@@ -78,36 +105,50 @@ namespace RangBarse.UI
         public void PlayGame()
         {
             Time.timeScale = 1f;
-            SceneManager.LoadScene(courtyardSceneName);
+            if (Application.CanStreamedLevelBeLoaded(courtyardSceneName))
+            {
+                SceneManager.LoadScene(courtyardSceneName);
+            }
+            else
+            {
+                Debug.LogError($"[MainMenuController] Scene '{courtyardSceneName}' is not in Build Settings.", this);
+            }
         }
 
         private void WireButtons()
         {
-            if (playButton != null)
+            Bind(playButton, PlayGame);
+            Bind(howToPlayButton, ShowHowToPlay);
+            Bind(backButton, ShowHome);
+            Bind(howToPlayPlayButton, PlayGame);
+        }
+
+        private static void Bind(Button btn, UnityEngine.Events.UnityAction action)
+        {
+            if (btn == null) return;
+            btn.onClick.RemoveListener(action);
+            btn.onClick.AddListener(action);
+        }
+
+        private static void EnsureButtonOnTop(Button btn)
+        {
+            if (btn != null)
             {
-                playButton.onClick.RemoveListener(PlayGame);
-                playButton.onClick.AddListener(PlayGame);
+                btn.transform.SetAsLastSibling();
+                btn.interactable = true;
             }
-            if (howToPlayButton != null)
-            {
-                howToPlayButton.onClick.RemoveListener(ShowHowToPlay);
-                howToPlayButton.onClick.AddListener(ShowHowToPlay);
-            }
-            if (backButton != null)
-            {
-                backButton.onClick.RemoveListener(ShowHome);
-                backButton.onClick.AddListener(ShowHome);
-            }
-            if (howToPlayPlayButton != null)
-            {
-                howToPlayPlayButton.onClick.RemoveListener(PlayGame);
-                howToPlayPlayButton.onClick.AddListener(PlayGame);
-            }
+        }
+
+        private static void UnlockCursor()
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
 
         private static void SetGroup(CanvasGroup group, bool visible)
         {
             if (group == null) return;
+            group.gameObject.SetActive(true);
             group.alpha = visible ? 1f : 0f;
             group.interactable = visible;
             group.blocksRaycasts = visible;

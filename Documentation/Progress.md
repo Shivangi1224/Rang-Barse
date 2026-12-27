@@ -99,3 +99,11 @@ Tracking milestones **P01–P18**.
 - Added 4-card How to Play panel (`Card_1_Dust`, `Card_2_Wet`, `Card_3_Drips`, `Card_4_Score`) with controls strip, `BACK`, and `PLAY`.
 - Fixed `Courtyard.unity`: `EventSystem` with `InputSystemUIInputModule`, `GraphicRaycaster` on all 3 canvases, disabled `128` blocking decorative image raycasts, verified `0` hidden blocking `CanvasGroup`s, restyled solid dark maroon Pause panel + `16/16` marigold pill buttons with hover states + `2` interactable sliders.
 - Rebuilt WebGL (`0` errors, `12.5 MB`) and packaged `Builds/rang-barse-v4.zip` (older zips preserved; excluded from Git).
+
+## Menu Hotfix (v5)
+
+- Fixed How to Play `BACK` and `PLAY` (plus Home `PLAY` and `HOW TO PLAY`) to solid un-sliced marigold fills with dark ink text, drawn strictly on top via `SetAsLastSibling()`.
+- Removed big square `Splash_*` images and replaced them with small round soft dots (`Sprite_SoftDot.png`), turned off `raycastTarget` on all 21 decorative images and all texts.
+- Added New Input System keyboard shortcuts in `MainMenuController.cs`: `Enter` = Play, `Escape` / `Backspace` = Back.
+- Fixed dropped en-dash `"14 Switch"` to ASCII `"1-4 Switch"`.
+- Verified `Home → How to Play → Back → How to Play` in batchmode, rebuilt WebGL (`0` errors), and packaged `Builds/rang-barse-v5.zip` (older zips preserved; excluded from Git).
