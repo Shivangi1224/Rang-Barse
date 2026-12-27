@@ -1,5 +1,6 @@
 using System;
 using RangBarse.Player;
+using RangBarse.UI;
 using UnityEngine;
 
 namespace RangBarse.Tools
@@ -17,12 +18,16 @@ namespace RangBarse.Tools
         [SerializeField] private WaterBalloonTool waterBalloonTool;
         [SerializeField] private BucketDumpTool bucketDumpTool;
         [SerializeField] private ToolType startingTool = ToolType.Pouch;
+        [SerializeField] private ScoreToastPool toastPool;
 
         private readonly bool[] unlockedTools = { true, true, true, true };
         private ToolType activeTool;
 
         /// <summary>Raised whenever the active tool slot changes.</summary>
         public event Action<ToolType> OnToolChanged;
+
+        /// <summary>Raised when the player tries to select a tool that is still locked.</summary>
+        public event Action<ToolType> OnLockedToolAttempted;
 
         public ToolType ActiveTool => activeTool;
 
@@ -88,6 +93,11 @@ namespace RangBarse.Tools
         {
             if (!IsToolUnlocked(tool))
             {
+                if (toastPool != null)
+                {
+                    toastPool.ShowToast("Unlocks in the next part", new UnityEngine.Color(0.949f, 0.627f, 0.027f, 1f));
+                }
+                OnLockedToolAttempted?.Invoke(tool);
                 return;
             }
 

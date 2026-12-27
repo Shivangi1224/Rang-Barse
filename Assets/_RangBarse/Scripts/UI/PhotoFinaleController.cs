@@ -339,15 +339,10 @@ namespace RangBarse.UI
                 return;
             }
 
-            bool prevOverlay = photoOverlayGroup != null && photoOverlayGroup.alpha > 0f;
-            if (photoOverlayGroup != null) photoOverlayGroup.alpha = 0f;
-
-            RenderTexture prevTarget = photoCamera.targetTexture;
+            // Let URP render natively to capturedPhoto on its normal pass instead of calling
+            // Camera.Render() inside Update(), which can trigger recursive-render errors on WebGL.
             photoCamera.targetTexture = capturedPhoto;
-            photoCamera.Render();
-            photoCamera.targetTexture = prevTarget;
-
-            if (prevOverlay && photoOverlayGroup != null) photoOverlayGroup.alpha = 1f;
+            photoCamera.enabled = true;
         }
 
         private void FinishToResults()

@@ -32,6 +32,7 @@ namespace RangBarse.Core
         [SerializeField] private PuffPool puffPool;
         [SerializeField] private DripPool dripPool;
         [SerializeField] private DripTelegraphPool telegraphPool;
+        [SerializeField] private ScoreToastPool toastPool;
 
         private readonly List<SpawnRecord> spawnRecords = new List<SpawnRecord>(8);
         private PigmentLayer[] allSurfaces;
@@ -106,6 +107,7 @@ namespace RangBarse.Core
             if (puffPool != null) puffPool.ResetPool();
             if (dripPool != null) dripPool.ResetPool();
             if (telegraphPool != null) telegraphPool.ResetPool();
+            if (toastPool != null) toastPool.ClearAll();
 
             if (colourRain != null) colourRain.StopRain(true);
 
@@ -165,7 +167,7 @@ namespace RangBarse.Core
                 }
             }
 
-            if (scoreHud != null)
+            if (scoreHud != null && scoreHud.Scoreboard != null)
             {
                 scoreHud.Scoreboard.Reset();
             }

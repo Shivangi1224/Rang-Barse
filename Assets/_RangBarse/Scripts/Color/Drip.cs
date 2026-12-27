@@ -221,9 +221,9 @@ namespace RangBarse.Color
                 activeTelegraph.SetProgress(Mathf.Clamp01(elapsedTotal / totalDuration));
             }
 
-            while (currentSegmentIndex < segmentDurations.Count && segmentElapsed >= segmentDurations[currentSegmentIndex])
+            while (currentSegmentIndex < segmentDurations.Count && segmentElapsed >= Mathf.Max(0.01f, segmentDurations[currentSegmentIndex]))
             {
-                segmentElapsed -= segmentDurations[currentSegmentIndex];
+                segmentElapsed -= Mathf.Max(0.01f, segmentDurations[currentSegmentIndex]);
                 currentSegmentIndex++;
 
                 // Arrived at anchor index = currentSegmentIndex; repaint its surface if present.
@@ -252,11 +252,17 @@ namespace RangBarse.Color
             Vector3 newPos = Vector3.Lerp(segStart, segEnd, t);
 
             transform.position = newPos;
-            dropHead.position = newPos;
+            if (dropHead != null)
+            {
+                dropHead.position = newPos;
+            }
 
-            Vector3 ribbonTail = Vector3.Lerp(segStart, newPos, RibbonTailFraction);
-            ribbon.SetPosition(0, ribbonTail);
-            ribbon.SetPosition(1, newPos);
+            if (ribbon != null)
+            {
+                Vector3 ribbonTail = Vector3.Lerp(segStart, newPos, RibbonTailFraction);
+                ribbon.SetPosition(0, ribbonTail);
+                ribbon.SetPosition(1, newPos);
+            }
 
             CheckBodyContacts(newPos);
         }
