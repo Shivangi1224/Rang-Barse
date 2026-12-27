@@ -17,7 +17,7 @@ Tracking milestones **P01–P18**.
 | P09 | Done | `GameState`/`GameManager` (clean rematch reset of all pools, surfaces, zones, scores, rain, spawns), `SongDirector` (`0–45–135–180 s`, early Festival ≥ `105 s`, tool locks, `1.5×` drip speed), `ColourRainController`, `ResetPool()` on all pools |
 | P10 | Done | `UITheme` (`UIDesign.md §3.1`), `Tools/hindi_sprites.html` (Baloo 2 exporter), `AssetCredits.md`, full `1920×1080` `CanvasScaler` Match HUD (song ring, tool tray, body diagram, Joy dhol, Rang total, aim ring, hint plate, pooled max-2 toasts, bot nameplates), debug readout removed |
 | P11 | Done | `PhotoFinaleController` (highest Style / most zones tie-break, locks input, dollies finale camera, captures `960×540` `RenderTexture` without HUD, gold frame, `1 s` white-kurta ghost, skip ≥ `1.5 s`), `ResultsScreenView` (album sheet, 4 rows count-up, bot chips, leader petals, Rematch/Home), Windows 64-bit build packaged |
-| P12 | Not started | |
+| P12 | Done | `HomeMenuView`, `SimpleOverlayPanel` (How to Play + Credits), `PauseMenuView` (`Esc`/`P`/`Start`, Music & Effects sliders, restart confirm after `20 s`), desktop-only `QuitConfirmView`, `EmoteController` (`F` / gamepad North, `3 s` forgiveness window, bot answer dances) |
 | P13 | Not started | |
 | P14 | Not started | |
 | P15 | Not started | |
@@ -58,10 +58,12 @@ Tracking milestones **P01–P18**.
 - Added `SongDirector` enforcing `0–45 s` Dust, `45–135 s` Water, `135–180 s` Festival (early Festival at full Joy ≥ `105 s`, hard end `180 s`), `ColourRainController`, `ResetPool()` on all 5 pools, and `SetUnlockedTools(...)` on `ToolController`.
 - Added `UITheme` (`Assets/_RangBarse/Data/UITheme.asset`), `Tools/hindi_sprites.html` (Baloo 2 transparent PNG exporter), and `Documentation/AssetCredits.md`.
 - Built `1920×1080` `CanvasScaler` (`match=0.5`) Match HUD (`UISpriteFactory`, `SongRingView`, `ToolTrayView`, `BodyDiagramView`, `JoyDholView`, `AimRingView`, `HintPlateView`, `ScoreToastPool`, `BotNameplateManager`); removed `DebugCrosshair` and disabled `ScoreDebugHud` OnGUI output.
+- Added `PhotoFinaleController`, `ResultsScreenView`, `HomeMenuView`, `SimpleOverlayPanel` (How to Play + Credits), `PauseMenuView` (Music & Effects sliders, restart confirm ≥ `20 s`), desktop-only `QuitConfirmView`, and `EmoteController` (`F` / gamepad North forgiveness emote).
+- Packaged Windows 64-bit build to `Builds/Windows/RangBarse.exe` and `Builds/rang-barse.zip` (excluded from Git). Updated `README.md`.
 
 ## Next
 
-- P10 committed and pushed to `main`. Next: begin P11.
+- P12 committed and pushed to `main`. Next: begin P13.
 
 ## Known Issues
 
