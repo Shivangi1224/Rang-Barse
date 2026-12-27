@@ -126,6 +126,7 @@ namespace RangBarse.UI
 
             isPaused = true;
             Time.timeScale = 0f;
+            if (inputReader != null) inputReader.SetCursorLockAllowed(false);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
@@ -138,6 +139,7 @@ namespace RangBarse.UI
         {
             isPaused = false;
             Time.timeScale = 1f;
+            if (inputReader != null) inputReader.SetCursorLockAllowed(true);
             HideAll();
         }
 

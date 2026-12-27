@@ -1,4 +1,5 @@
 using RangBarse.Core;
+using RangBarse.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -151,6 +152,8 @@ namespace RangBarse.UI
                 panelGroup.interactable = true;
             }
 
+            PlayerInputReader reader = FindAnyObjectByType<PlayerInputReader>();
+            if (reader != null) reader.SetCursorLockAllowed(false);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
@@ -199,6 +202,8 @@ namespace RangBarse.UI
         private void OnRematchClicked()
         {
             Hide();
+            PlayerInputReader reader = FindAnyObjectByType<PlayerInputReader>();
+            if (reader != null) reader.SetCursorLockAllowed(true);
             if (gameManager != null)
             {
                 gameManager.RestartMatch();

@@ -32,6 +32,7 @@ namespace RangBarse.Player
         private int queuedToolIndex = -1;
         private int queuedToolCycleDelta;
         private bool isCursorLocked;
+        private bool cursorLockAllowed = true;
 
         /// <summary>Raised when Pause is pressed (Escape, P, or Gamepad Start).</summary>
         public event Action PauseRequested;
@@ -213,8 +214,29 @@ namespace RangBarse.Player
             PauseRequested?.Invoke();
         }
 
+        /// <summary>Enables or disables cursor locking (disabled on Home, Pause, and Results).</summary>
+        public void SetCursorLockAllowed(bool allowed)
+        {
+            cursorLockAllowed = allowed;
+            if (!allowed)
+            {
+                SetCursorLocked(false);
+            }
+        }
+
         private void OnLockCursorPerformed(InputAction.CallbackContext context)
         {
+            if (!cursorLockAllowed || Time.timeScale <= 0f)
+            {
+                return;
+            }
+
+            if (UnityEngine.EventSystems.EventSystem.current != null &&
+                UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
+            {
+                return;
+            }
+
             if (!isCursorLocked)
             {
                 SetCursorLocked(true);

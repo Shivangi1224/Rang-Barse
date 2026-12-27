@@ -1,4 +1,5 @@
 using RangBarse.Core;
+using RangBarse.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -68,6 +69,8 @@ namespace RangBarse.UI
         public void ShowHome()
         {
             Time.timeScale = 1f;
+            PlayerInputReader reader = FindAnyObjectByType<PlayerInputReader>();
+            if (reader != null) reader.SetCursorLockAllowed(false);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
@@ -86,6 +89,8 @@ namespace RangBarse.UI
 
         public void HideHome()
         {
+            PlayerInputReader reader = FindAnyObjectByType<PlayerInputReader>();
+            if (reader != null) reader.SetCursorLockAllowed(true);
             if (panelGroup != null)
             {
                 panelGroup.alpha = 0f;

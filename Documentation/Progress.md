@@ -91,3 +91,11 @@ Tracking milestones **P01–P18**.
 - Polished Home screen with large `86 pt` title, `340×88` Play button, and solid-cream Controls panel.
 - Tuned lighting: lowered `Mat_Graybox_Ground.mat` to warm sandstone, directional light `intensity=1.05` / `shadowStrength=0.60` / soft shadows, warm trilight ambient, and rebuilt `Courtyard_VolumeProfile.asset` (`ColorAdjustments` `postExposure=-0.35`, gentle `Bloom`).
 - Rebuilt WebGL (`0` errors, WebGL2/Gzip/Decompression Fallback kept) and packaged `Builds/rang-barse-ui.zip` (leaving `rang-barse-final.zip` untouched; excluded from Git).
+
+## UI Overhaul (v4)
+
+- Fixed cursor lock fighting UI clicks: added `SetCursorLockAllowed(bool)` and `IsPointerOverGameObject()` / `timeScale <= 0` guards in `PlayerInputReader.cs`, wired from `PauseMenuView.cs`, `HomeMenuView.cs`, and `ResultsScreenView.cs`.
+- Rebuilt `MainMenu.unity` as a standalone festive Home screen (`MainMenuController.cs`, no auto-load `HomeSceneLoader`): dark maroon panel, pink/yellow splashes, `"RANG BARSE"`, `"Bura na mano, Holi hai"`, one-sentence goal, big marigold pill `PLAY` and `HOW TO PLAY` buttons.
+- Added 4-card How to Play panel (`Card_1_Dust`, `Card_2_Wet`, `Card_3_Drips`, `Card_4_Score`) with controls strip, `BACK`, and `PLAY`.
+- Fixed `Courtyard.unity`: `EventSystem` with `InputSystemUIInputModule`, `GraphicRaycaster` on all 3 canvases, disabled `128` blocking decorative image raycasts, verified `0` hidden blocking `CanvasGroup`s, restyled solid dark maroon Pause panel + `16/16` marigold pill buttons with hover states + `2` interactable sliders.
+- Rebuilt WebGL (`0` errors, `12.5 MB`) and packaged `Builds/rang-barse-v4.zip` (older zips preserved; excluded from Git).
