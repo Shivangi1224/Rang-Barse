@@ -14,17 +14,17 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 0
-  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_Fog: 1
+  m_FogColor: {r: 0.95, g: 0.89, b: 0.79, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.01
+  m_FogDensity: 0.0085
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
-  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientSkyColor: {r: 0.86, g: 0.89, b: 0.96, a: 1}
+  m_AmbientEquatorColor: {r: 0.95, g: 0.85, b: 0.72, a: 1}
+  m_AmbientGroundColor: {r: 0.68, g: 0.56, b: 0.44, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
   m_HaloStrength: 0.5
@@ -766,6 +766,7 @@ GameObject:
   - component: {fileID: 18698957}
   - component: {fileID: 18698956}
   - component: {fileID: 18698955}
+  - component: {fileID: 18698959}
   m_Layer: 0
   m_Name: QuitButton
   m_TagString: Untagged
@@ -876,6 +877,21 @@ RectTransform:
   m_AnchoredPosition: {x: 86, y: -38}
   m_SizeDelta: {x: 150, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &18698959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 18698954}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &28371566
 GameObject:
   m_ObjectHideFlags: 0
@@ -2199,6 +2215,7 @@ GameObject:
   - component: {fileID: 79917068}
   - component: {fileID: 79917067}
   - component: {fileID: 79917066}
+  - component: {fileID: 79917069}
   m_Layer: 0
   m_Name: Btn_How to Play
   m_TagString: Untagged
@@ -2309,6 +2326,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 79917064}
   m_CullTransparentMesh: 1
+--- !u!114 &79917069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 79917064}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &80444258
 GameObject:
   m_ObjectHideFlags: 0
@@ -3311,6 +3343,7 @@ MonoBehaviour:
   startAgainButton: {fileID: 1526276200}
   musicSlider: {fileID: 2043611094}
   effectsSlider: {fileID: 315096874}
+  audioManager: {fileID: 169328228}
 --- !u!225 &116356380
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -3705,6 +3738,7 @@ GameObject:
   - component: {fileID: 138431035}
   - component: {fileID: 138431034}
   - component: {fileID: 138431033}
+  - component: {fileID: 138431037}
   m_Layer: 0
   m_Name: QuitButton
   m_TagString: Untagged
@@ -3815,6 +3849,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -176}
   m_SizeDelta: {x: 200, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &138431037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 138431032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &138766750
 GameObject:
   m_ObjectHideFlags: 0
@@ -4492,6 +4541,62 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 160354107}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &169328227
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 169328229}
+  - component: {fileID: 169328228}
+  m_Layer: 0
+  m_Name: AudioSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &169328228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 169328227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7301ac42a13d2f4a828268f35bdb96e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.Audio.AudioManager
+  gameManager: {fileID: 622018456}
+  musicCrossfadeSpeed: 1.6
+  dustMusicClip: {fileID: 0}
+  waterMusicClip: {fileID: 0}
+  festivalMusicClip: {fileID: 0}
+  throwClip: {fileID: 0}
+  streamLoopClip: {fileID: 0}
+  burstClip: {fileID: 0}
+  dripTickClip: {fileID: 0}
+  cheerClip: {fileID: 0}
+  shutterClip: {fileID: 0}
+  dholClip: {fileID: 0}
+--- !u!4 &169328229
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 169328227}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!28 &169641024
 Texture2D:
   m_ObjectHideFlags: 0
@@ -5740,6 +5845,7 @@ GameObject:
   - component: {fileID: 199196420}
   - component: {fileID: 199196419}
   - component: {fileID: 199196418}
+  - component: {fileID: 199196422}
   m_Layer: 0
   m_Name: BackButton
   m_TagString: Untagged
@@ -5850,6 +5956,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -196}
   m_SizeDelta: {x: 180, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &199196422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 199196417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &200324608
 GameObject:
   m_ObjectHideFlags: 0
@@ -6389,6 +6510,7 @@ GameObject:
   - component: {fileID: 249336614}
   - component: {fileID: 249336613}
   - component: {fileID: 249336612}
+  - component: {fileID: 249336615}
   m_Layer: 0
   m_Name: Btn_Resume
   m_TagString: Untagged
@@ -6499,6 +6621,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 249336610}
   m_CullTransparentMesh: 1
+--- !u!114 &249336615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 249336610}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &253273242
 GameObject:
   m_ObjectHideFlags: 0
@@ -9994,8 +10131,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 1, g: 0.96, b: 0.88, a: 1}
-  m_Intensity: 1.25
+  m_Color: {r: 1, g: 0.9, b: 0.72, a: 1}
+  m_Intensity: 1.35
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -10004,7 +10141,7 @@ Light:
     m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 1
+    m_Strength: 0.72
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -10057,7 +10194,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 378872375}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.38457704, y: -0.2974213, z: 0.1324205, w: 0.86377424}
+  m_LocalRotation: {x: 0.31295618, y: -0.26062024, z: 0.08973874, w: 0.9088908}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -17003,6 +17140,7 @@ GameObject:
   - component: {fileID: 607152761}
   - component: {fileID: 607152760}
   - component: {fileID: 607152762}
+  - component: {fileID: 607152763}
   m_Layer: 0
   m_Name: RematchButton
   m_TagString: Untagged
@@ -17113,6 +17251,21 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &607152763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 607152758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &610385285
 GameObject:
   m_ObjectHideFlags: 0
@@ -17396,6 +17549,7 @@ GameObject:
   - component: {fileID: 622018457}
   - component: {fileID: 622018456}
   - component: {fileID: 622018455}
+  - component: {fileID: 622018458}
   m_Layer: 0
   m_Name: MatchSystem
   m_TagString: Untagged
@@ -17485,6 +17639,21 @@ MonoBehaviour:
   courtyardWidth: 28
   emitHeight: 10
   emissionRate: 110
+--- !u!114 &622018458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 622018452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 162b7d74b6821ec4bbb1d79f064e7241, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.Color.AmbientGulalMotes
+  courtyardSpread: 24
+  maxParticles: 65
+  emissionRate: 10
 --- !u!1 &625608678
 GameObject:
   m_ObjectHideFlags: 0
@@ -17577,6 +17746,7 @@ GameObject:
   - component: {fileID: 633056079}
   - component: {fileID: 633056078}
   - component: {fileID: 633056077}
+  - component: {fileID: 633056081}
   m_Layer: 0
   m_Name: CreditsButton
   m_TagString: Untagged
@@ -17687,6 +17857,21 @@ RectTransform:
   m_AnchoredPosition: {x: 120, y: -114}
   m_SizeDelta: {x: 200, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &633056081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 633056076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &634862374
 GameObject:
   m_ObjectHideFlags: 0
@@ -22002,6 +22187,7 @@ GameObject:
   - component: {fileID: 810451352}
   - component: {fileID: 810451351}
   - component: {fileID: 810451353}
+  - component: {fileID: 810451354}
   m_Layer: 0
   m_Name: StayButton
   m_TagString: Untagged
@@ -22112,6 +22298,21 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &810451354
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810451349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!213 &814342647
 Sprite:
   serializedVersion: 2
@@ -24696,6 +24897,7 @@ GameObject:
   - component: {fileID: 895860576}
   - component: {fileID: 895860575}
   - component: {fileID: 895860574}
+  - component: {fileID: 895860578}
   m_Layer: 0
   m_Name: HowToPlayButton
   m_TagString: Untagged
@@ -24806,6 +25008,21 @@ RectTransform:
   m_AnchoredPosition: {x: -120, y: -114}
   m_SizeDelta: {x: 200, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &895860578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 895860573}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &896005710
 GameObject:
   m_ObjectHideFlags: 0
@@ -30884,6 +31101,7 @@ GameObject:
   - component: {fileID: 1112056145}
   - component: {fileID: 1112056144}
   - component: {fileID: 1112056143}
+  - component: {fileID: 1112056146}
   m_Layer: 0
   m_Name: Btn_Home
   m_TagString: Untagged
@@ -30994,6 +31212,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1112056141}
   m_CullTransparentMesh: 1
+--- !u!114 &1112056146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1112056141}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &1115258365
 GameObject:
   m_ObjectHideFlags: 0
@@ -34575,6 +34808,7 @@ GameObject:
   - component: {fileID: 1265050431}
   - component: {fileID: 1265050430}
   - component: {fileID: 1265050432}
+  - component: {fileID: 1265050433}
   m_Layer: 0
   m_Name: HomeButton
   m_TagString: Untagged
@@ -34685,6 +34919,21 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1265050433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1265050428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &1268083894
 GameObject:
   m_ObjectHideFlags: 0
@@ -38672,6 +38921,7 @@ GameObject:
   - component: {fileID: 1471301289}
   - component: {fileID: 1471301288}
   - component: {fileID: 1471301287}
+  - component: {fileID: 1471301291}
   m_Layer: 0
   m_Name: PlayButton
   m_TagString: Untagged
@@ -38782,6 +39032,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -34}
   m_SizeDelta: {x: 220, y: 62}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1471301291
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1471301286}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!28 &1473865434
 Texture2D:
   m_ObjectHideFlags: 0
@@ -41263,6 +41528,7 @@ GameObject:
   - component: {fileID: 1526276202}
   - component: {fileID: 1526276201}
   - component: {fileID: 1526276200}
+  - component: {fileID: 1526276203}
   m_Layer: 0
   m_Name: StartAgain
   m_TagString: Untagged
@@ -41373,6 +41639,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1526276198}
   m_CullTransparentMesh: 1
+--- !u!114 &1526276203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1526276198}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &1527082377
 GameObject:
   m_ObjectHideFlags: 0
@@ -46582,6 +46863,7 @@ GameObject:
   - component: {fileID: 1759540277}
   - component: {fileID: 1759540276}
   - component: {fileID: 1759540275}
+  - component: {fileID: 1759540278}
   m_Layer: 0
   m_Name: KeepPlaying
   m_TagString: Untagged
@@ -46692,6 +46974,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1759540273}
   m_CullTransparentMesh: 1
+--- !u!114 &1759540278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1759540273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &1768539180
 GameObject:
   m_ObjectHideFlags: 0
@@ -47636,6 +47933,7 @@ GameObject:
   - component: {fileID: 1816175464}
   - component: {fileID: 1816175463}
   - component: {fileID: 1816175462}
+  - component: {fileID: 1816175466}
   m_Layer: 0
   m_Name: BackButton
   m_TagString: Untagged
@@ -47746,6 +48044,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -206}
   m_SizeDelta: {x: 180, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1816175466
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1816175461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &1821179185
 GameObject:
   m_ObjectHideFlags: 0
@@ -48467,6 +48780,58 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1840694513}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1841655241
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1841655243}
+  - component: {fileID: 1841655242}
+  m_Layer: 0
+  m_Name: GlobalVolume_Haveli
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1841655242
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1841655241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 1
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 04c6c367f11d55e4fbf1ed201ecaef1f, type: 2}
+  m_SceneObjectReference:
+    m_OverrideState: 0
+    m_Value: {fileID: 0}
+--- !u!4 &1841655243
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1841655241}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1845077555
 GameObject:
   m_ObjectHideFlags: 0
@@ -50463,6 +50828,7 @@ GameObject:
   - component: {fileID: 1939847463}
   - component: {fileID: 1939847462}
   - component: {fileID: 1939847461}
+  - component: {fileID: 1939847464}
   m_Layer: 0
   m_Name: Btn_Restart match
   m_TagString: Untagged
@@ -50573,6 +50939,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1939847459}
   m_CullTransparentMesh: 1
+--- !u!114 &1939847464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1939847459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4315cec497aef24a947e6a8d7a9e219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UIButtonSquash
+  hoverScale: 1.04
+  pressedScale: 0.97
+  sharpness: 18
 --- !u!1 &1941563168
 GameObject:
   m_ObjectHideFlags: 0
@@ -56329,3 +56710,5 @@ SceneRoots:
   - {fileID: 1567311966}
   - {fileID: 89307134}
   - {fileID: 1067102588}
+  - {fileID: 1841655243}
+  - {fileID: 169328229}
