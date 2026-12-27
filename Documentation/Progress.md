@@ -18,7 +18,7 @@ Tracking milestones **P01–P18**.
 | P10 | Done | `UITheme` (`UIDesign.md §3.1`), `Tools/hindi_sprites.html` (Baloo 2 exporter), `AssetCredits.md`, full `1920×1080` `CanvasScaler` Match HUD (song ring, tool tray, body diagram, Joy dhol, Rang total, aim ring, hint plate, pooled max-2 toasts, bot nameplates), debug readout removed |
 | P11 | Done | `PhotoFinaleController` (highest Style / most zones tie-break, locks input, dollies finale camera, captures `960×540` `RenderTexture` without HUD, gold frame, `1 s` white-kurta ghost, skip ≥ `1.5 s`), `ResultsScreenView` (album sheet, 4 rows count-up, bot chips, leader petals, Rematch/Home), Windows 64-bit build packaged |
 | P12 | Done | `HomeMenuView`, `SimpleOverlayPanel` (How to Play + Credits), `PauseMenuView` (`Esc`/`P`/`Start`, Music & Effects sliders, restart confirm after `20 s`), desktop-only `QuitConfirmView`, `EmoteController` (`F` / gamepad North, `3 s` forgiveness window, bot answer dances) |
-| P13 | Not started | |
+| P13 | Done | Warm haveli palette, 8 Synty visual-only prefabs (`HaveliArtDressing`, colliders stripped), `VisualArtFallback`, owned Indian Holi props (`MarigoldTorans`, `GulalBowls`, `StageDhol`), `ProceduralCharacterAnimator` on all 4 characters, `Documentation/AssetSetup.md` |
 | P14 | Not started | |
 | P15 | Not started | |
 | P16 | Not started | |
@@ -60,10 +60,11 @@ Tracking milestones **P01–P18**.
 - Built `1920×1080` `CanvasScaler` (`match=0.5`) Match HUD (`UISpriteFactory`, `SongRingView`, `ToolTrayView`, `BodyDiagramView`, `JoyDholView`, `AimRingView`, `HintPlateView`, `ScoreToastPool`, `BotNameplateManager`); removed `DebugCrosshair` and disabled `ScoreDebugHud` OnGUI output.
 - Added `PhotoFinaleController`, `ResultsScreenView`, `HomeMenuView`, `SimpleOverlayPanel` (How to Play + Credits), `PauseMenuView` (Music & Effects sliders, restart confirm ≥ `20 s`), desktop-only `QuitConfirmView`, and `EmoteController` (`F` / gamepad North forgiveness emote).
 - Packaged Windows 64-bit build to `Builds/Windows/RangBarse.exe` and `Builds/rang-barse.zip` (excluded from Git). Updated `README.md`.
+- Dressed `Courtyard.unity` with warm haveli materials, 8 Synty visual-only prefabs (excluded from Git), `VisualArtFallback`, owned Indian Holi props (`MarigoldTorans`, `GulalBowls`, `StageDhol`), `ProceduralCharacterAnimator` (all 4 characters), and `Documentation/AssetSetup.md`.
 
 ## Next
 
-- P12 committed and pushed to `main`. Next: begin P13.
+- P13 committed and pushed to `main`. Next: begin P14.
 
 ## Known Issues
 
