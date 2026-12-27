@@ -28,3 +28,48 @@ MonoBehaviour:
   cameraCollisionRadius: 0.25
   cameraCollisionBuffer: 0.1
   cameraFollowSharpness: 18
+  pouchCooldown: 0.45
+  pouchSpeed: 18
+  pouchUpwardBoost: 3.2
+  pouchGravity: -18
+  pouchRadius: 0.14
+  pouchMaxLifetime: 3.5
+  pouchPoolSize: 16
+  puffPoolSize: 20
+  puffDuration: 0.45
+  pouchDustAmount: 0.34
+  dustWakeThreshold: 0.5
+  pichkariWetRate: 2
+  balloonWetAmount: 1
+  bucketWetAmount: 1
+  debugWetAmount: 0.6
+  floorHeight: 4
+  secondsPerFloor: 0.55
+  festivalDripSpeedMultiplier: 1.5
+  minTelegraphLeadTime: 0.4
+  dripPoolSize: 12
+  dripTelegraphPoolSize: 12
+  dripHitRadius: 0.45
+  dripRibbonWidth: 0.16
+  dripSplashDuration: 0.45
+  telegraphDiscRadius: 0.65
+  pichkariTankSeconds: 4
+  pichkariRange: 18
+  pichkariStreamWidth: 0.08
+  pichkariHitRadius: 0.14
+  pichkariCharacterPaintInterval: 0.18
+  balloonCooldown: 1.1
+  balloonMaxCarried: 4
+  balloonSpeed: 14.5
+  balloonRadius: 0.16
+  balloonBurstRadius: 3.6
+  balloonMaxLifetime: 4
+  balloonPoolSize: 10
+  wellRefillDuration: 2
+  bucketCooldown: 6
+  bucketWindup: 0.7
+  bucketVolumeForwardOffset: 2
+  bucketVolumeDownOffset: 1.6
+  bucketVolumeHalfExtents: {x: 2.5, y: 2.4, z: 2.5}
+  bucketTiltDegrees: 4.5
+  bucketTiltDuration: 0.28
