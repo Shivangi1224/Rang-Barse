@@ -9,8 +9,8 @@ namespace RangBarse.Color
     public class AmbientGulalMotes : MonoBehaviour
     {
         [SerializeField] private float courtyardSpread = 24f;
-        [SerializeField] private float maxParticles = 65;
-        [SerializeField] private float emissionRate = 10f;
+        [SerializeField] private float maxParticles = 48;
+        [SerializeField] private float emissionRate = 7f;
 
         private ParticleSystem motes;
 

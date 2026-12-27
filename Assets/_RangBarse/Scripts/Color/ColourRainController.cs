@@ -11,7 +11,7 @@ namespace RangBarse.Color
     {
         [SerializeField] private float courtyardWidth = 28f;
         [SerializeField] private float emitHeight = 10f;
-        [SerializeField] private float emissionRate = 110f;
+        [SerializeField] private float emissionRate = 80f;
 
         private ParticleSystem rainParticles;
         private bool isRaining;
@@ -72,7 +72,7 @@ namespace RangBarse.Color
             main.startSpeed = 5.5f;
             main.gravityModifier = 0.65f;
             main.startSize = new ParticleSystem.MinMaxCurve(0.10f, 0.22f);
-            main.maxParticles = 400;
+            main.maxParticles = 260;
 
             Gradient gradient = new Gradient();
             gradient.SetKeys(
