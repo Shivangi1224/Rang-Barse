@@ -17550,6 +17550,7 @@ GameObject:
   - component: {fileID: 622018456}
   - component: {fileID: 622018455}
   - component: {fileID: 622018458}
+  - component: {fileID: 622018459}
   m_Layer: 0
   m_Name: MatchSystem
   m_TagString: Untagged
@@ -17654,6 +17655,24 @@ MonoBehaviour:
   courtyardSpread: 24
   maxParticles: 65
   emissionRate: 10
+--- !u!114 &622018459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 622018452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 479a680612f973749a6c9ca8e052f89b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.Color.GuidedFirstDrip
+  featuredCloth: {fileID: 512306583}
+  gameManager: {fileID: 622018456}
+  initialColor: 1
+  initialOwnerId: You
+  initialDustAmount: 0.68
+  pulseSpeed: 2.6
 --- !u!1 &625608678
 GameObject:
   m_ObjectHideFlags: 0
@@ -51733,6 +51752,7 @@ GameObject:
   - component: {fileID: 1959823226}
   - component: {fileID: 1959823225}
   - component: {fileID: 1959823224}
+  - component: {fileID: 1959823228}
   m_Layer: 0
   m_Name: MatchHUD_Canvas
   m_TagString: Untagged
@@ -51833,6 +51853,37 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1959823228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1959823223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8164d5815647a7a4fb20b46aebc838f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.DripToastBridge
+  toastPool: {fileID: 943297397}
+  gameManager: {fileID: 622018456}
+  surfaces:
+  - {fileID: 1162219836}
+  - {fileID: 1961918736}
+  - {fileID: 573302835}
+  - {fileID: 412716408}
+  - {fileID: 886491730}
+  - {fileID: 15249291}
+  - {fileID: 512306583}
+  - {fileID: 1776146679}
+  - {fileID: 1728166326}
+  - {fileID: 1955655889}
+  - {fileID: 1405827500}
+  - {fileID: 1938980664}
+  - {fileID: 423802807}
+  - {fileID: 601142270}
+  - {fileID: 724810558}
+  - {fileID: 2004236560}
 --- !u!1 &1961918734
 GameObject:
   m_ObjectHideFlags: 0
