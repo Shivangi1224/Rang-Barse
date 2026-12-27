@@ -16,7 +16,7 @@ Tracking milestones **P01–P18**.
 | P08 | Done | Baked `Courtyard_NavMesh.asset` (`PathComplete` over both staircases), `BotPersonality` assets (`Cousin` yellow balloon kiter, `Mira` blue cloth waker, `Uncle` green balcony bucket), `BotBrain` state machine using exact same player tools/cooldowns, multi-visitor `WellRefillZone`, `MatchPhaseProvider` |
 | P09 | Done | `GameState`/`GameManager` (clean rematch reset of all pools, surfaces, zones, scores, rain, spawns), `SongDirector` (`0–45–135–180 s`, early Festival ≥ `105 s`, tool locks, `1.5×` drip speed), `ColourRainController`, `ResetPool()` on all pools |
 | P10 | Done | `UITheme` (`UIDesign.md §3.1`), `Tools/hindi_sprites.html` (Baloo 2 exporter), `AssetCredits.md`, full `1920×1080` `CanvasScaler` Match HUD (song ring, tool tray, body diagram, Joy dhol, Rang total, aim ring, hint plate, pooled max-2 toasts, bot nameplates), debug readout removed |
-| P11 | Not started | |
+| P11 | Done | `PhotoFinaleController` (highest Style / most zones tie-break, locks input, dollies finale camera, captures `960×540` `RenderTexture` without HUD, gold frame, `1 s` white-kurta ghost, skip ≥ `1.5 s`), `ResultsScreenView` (album sheet, 4 rows count-up, bot chips, leader petals, Rematch/Home), Windows 64-bit build packaged |
 | P12 | Not started | |
 | P13 | Not started | |
 | P14 | Not started | |
