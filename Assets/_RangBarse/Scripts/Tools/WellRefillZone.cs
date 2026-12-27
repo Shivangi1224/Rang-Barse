@@ -1,31 +1,36 @@
 using System;
+using System.Collections.Generic;
 using RangBarse.Core;
 using UnityEngine;
 
 namespace RangBarse.Tools
 {
     /// <summary>
-    /// Trigger zone around the courtyard well that refills the player's pichkari tank
-    /// and carried water balloons in <see cref="GameTuning.WellRefillDuration"/> seconds.
+    /// Trigger zone around the courtyard well that refills any player or bot inside
+    /// (pichkari tank and carried water balloons) in <see cref="GameTuning.WellRefillDuration"/> seconds.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class WellRefillZone : MonoBehaviour
     {
+        private struct Visitor
+        {
+            public Transform Root;
+            public PichkariTool Pichkari;
+            public WaterBalloonTool Balloons;
+            public float Elapsed;
+        }
+
         [SerializeField] private GameTuning tuning;
 
-        private PichkariTool insidePichkari;
-        private WaterBalloonTool insideBalloons;
-        private float refillElapsed;
-        private bool isRefilling;
+        private readonly List<Visitor> visitors = new List<Visitor>(6);
 
-        /// <summary>Raised while standing in the well with normalized refill progress (0..1).</summary>
+        /// <summary>Raised while a visitor is refilling with normalized progress (0..1).</summary>
         public event Action<float> OnRefillProgress;
 
-        /// <summary>Raised when tank and balloons finish refilling to full.</summary>
+        /// <summary>Raised when a visitor finishes refilling to full.</summary>
         public event Action OnRefillCompleted;
 
-        public bool IsRefilling => isRefilling;
-        public float RefillProgress => RefillDuration > 0.001f ? Mathf.Clamp01(refillElapsed / RefillDuration) : 0f;
+        public bool IsRefilling => visitors.Count > 0;
         private float RefillDuration => tuning != null ? tuning.WellRefillDuration : 2.0f;
 
         private void Awake()
@@ -41,79 +46,107 @@ namespace RangBarse.Tools
         {
             PichkariTool pichkari = other.GetComponentInParent<PichkariTool>();
             WaterBalloonTool balloons = other.GetComponentInParent<WaterBalloonTool>();
-
             if (pichkari == null && balloons == null)
             {
                 return;
             }
 
-            insidePichkari = pichkari;
-            insideBalloons = balloons;
-            refillElapsed = 0f;
-            isRefilling = NeedsRefill();
+            Transform root = pichkari != null ? pichkari.transform : balloons.transform;
+            for (int i = 0; i < visitors.Count; i++)
+            {
+                if (visitors[i].Root == root)
+                {
+                    return;
+                }
+            }
+
+            visitors.Add(new Visitor
+            {
+                Root = root,
+                Pichkari = pichkari,
+                Balloons = balloons,
+                Elapsed = 0f
+            });
         }
 
         private void OnTriggerExit(Collider other)
         {
-            if (insidePichkari != null && other.GetComponentInParent<PichkariTool>() == insidePichkari)
+            PichkariTool pichkari = other.GetComponentInParent<PichkariTool>();
+            WaterBalloonTool balloons = other.GetComponentInParent<WaterBalloonTool>();
+            Transform root = pichkari != null ? pichkari.transform : (balloons != null ? balloons.transform : null);
+            if (root == null)
             {
-                insidePichkari = null;
-                insideBalloons = null;
-                refillElapsed = 0f;
-                isRefilling = false;
+                return;
+            }
+
+            for (int i = visitors.Count - 1; i >= 0; i--)
+            {
+                if (visitors[i].Root == root)
+                {
+                    visitors.RemoveAt(i);
+                }
             }
         }
 
         private void Update()
         {
-            if (insidePichkari == null && insideBalloons == null)
+            if (visitors.Count == 0)
             {
                 return;
             }
 
-            if (!NeedsRefill())
-            {
-                isRefilling = false;
-                refillElapsed = 0f;
-                return;
-            }
-
-            isRefilling = true;
             float dt = Time.deltaTime;
             float duration = Mathf.Max(0.1f, RefillDuration);
-            refillElapsed += dt;
 
-            if (insidePichkari != null)
+            for (int i = visitors.Count - 1; i >= 0; i--)
             {
-                float rate = insidePichkari.TankCapacity / duration;
-                insidePichkari.Refill(rate * dt);
-            }
-
-            float progress = Mathf.Clamp01(refillElapsed / duration);
-            OnRefillProgress?.Invoke(progress);
-
-            if (refillElapsed >= duration)
-            {
-                if (insidePichkari != null)
+                Visitor v = visitors[i];
+                if (v.Root == null)
                 {
-                    insidePichkari.RefillFull();
+                    visitors.RemoveAt(i);
+                    continue;
                 }
 
-                if (insideBalloons != null)
+                if (!NeedsRefill(v))
                 {
-                    insideBalloons.RefillFull();
+                    v.Elapsed = 0f;
+                    visitors[i] = v;
+                    continue;
                 }
 
-                refillElapsed = 0f;
-                isRefilling = false;
-                OnRefillCompleted?.Invoke();
+                v.Elapsed += dt;
+
+                if (v.Pichkari != null)
+                {
+                    v.Pichkari.Refill((v.Pichkari.TankCapacity / duration) * dt);
+                }
+
+                OnRefillProgress?.Invoke(Mathf.Clamp01(v.Elapsed / duration));
+
+                if (v.Elapsed >= duration)
+                {
+                    if (v.Pichkari != null)
+                    {
+                        v.Pichkari.RefillFull();
+                    }
+
+                    if (v.Balloons != null)
+                    {
+                        v.Balloons.RefillFull();
+                    }
+
+                    v.Elapsed = 0f;
+                    OnRefillCompleted?.Invoke();
+                }
+
+                visitors[i] = v;
             }
         }
 
-        private bool NeedsRefill()
+        private static bool NeedsRefill(Visitor v)
         {
-            bool tankLow = insidePichkari != null && insidePichkari.TankRemaining < insidePichkari.TankCapacity - 0.001f;
-            bool balloonsLow = insideBalloons != null && insideBalloons.BalloonsCarried < insideBalloons.MaxBalloons;
+            bool tankLow = v.Pichkari != null && v.Pichkari.TankRemaining < v.Pichkari.TankCapacity - 0.001f;
+            bool balloonsLow = v.Balloons != null && v.Balloons.BalloonsCarried < v.Balloons.MaxBalloons;
             return tankLow || balloonsLow;
         }
     }

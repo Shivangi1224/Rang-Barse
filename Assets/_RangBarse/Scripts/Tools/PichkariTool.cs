@@ -29,6 +29,65 @@ namespace RangBarse.Tools
         private float paintTimer;
         private bool isToolActive;
         private bool isSpraying;
+        private bool hasAimOverride;
+        private Vector3 aimOverridePoint;
+
+        /// <summary>Sets a world-space aim override for AI bots; cleared with <see cref="ClearAimOverride"/>.</summary>
+        public void SetAimOverride(Vector3 worldPoint)
+        {
+            hasAimOverride = true;
+            aimOverridePoint = worldPoint;
+        }
+
+        /// <summary>Clears any AI aim override.</summary>
+        public void ClearAimOverride()
+        {
+            hasAimOverride = false;
+        }
+
+        /// <summary>
+        /// Fires the pichkari stream toward <paramref name="worldTargetPoint"/> for one step
+        /// using the exact same tank and wetting logic as the player.
+        /// </summary>
+        public bool SprayAtPoint(Vector3 worldTargetPoint, float dt)
+        {
+            if (tuning == null || tankRemaining <= 0f)
+            {
+                StopSpray();
+                return false;
+            }
+
+            isSpraying = true;
+            tankRemaining = Mathf.Max(0f, tankRemaining - dt);
+            OnTankChanged?.Invoke(tankRemaining, TankCapacity);
+
+            if (splashTimer > 0f) splashTimer -= dt;
+            if (paintTimer > 0f) paintTimer -= dt;
+
+            Vector3 origin = transform.TransformPoint(nozzleOffset);
+            Vector3 toTarget = worldTargetPoint - origin;
+            Vector3 direction = toTarget.sqrMagnitude > 0.0001f ? toTarget.normalized : transform.forward;
+            float range = tuning.PichkariRange;
+            Vector3 endPoint = origin + direction * range;
+
+            if (Physics.SphereCast(origin, tuning.PichkariHitRadius, direction, out RaycastHit hit, range, hitMask, QueryTriggerInteraction.Ignore))
+            {
+                if (!hit.collider.transform.IsChildOf(transform))
+                {
+                    endPoint = hit.point;
+                    HandleHit(hit, dt);
+                }
+            }
+
+            UpdateStreamVisual(origin, endPoint);
+            return true;
+        }
+
+        /// <summary>Stops spraying (for AI bots or switching away).</summary>
+        public void StopSpraying()
+        {
+            StopSpray();
+        }
 
         /// <summary>Raised when tank level changes (currentSeconds, maxSeconds).</summary>
         public event Action<float, float> OnTankChanged;
@@ -143,6 +202,12 @@ namespace RangBarse.Tools
 
         private Vector3 ResolveStreamDirection(Vector3 origin)
         {
+            if (hasAimOverride)
+            {
+                Vector3 overrideVec = aimOverridePoint - origin;
+                return overrideVec.sqrMagnitude > 0.0001f ? overrideVec.normalized : transform.forward.normalized;
+            }
+
             if (cameraTransform == null)
             {
                 return transform.forward.normalized;

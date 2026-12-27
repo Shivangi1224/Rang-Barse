@@ -62,7 +62,7 @@ namespace RangBarse.Tools
             cooldownRemaining = tuning.PouchCooldown;
 
             Vector3 origin = transform.TransformPoint(throwOriginOffset);
-            Vector3 initialVelocity = ComputeAimVelocity(origin);
+            Vector3 initialVelocity = ComputeVelocityToPoint(origin, ResolveCameraAimPoint());
 
             if (puffPool != null)
             {
@@ -72,11 +72,35 @@ namespace RangBarse.Tools
             pouchPool.Launch(origin, initialVelocity, pouchColor, ownerId, transform, hitMask);
         }
 
-        private Vector3 ComputeAimVelocity(Vector3 origin)
+        /// <summary>
+        /// Attempts to throw one gulal pouch at <paramref name="worldTargetPoint"/> using the
+        /// same cooldown and pool as the player.
+        /// </summary>
+        public bool TryThrowAtPoint(Vector3 worldTargetPoint)
+        {
+            if (tuning == null || pouchPool == null || cooldownRemaining > 0f)
+            {
+                return false;
+            }
+
+            cooldownRemaining = tuning.PouchCooldown;
+            Vector3 origin = transform.TransformPoint(throwOriginOffset);
+            Vector3 initialVelocity = ComputeVelocityToPoint(origin, worldTargetPoint);
+
+            if (puffPool != null)
+            {
+                puffPool.Spawn(origin, RangColorPalette.ToUnityColor(pouchColor), 0.72f);
+            }
+
+            pouchPool.Launch(origin, initialVelocity, pouchColor, ownerId, transform, hitMask);
+            return true;
+        }
+
+        private Vector3 ResolveCameraAimPoint()
         {
             if (cameraTransform == null)
             {
-                return transform.forward.normalized * tuning.PouchSpeed + Vector3.up * tuning.PouchUpwardBoost;
+                return transform.TransformPoint(throwOriginOffset) + transform.forward.normalized * 12f;
             }
 
             Vector3 camOrigin = cameraTransform.position;
@@ -91,6 +115,11 @@ namespace RangBarse.Tools
                 }
             }
 
+            return aimPoint;
+        }
+
+        private Vector3 ComputeVelocityToPoint(Vector3 origin, Vector3 aimPoint)
+        {
             Vector3 toTarget = aimPoint - origin;
             Vector3 horizontal = new Vector3(toTarget.x, 0f, toTarget.z);
             float horizontalDist = horizontal.magnitude;

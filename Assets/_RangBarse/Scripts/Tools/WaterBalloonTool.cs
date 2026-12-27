@@ -96,17 +96,38 @@ namespace RangBarse.Tools
             OnBalloonCountChanged?.Invoke(balloonsCarried, MaxBalloons);
 
             Vector3 origin = transform.TransformPoint(throwOriginOffset);
-            Vector3 velocity = ComputeAimVelocity(origin);
+            Vector3 velocity = ComputeVelocityToPoint(origin, ResolveCameraAimPoint());
 
             // Pass full burstMask (including Player layer) so the balloon can splash the thrower.
             balloonPool.Launch(origin, velocity, balloonColor, ownerId, transform, burstMask);
         }
 
-        private Vector3 ComputeAimVelocity(Vector3 origin)
+        /// <summary>
+        /// Attempts to throw one pooled water balloon at <paramref name="worldTargetPoint"/>
+        /// using the exact same carried count and cooldown as the player.
+        /// </summary>
+        public bool TryThrowAtPoint(Vector3 worldTargetPoint)
+        {
+            if (tuning == null || balloonPool == null || cooldownRemaining > 0f || balloonsCarried <= 0)
+            {
+                return false;
+            }
+
+            cooldownRemaining = tuning.BalloonCooldown;
+            balloonsCarried = Mathf.Max(0, balloonsCarried - 1);
+            OnBalloonCountChanged?.Invoke(balloonsCarried, MaxBalloons);
+
+            Vector3 origin = transform.TransformPoint(throwOriginOffset);
+            Vector3 velocity = ComputeVelocityToPoint(origin, worldTargetPoint);
+            balloonPool.Launch(origin, velocity, balloonColor, ownerId, transform, burstMask);
+            return true;
+        }
+
+        private Vector3 ResolveCameraAimPoint()
         {
             if (cameraTransform == null)
             {
-                return transform.forward.normalized * tuning.BalloonSpeed + Vector3.up * 3.5f;
+                return transform.TransformPoint(throwOriginOffset) + transform.forward.normalized * 12f;
             }
 
             Vector3 camOrigin = cameraTransform.position;
@@ -121,6 +142,11 @@ namespace RangBarse.Tools
                 }
             }
 
+            return aimPoint;
+        }
+
+        private Vector3 ComputeVelocityToPoint(Vector3 origin, Vector3 aimPoint)
+        {
             Vector3 toTarget = aimPoint - origin;
             Vector3 horizontal = new Vector3(toTarget.x, 0f, toTarget.z);
             float horizontalDist = horizontal.magnitude;
