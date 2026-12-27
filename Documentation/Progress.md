@@ -21,7 +21,7 @@ Tracking milestones **P01–P18**.
 | P13 | Done | Warm haveli palette, 8 Synty visual-only prefabs (`HaveliArtDressing`, colliders stripped), `VisualArtFallback`, owned Indian Holi props (`MarigoldTorans`, `GulalBowls`, `StageDhol`), `ProceduralCharacterAnimator` on all 4 characters, `Documentation/AssetSetup.md` |
 | P14 | Done | Warm morning lighting & exponential fog, restrained URP `Bloom` + `ColorAdjustments` (`Courtyard_VolumeProfile.asset`), `AmbientGulalMotes`, 3-layer phase-reactive `AudioManager` + SFX slots (awaiting user-supplied audio files), `UIButtonSquash` on all 16 buttons |
 | P15 | Done | `GuidedFirstDrip` (pre-dusted `Cloth_02` + soft pulsing glow), `DripToastBridge` (`"Cloth drip ×2"`, `"Balcony drip ×3"`, `"Style ×2"`), tuned `GameTuning.asset` from 5-match simulation (`pouchSpeed=18`, `pichkariRange=18`, `balloonBurstRadius=3.6`, `bucketHalfExt=2.5`, `secondsPerFloor=0.55`) |
-| P16 | Not started | |
+| P16 | Done | Shadow/particle pass trimmed (`112` small casters off, `shadowDistance=28`, rain `260`, motes `48`), custom 16:9 WebGL template `RangBarse16x9` with Fullscreen button, WebGL PlayerSettings (`Gzip`, decompression fallback, `stripEngineCode`, `Medium` stripping) |
 | P17 | Not started | |
 | P18 | Not started | |
 
@@ -63,10 +63,11 @@ Tracking milestones **P01–P18**.
 - Dressed `Courtyard.unity` with warm haveli materials, 8 Synty visual-only prefabs (excluded from Git), `VisualArtFallback`, owned Indian Holi props (`MarigoldTorans`, `GulalBowls`, `StageDhol`), `ProceduralCharacterAnimator` (all 4 characters), and `Documentation/AssetSetup.md`.
 - Added warm morning lighting, soft exponential fog, restrained URP `Bloom` + `ColorAdjustments` (`Courtyard_VolumeProfile.asset`), `AmbientGulalMotes`, 3-layer `AudioManager` (wired to Pause Music & Effects sliders, awaiting user-supplied audio clips), and `UIButtonSquash` on all 16 buttons.
 - Added `GuidedFirstDrip` (pre-dusted `Cloth_02` with soft pulsing guide glow), `DripToastBridge` (explanatory drip/Festival toasts), and balanced `GameTuning.asset` from 5 simulated full matches.
+- Optimized shadow/particle costs (`112` small beads/mounds shadows off, `shadowDistance=28`, rain `260`, motes `48`), added `Assets/WebGLTemplates/RangBarse16x9/index.html`, and configured WebGL Player Settings (`Gzip`, decompression fallback, `stripEngineCode`, `Medium` stripping).
 
 ## Next
 
-- P15 committed and pushed to `main`. Next: begin P16.
+- P16 committed and pushed to `main`. Next: verify finished `Builds/Web` output and begin P17.
 
 ## Known Issues
 
