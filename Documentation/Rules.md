@@ -20,10 +20,10 @@
 ## Match
 
 - Total duration: **180 s**.
-- **Dust (0–45 s):** pouch only.
-- **Water (45–135 s):** +pichkari, +balloon.
-- **Festival (135–180 s):** +bucket, colour rain, drips travel **1.5× faster**.
-- A full Joy meter may start Festival **early**, but **never before 105 s**.
+- **Dust (0–10 s):** pouch only.
+- **Water (10–60 s):** +pichkari (Stream), +balloon.
+- **Festival (60–180 s):** +bucket, colour rain, drips travel **1.5× faster**.
+- A full Joy meter may start Festival **early**, never before **60 s**.
 - The match still **ends at 180 s**.
 - The **UI never shows numeric time**.
 
@@ -112,7 +112,7 @@ The following are cut from this build (do not implement):
 ## Notable Overrides of Design Docs
 
 - **Drip scoring** (`GameDesign.md §7.9`): overridden to `20 / 25 / 30` for `1 / 2 / 3+` surfaces.
-- **Song / match timing** (`GameDesign.md §4 X3`): overridden to `0–45` Dust, `45–135` Water, `135–180` Festival (early Festival at full Joy no earlier than `105 s`, hard end `180 s`).
+- **Song / match timing** (`GameDesign.md §4 X3`): overridden to `0–10` Dust, `10–60` Water (+Stream, +Balloon), `60–180` Festival (+Bucket), hard end `180 s`.
 - **Devanagari rendering** (`GameDesign.md §7.7`, `UIDesign.md §3.2, §10`): overridden — no TMP Devanagari fonts; use transparent PNG sprites only.
 - **Colour meaning table** (`GameDesign.md §3 U1`, `UIDesign.md §3.1`): overridden — colours have no stat effects.
 - **Movement** (`GameDesign.md §5, §7.3`): mantling cut; stairs only.

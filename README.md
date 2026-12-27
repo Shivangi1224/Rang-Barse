@@ -67,9 +67,9 @@ No numeric countdown clock is ever shown on the HUD.
 
 | Phase | Time | Tools Unlocked | What Happens |
 |---|---|---|---|
-| **Dust** (`धूल`) | `0–45 s` | Pouch only | Teaching hints; dry dust waits to wake |
-| **Water** (`पानी`) | `45–135 s` | + Pichkari, + Balloon | Early Festival allowed if Joy meter is full (**never before `105 s`**) |
-| **Festival** (`बरसात`) | `135–180 s` | + Bucket | Colour rain starts; drips travel **`1.5×` faster** |
+| **Dust** (`धूल`) | `0–10 s` | Pouch only | Teaching hints; dry dust waits to wake |
+| **Water** (`पानी`) | `10–60 s` | + Pichkari (Stream), + Balloon | Wake dusty cloth & balconies to release drips |
+| **Festival** (`बरसात`) | `60–180 s` | + Bucket | Colour rain starts; drips travel **`1.5×` faster** |
 | **Photo** | `180 s` | Locked | Finale camera dollies toward highest **Style** (tie: most painted zones), captures HUD-free `960×540` `RenderTexture`, gold frame, `1 s` white-kurta ghost (skippable after `1.5 s`) |
 | **Results** | Post-photo | — | Album sheet with photo, staggered count-up, bot chips, marigold petals on row leaders, clean **Rematch** reset (no scene reload) |
 

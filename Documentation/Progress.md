@@ -107,3 +107,13 @@ Tracking milestones **P01–P18**.
 - Added New Input System keyboard shortcuts in `MainMenuController.cs`: `Enter` = Play, `Escape` / `Backspace` = Back.
 - Fixed dropped en-dash `"14 Switch"` to ASCII `"1-4 Switch"`.
 - Verified `Home → How to Play → Back → How to Play` in batchmode, rebuilt WebGL (`0` errors), and packaged `Builds/rang-barse-v5.zip` (older zips preserved; excluded from Git).
+
+## Stability & Phase 3 UI Pass (v6)
+
+- Fixed WebGL match-end risk in `PhotoFinaleController.cs` (removed synchronous `Camera.Render()` inside `Update()`).
+- Guarded `Drip.cs` segment loop with `Mathf.Max(0.01f, ...)` and added null guards on `dropHead`/`ribbon`.
+- Updated `GameManager.RestartMatch()` to clear `ScoreToastPool` and guard `scoreHud.Scoreboard != null`.
+- Added locked-tool toast (`"Unlocks in the next part"`) and `OnLockedToolAttempted` event in `ToolController.cs`.
+- Updated match unlock timing in `SongDirector.cs`, `HintPlateView.cs`, `Rules.md`, `README.md`, and added `SongDirectorUnlockTests.cs` (`0–10 s` Dust/Pouch, `10–60 s` Water/+Stream/+Balloon, `60–180 s` Festival/+Bucket).
+- Standardized both scenes to `CanvasScaler` `1280×720` (`match = 0.5`), solid cream Pause panel, solid marigold buttons (`≥ 220×60`, dark ink), decorative `raycastTarget = false`, wired `toastPool`, and verified 2 consecutive simulated matches (`Water=True, Festival=True, Photo=True, Results=True`).
+- Enabled `FullWithStacktrace` exceptions (`webGLExceptionSupport = 3`), rebuilt WebGL (`0` errors, `14.19 MB`), and packaged `Builds/rang-barse-v6.zip` (older zips preserved; excluded from Git).
