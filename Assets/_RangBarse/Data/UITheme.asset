@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 284fb8aa642764545b0226e262c72812, type: 3}
+  m_Name: UITheme
+  m_EditorClassIdentifier: RangBarse::RangBarse.UI.UITheme
+  cloth: {r: 0.969, g: 0.945, b: 0.902, a: 1}
+  paper: {r: 1, g: 0.973, b: 0.933, a: 1}
+  ink: {r: 0.165, g: 0.094, b: 0.071, a: 1}
+  inkSoft: {r: 0.361, g: 0.275, b: 0.235, a: 1}
+  wood: {r: 0.42, g: 0.176, b: 0.235, a: 1}
+  marigold: {r: 0.949, g: 0.627, b: 0.027, a: 1}
+  gulalRed: {r: 0.886, g: 0.231, b: 0.231, a: 1}
+  festivalPink: {r: 0.91, g: 0.275, b: 0.541, a: 1}
+  indigo: {r: 0.18, g: 0.298, b: 0.604, a: 1}
+  leaf: {r: 0.122, g: 0.541, b: 0.298, a: 1}
+  goldLine: {r: 0.906, g: 0.761, b: 0.478, a: 1}
+  dust: {r: 0.788, g: 0.722, b: 0.651, a: 1}
+  wet: {r: 0.494, g: 0.784, b: 0.89, a: 1}

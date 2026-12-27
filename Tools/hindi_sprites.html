@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rang Barse — Hindi Sprite Exporter (Baloo 2)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #F7F1E6;
+      color: #2A1812;
+      margin: 24px;
+    }
+    h1 { margin: 0 0 8px; }
+    .sub { color: #5C463C; margin-bottom: 18px; }
+    button {
+      background: #F2A007;
+      color: #2A1812;
+      border: 1.5px solid #E7C27A;
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #FFC44D; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .card {
+      background: #FFF8EE;
+      border: 1.5px solid rgba(231,194,122,0.55);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .checker {
+      background-image: linear-gradient(45deg, #e7dfd2 25%, transparent 25%),
+                        linear-gradient(-45deg, #e7dfd2 25%, transparent 25%),
+                        linear-gradient(45deg, transparent 75%, #e7dfd2 75%),
+                        linear-gradient(-45deg, transparent 75%, #e7dfd2 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      border-radius: 10px;
+      padding: 8px;
+      margin: 8px 0;
+      display: flex;
+      justify-content: center;
+    }
+    canvas { max-width: 100%; height: auto; }
+    .meta { font-size: 12px; color: #5C463C; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Rang Barse — Hindi PNG Sprite Exporter</h1>
+  <p class="sub">
+    Uses <strong>Baloo 2</strong> (SIL Open Font License 1.1) on an HTML5 canvas to export every Hindi string
+    as a crisp <strong>transparent PNG</strong>. Never render Devanagari with TextMeshPro.
+  </p>
+  <button id="downloadAll">Download All PNGs</button>
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const SPRITES = [
+      { file: "hindi_title_rang_barse.png", text: "रंग बरसे", size: 120, weight: 700, color: "#E8468A", pad: 24 },
+      { file: "hindi_phase_dust.png",       text: "धूल",      size: 56,  weight: 700, color: "#2A1812", pad: 14 },
+      { file: "hindi_phase_water.png",      text: "पानी",     size: 56,  weight: 700, color: "#2A1812", pad: 14 },
+      { file: "hindi_phase_festival.png",   text: "बरसात",    size: 56,  weight: 700, color: "#2A1812", pad: 14 },
+      { file: "hindi_pause_ek_saans.png",   text: "एक साँस",  size: 64,  weight: 700, color: "#E8468A", pad: 18 },
+      { file: "hindi_howto_eyebrow.png",    text: "रंग कैसे गिरता है", size: 44, weight: 600, color: "#E8468A", pad: 16 },
+      { file: "hindi_score_rang.png",       text: "रंग",      size: 48,  weight: 700, color: "#2A1812", pad: 14 },
+      { file: "hindi_score_splash.png",     text: "छींटे",    size: 48,  weight: 700, color: "#2A1812", pad: 14 },
+      { file: "hindi_score_joy.png",        text: "आनंद",     size: 48,  weight: 700, color: "#2A1812", pad: 14 },
+      { file: "hindi_score_style.png",      text: "अंदाज़",   size: 48,  weight: 700, color: "#2A1812", pad: 14 }
+    ];
+
+    const canvases = [];
+
+    function renderSprite(spec) {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const title = document.createElement("div");
+      title.innerHTML = `<strong>${spec.file}</strong>`;
+      card.appendChild(title);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = `"${spec.text}" · ${spec.size}px Baloo 2 (${spec.weight})`;
+      card.appendChild(meta);
+
+      const wrap = document.createElement("div");
+      wrap.className = "checker";
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      const fontStr = `${spec.weight} ${spec.size}px "Baloo 2", sans-serif`;
+      ctx.font = fontStr;
+      const metrics = ctx.measureText(spec.text);
+      const w = Math.ceil(metrics.width + spec.pad * 2);
+      const ascent = metrics.actualBoundingBoxAscent || spec.size * 0.85;
+      const descent = metrics.actualBoundingBoxDescent || spec.size * 0.35;
+      const h = Math.ceil(ascent + descent + spec.pad * 2);
+
+      canvas.width = w;
+      canvas.height = h;
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = fontStr;
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = spec.color;
+      ctx.fillText(spec.text, spec.pad, spec.pad + ascent);
+
+      wrap.appendChild(canvas);
+      card.appendChild(wrap);
+
+      const btn = document.createElement("button");
+      btn.textContent = "Download PNG";
+      btn.onclick = () => downloadCanvas(canvas, spec.file);
+      card.appendChild(btn);
+
+      document.getElementById("grid").appendChild(card);
+      canvases.push({ canvas, file: spec.file });
+    }
+
+    function downloadCanvas(canvas, filename) {
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    document.getElementById("downloadAll").onclick = () => {
+      canvases.forEach((entry, idx) => {
+        setTimeout(() => downloadCanvas(entry.canvas, entry.file), idx * 200);
+      });
+    };
+
+    document.fonts.ready.then(() => {
+      SPRITES.forEach(renderSprite);
+    });
+  </script>
+</body>
+</html>
