@@ -10,13 +10,13 @@ namespace RangBarse.UI
     /// </summary>
     public class HintPlateView : MonoBehaviour
     {
-        private const float AutoHideSeconds = 6.0f;
+        private const float AutoHideSeconds = 9.0f;
 
-        private const string DustStartHint = "Throw dry color onto cloth and stone. It is only sleeping.";
-        private const string DustFollowupHint = "Painting a person now is a small splash. The big score falls later.";
-        private const string WaterStartHint = "Wake the dust. Spray above people, not only at them.";
-        private const string WaterBalloonHint = "Balloons love balconies. The well refills your stream.";
-        private const string FestivalStartHint = "The last chorus. Drips fall faster. Be beautiful, not busy.";
+        private const string DustStartHint = "Dust cloth & stone — throw powder now!";
+        private const string DustFollowupHint = "Hit cloth & balconies to set up big drips!";
+        private const string WaterStartHint = "Wake the dust — spray cloth or toss a balloon!";
+        private const string WaterBalloonHint = "Toss balloons up high — the well refills you!";
+        private const string FestivalStartHint = "Festival! Drips fall faster — paint everyone!";
 
         [SerializeField] private UITheme theme;
         [SerializeField] private GameManager gameManager;

@@ -86,7 +86,7 @@ namespace RangBarse.UI
 
                 if (s.Background != null)
                 {
-                    s.Background.color = unlocked ? theme.ClothAlpha(0.92f) : theme.Dust;
+                    s.Background.color = unlocked ? theme.ClothAlpha(0.97f) : new UnityEngine.Color(0.84f, 0.78f, 0.70f, 0.94f);
                 }
 
                 if (s.Ring != null)
@@ -112,7 +112,7 @@ namespace RangBarse.UI
                 if (s.LockedKnot != null)
                 {
                     s.LockedKnot.enabled = !unlocked;
-                    s.LockedKnot.color = theme.Wood;
+                    s.LockedKnot.color = theme.Ink;
                 }
 
                 if (s.CooldownVeil != null)

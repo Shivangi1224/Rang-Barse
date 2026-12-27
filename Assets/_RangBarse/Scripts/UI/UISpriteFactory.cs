@@ -29,7 +29,7 @@ namespace RangBarse.UI
         public static Sprite GetRing()
         {
             if (ringSprite != null) return ringSprite;
-            ringSprite = BuildDisc(96, 0.72f, 0.96f);
+            ringSprite = BuildDisc(96, 0.64f, 0.96f);
             return ringSprite;
         }
 
@@ -96,19 +96,30 @@ namespace RangBarse.UI
         public static Sprite GetKnotIcon()
         {
             if (knotIcon != null) return knotIcon;
-            const int s = 48;
+            const int s = 64;
             Texture2D tex = NewTex(s, s);
             Color32[] px = new Color32[s * s];
             for (int y = 0; y < s; y++)
             {
                 for (int x = 0; x < s; x++)
                 {
-                    float nx = (x - 23.5f) / 16f;
-                    float ny = (y - 23.5f) / 16f;
-                    bool bandH = Mathf.Abs(ny) < 0.22f && Mathf.Abs(nx) < 0.95f;
-                    bool bandV = Mathf.Abs(nx) < 0.22f && Mathf.Abs(ny) < 0.95f;
-                    bool center = (nx * nx + ny * ny) < 0.16f;
-                    px[y * s + x] = new Color32(255, 255, 255, (bandH || bandV || center) ? (byte)255 : (byte)0);
+                    float nx = (x - 31.5f) / 31.5f;
+                    float ny = (y - 31.5f) / 31.5f;
+                    // Padlock body (lower rounded rectangle)
+                    float bx = Mathf.Max(0f, Mathf.Abs(nx) - 0.34f);
+                    float by = Mathf.Max(0f, Mathf.Abs(ny + 0.24f) - 0.26f);
+                    bool body = (bx * bx + by * by) <= 0.10f * 0.10f;
+                    // Keyhole cutout
+                    bool keyhole = (nx * nx + (ny + 0.18f) * (ny + 0.18f)) < 0.011f ||
+                                   (Mathf.Abs(nx) < 0.055f && ny < -0.18f && ny > -0.38f);
+                    // Padlock shackle (upper U arch)
+                    float sx = nx;
+                    float sy = ny - 0.12f;
+                    float sDist = Mathf.Sqrt(sx * sx + sy * sy);
+                    bool shackleArch = ny >= 0.12f && sDist >= 0.18f && sDist <= 0.30f;
+                    bool shackleLegs = ny >= -0.02f && ny < 0.12f && Mathf.Abs(nx) >= 0.18f && Mathf.Abs(nx) <= 0.30f;
+                    bool filled = (body && !keyhole) || shackleArch || shackleLegs;
+                    px[y * s + x] = new Color32(255, 255, 255, filled ? (byte)255 : (byte)0);
                 }
             }
             tex.SetPixels32(px);

@@ -37,7 +37,7 @@ namespace RangBarse.UI
                 ringImage.enabled = visible;
                 if (visible && theme != null)
                 {
-                    ringImage.color = theme.ClothAlpha(0.88f);
+                    ringImage.color = theme.Ink;
                 }
             }
 

@@ -82,3 +82,12 @@ Tracking milestones **P01–P18**.
 - Added `HomeSceneLoader.cs` in `MainMenu.unity` and reordered Build Settings (`MainMenu.unity` first, `Courtyard.unity` second).
 - Locked WebGL settings in both `ProjectSettings/ProjectSettings.asset` and `Assets/Settings/Build Profiles/Web - Desktop - Release.asset`: WebGL2 (`OpenGLES3`) only, `webWasm2023 = false`, Gzip compression, Decompression Fallback on, `PROJECT:RangBarse16x9` template.
 - Rebuilt clean WebGL player into `Builds/Web` (`0` errors, `12.5 MB`, `*.unityweb`) and packaged its contents into `Builds/rang-barse-final.zip` (excluded from Git).
+
+## Visual Polish (WebGL UI Pass)
+
+- Upgraded all 5 characters (`Player`, `Bot_Cousin`, `Bot_Mira`, `Bot_Uncle`, `TestDummy`) to friendly rounded figures built from own meshes (bigger head, skin face, dark eyes with catchlights, curved smile, hair cap, signature headband, long white kurta, rounded arms/hands, rounded trousers/shoes) with all 6 `ColorBody` paint zones preserved.
+- Added shared URP Lit character materials (`Mat_Char_BandYou`, `Mat_Char_Eye`, `Mat_Char_EyeGlint`, `Mat_Char_Hair`, `Mat_Char_Shoes`, `Mat_Char_Skin`, `Mat_Char_Smile`).
+- Enlarged HUD labels (64 bumped), solid cream plates (`0.96–0.97` alpha) with dark ink, crisp padlock icon on locked tools (`UISpriteFactory.GetKnotIcon`), larger `36×36` dark-ink crosshair ring (`AimRingView`), and bold one-line phase hints (`HintPlateView`, `1080×74`, `30 pt`).
+- Polished Home screen with large `86 pt` title, `340×88` Play button, and solid-cream Controls panel.
+- Tuned lighting: lowered `Mat_Graybox_Ground.mat` to warm sandstone, directional light `intensity=1.05` / `shadowStrength=0.60` / soft shadows, warm trilight ambient, and rebuilt `Courtyard_VolumeProfile.asset` (`ColorAdjustments` `postExposure=-0.35`, gentle `Bloom`).
+- Rebuilt WebGL (`0` errors, WebGL2/Gzip/Decompression Fallback kept) and packaged `Builds/rang-barse-ui.zip` (leaving `rang-barse-final.zip` untouched; excluded from Git).
