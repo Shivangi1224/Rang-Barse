@@ -23,6 +23,7 @@ namespace RangBarse.Core
         }
 
         [SerializeField] private GameState startingState = GameState.Dust;
+        [SerializeField] private GameModeType activeMode = GameModeType.ClassicFestival;
         [SerializeField] private MatchPhaseProvider phaseProvider;
         [SerializeField] private SongDirector songDirector;
         [SerializeField] private ColourRainController colourRain;
@@ -45,7 +46,23 @@ namespace RangBarse.Core
         /// <summary>Raised whenever the top-level game state changes.</summary>
         public event Action<GameState> OnStateChanged;
 
+        /// <summary>Raised whenever the selected game mode changes.</summary>
+        public event Action<GameModeType> OnModeChanged;
+
         public GameState CurrentState => currentState;
+        public GameModeType ActiveMode => activeMode;
+
+        /// <summary>Sets the active match mode without reloading the scene.</summary>
+        public void SetActiveMode(GameModeType mode)
+        {
+            if (activeMode == mode)
+            {
+                return;
+            }
+
+            activeMode = mode;
+            OnModeChanged?.Invoke(activeMode);
+        }
 
         private void Awake()
         {

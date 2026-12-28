@@ -28,6 +28,12 @@ namespace RangBarse.Audio
         [SerializeField] private AudioClip shutterClip;
         [SerializeField] private AudioClip dholClip;
 
+        [Header("Secret Colour War Stingers (Optional)")]
+        [SerializeField] private AudioClip bountyAlertClip;
+        [SerializeField] private AudioClip tagConfirmedClip;
+        [SerializeField] private AudioClip freezeClip;
+        [SerializeField] private AudioClip purgeStartClip;
+
         private AudioSource dustSource;
         private AudioSource waterSource;
         private AudioSource festivalSource;
@@ -92,6 +98,10 @@ namespace RangBarse.Audio
         public void PlayCheer() => PlaySfx(cheerClip, 0.80f);
         public void PlayShutter() => PlaySfx(shutterClip, 1.0f);
         public void PlayDhol() => PlaySfx(dholClip, 0.95f);
+        public void PlayBountyAlert() => PlaySfx(bountyAlertClip, 0.95f);
+        public void PlayTagConfirmed() => PlaySfx(tagConfirmedClip, 0.90f);
+        public void PlayFreeze() => PlaySfx(freezeClip, 0.85f);
+        public void PlayPurgeStart() => PlaySfx(purgeStartClip, 1.0f);
 
         /// <summary>Starts or stops the looping pichkari stream SFX.</summary>
         public void SetStreamLoopActive(bool active)

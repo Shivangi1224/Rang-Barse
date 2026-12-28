@@ -117,3 +117,20 @@ Tracking milestones **P01–P18**.
 - Updated match unlock timing in `SongDirector.cs`, `HintPlateView.cs`, `Rules.md`, `README.md`, and added `SongDirectorUnlockTests.cs` (`0–10 s` Dust/Pouch, `10–60 s` Water/+Stream/+Balloon, `60–180 s` Festival/+Bucket).
 - Standardized both scenes to `CanvasScaler` `1280×720` (`match = 0.5`), solid cream Pause panel, solid marigold buttons (`≥ 220×60`, dark ink), decorative `raycastTarget = false`, wired `toastPool`, and verified 2 consecutive simulated matches (`Water=True, Festival=True, Photo=True, Results=True`).
 - Enabled `FullWithStacktrace` exceptions (`webGLExceptionSupport = 3`), rebuilt WebGL (`0` errors, `14.19 MB`), and packaged `Builds/rang-barse-v6.zip` (older zips preserved; excluded from Git).
+
+## Secret Colour War Architecture (`feature/secret-colour-war`)
+
+### Done
+- Branched `feature/secret-colour-war` from `main` (`3599004`) without modifying existing scenes or committing.
+- Implemented modular Core, Tools, Color, AI, and UI systems (`20` new runtime scripts + `SecretColourWarTests.cs`) preserving Classic mode and zero forbidden terminology.
+- Extended `GameManager` (`ActiveMode`) and `AudioManager` (optional Secret Colour War stingers).
+- Verified compilation via Unity 6.7 bundled Roslyn (`csc.dll`): runtime `ExitCode: 0` (fixed `CS0170` in `MissionDirector.cs`), tests `ExitCode: 0`.
+- Wrote full development report at `Documentation/SecretColourWar_Report.md`.
+
+### Next
+- Wire new Secret Colour War components into a `SecretColourWarSystems` root object in `Courtyard.unity` and add a mode selector toggle in `MainMenu.unity`.
+- Author `WeaponDefinition` and `EquipmentDefinition` ScriptableObject assets under `Assets/_RangBarse/Data/`.
+- Run EditMode Test Runner (including the 8 new `SecretColourWarTests`) and Play Mode verification inside the licensed Unity Editor.
+
+### Known Issues
+- Headless Unity batchmode exited with `198` (no headless license entitlement); runtime and test scripts are Roslyn-compiled with `0` errors but EditMode tests and Play Mode were not executed live yet.
