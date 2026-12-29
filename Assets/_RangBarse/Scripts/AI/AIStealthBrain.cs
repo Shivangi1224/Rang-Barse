@@ -24,6 +24,11 @@ namespace RangBarse.AI
                 return false;
             }
 
+            if (SmokeVisibilityVolume.IsLineOfSightObscured(targetTransform.position + Vector3.up * 1.2f, observerPosition + Vector3.up * 1.2f))
+            {
+                return false;
+            }
+
             Vector3 toObserver = observerPosition - targetTransform.position;
             toObserver.y = 0f;
             float dist = toObserver.magnitude;

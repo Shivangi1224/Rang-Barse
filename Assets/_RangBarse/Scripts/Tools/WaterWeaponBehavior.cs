@@ -39,6 +39,7 @@ namespace RangBarse.Tools
         private WeaponResourceState activeState;
         private float streamBurstVisualTimer;
         private LineRenderer streamLine;
+        private ColourWeaponController cachedColourController;
 
         /// <summary>Raised whenever active weapon resource state changes (for HUD bars/ammo).</summary>
         public event Action<WeaponDefinition, WeaponResourceState> OnWeaponStateChanged;
@@ -240,6 +241,17 @@ namespace RangBarse.Tools
 
             if (!isPlayerControlled || inputReader == null)
             {
+                return;
+            }
+
+            // Defer LMB firing to ColourWeaponController when one of Weapons 11–26 is actively equipped.
+            if (cachedColourController == null)
+            {
+                cachedColourController = GetComponent<ColourWeaponController>();
+            }
+            if (cachedColourController != null && cachedColourController.IsActive)
+            {
+                if (trajectoryPreview != null) trajectoryPreview.Hide();
                 return;
             }
 

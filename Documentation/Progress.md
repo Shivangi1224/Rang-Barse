@@ -162,3 +162,16 @@ Tracking milestones **P01–P18**.
 
 ### Known Issues
 - Scene Inspector wiring of `WaterWeaponBehavior` / `WeaponInventorySelector` / `WeaponVisualRig` / `TrajectoryPreviewLine` to `Player` and live EditMode Test Runner execution remain to be run inside Unity Editor (`ExitCode: 198` headless license limit).
+
+## Holi Colour Weapons 11–26 (`feature/secret-colour-war`)
+
+### Done
+- Added `ColourWeaponType.cs` (`ColourWeaponType`, `ColourDeliveryMode`) and `ColourWeaponDefinition.cs` (`ScriptableObject`) covering all 16 Holi colour weapons (items 11–26).
+- Added `SmokeVisibilityVolume.cs` (zero-alloc active registry for segment-sphere AI sightline occlusion), wired directly into `AIStealthBrain.IsInsideTargetSightCone()`.
+- Added `ReusableGulalBall.cs` (physics bouncing, pigment-applying, collectible/reusable ball), `ColourWeaponEffects.cs` (pooled smoke clouds, puff bursts, zero-alloc cone/radius `OverlapSphereNonAlloc` pigment application), `ColourWeaponVisualRig.cs` (distinct primitive URP geometry at `RightHand` with scale compensation), and `ColourWeaponController.cs` (executes all 16 unique delivery mechanics, refill/fill progress, pressure/charge rules, UV bonuses, and rematch reset).
+- Added `ColourWeaponBootstrap.cs` (auto-attaches and wires all 16 items onto `Player` in `Courtyard` with `[` / `]` cycling so it never conflicts with Weapons 1–10 on `Q` / scroll; zero reflection, zero `Shader.Find`).
+- Added `ColourWeaponsTests.cs` (`5` NUnit EditMode tests covering smoke occlusion, cylinder pressure/capacity, balloon filler progress, UV bonus, and all 16 delivery modes + reset).
+- Verified compilation via Unity 6.7 bundled Roslyn `csc.dll`: `RuntimeCompileExit: 0`, `TestsCompileExit: 0` (`0` errors, `0` warnings).
+
+### Known Issues
+- Live EditMode Test Runner execution and Play Mode visual tuning remain to be run inside Unity Editor (`ExitCode: 198` headless license limit).
