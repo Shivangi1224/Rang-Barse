@@ -205,3 +205,34 @@ Tracking milestones **P01–P18**.
 - Added `AIStateController.cs` (realistic non-omniscient state machine handling noise investigation, safe-zone lockdown retreat, hiding, refilling, opportunism, recovery, and marked-out halt).
 - Added `FestivalEventType.cs` and `FestivalEventDirector.cs` orchestrating **Bounty Alert**, **Double Agent** (survival victory at final 3), **Safe Zone Lockdown**, **Weapon Swap**, and **The Purge** (final-4 free-for-all + testable `HasCleanForeheadOrBack(ColorBody)` cleanliness threshold), clamping every event duration to remaining match time and preventing contradictory simultaneous events, with `AudioManager`/`UIManager` cues.
 - Added `AdvancedAIAndEventsTests.cs` (`6` deterministic NUnit EditMode tests) and verified compilation via Unity 6.7 bundled Roslyn `csc.dll`: `RuntimeCompileExit: 0`, `TestsCompileExit: 0` (`0` errors, `0` warnings).
+
+## Festival-Tactical UI Redesign (`feature/secret-colour-war`)
+
+### Done
+- Added `"Unity.TextMeshPro"` reference in `Assets/_RangBarse/Scripts/RangBarse.asmdef` and imported official TMP Essential Resources (`Assets/TextMesh Pro/` + `.meta` files) plus Play Mode-safe `TMPEssentialsAutoImporter.cs`.
+- Created Midnight Holi Tactical UI suite (`FestivalUIPalette`, `UISettingsStore`, `FestivalUIBuilder`, `EquipmentCatalog`, `FestivalOverlayViews`, `InventoryLoadoutView`, `MissionIntroCardView`, `FestivalMainMenuView`, `FestivalGameplayHud`, `FestivalPauseMenuView`, `FestivalResultsView`, `FestivalTooltipView`, `FestivalUIBootstrap`).
+- Catalogued all 33 equipment items across all 7 categories (Water, Balloon, Gulal, Smoke & Fog, Paint & Foam, Wearables, Utility) with live equip wiring and `PlayerPrefs` persistence.
+- Replaced missing-in-TTF Unicode symbols with geometric uGUI shape icons and clean ASCII labels (`GlyphCheck: CLEAN`), guarded TMP outline calls, and disabled overlapping legacy Courtyard HUD/Pause/Results overlays while preserving `PhotoFinaleController`.
+- Connected `UISettingsStore` live to `OverTheShoulderCamera` (mouse/gamepad sensitivity), `AudioManager` (Music/Effects volume), `AudioListener.volume` (Master volume), and `CanvasScaler` (accessible UI Scale).
+- Verified Roslyn compile (`RuntimeExit: 0`, `EditorExit: 0`, `TestsExit: 0`, 0 errors, 0 warnings) and user passed Play Mode testing (`Pass, commit`).
+
+### Next
+- Optionally capture competition screenshots/GIFs at `1280×720`, `1920×1080`, and `2560×1440` and import custom licensed music/Hindi PNG sprites when ready.
+
+### Known Issues
+- None reported after user Pass.
+
+## Adaptive Festival Audio & Pooled VFX (`feature/secret-colour-war`)
+
+### Done
+- Added `MusicIntensityState.cs`, `ProceduralFestivalAudioLibrary.cs` (100% original royalty-free 116 BPM procedural 5-layer festival stems + all 15 SFX synthesized via `AudioClip.Create`), and extended `AudioManager.cs` (preserving all existing clip slots while adding adaptive intensity crossfading, pause ducking, and rematch reset).
+- Added `FestivalVfxType.cs` and `FestivalVfxPool.cs` (20 pooled capped particle emitters covering all 10 VFX types, comfort-safe alpha, zero `Shader.Find`, `ReducedScreenEffects` support, and clean rematch reset).
+- Added `FestivalAudioVfxBridge.cs` wiring menu clicks, footsteps, weapon firing/impact/switch/refill, camera recoil impulses, hit markers, mission/bounty/purge stingers, victory/defeat fanfare, and rematch resets across both scenes.
+- Wired `ColourWeaponController.cs` (items 11–26 matching VFX + SFX; cleared `CS0414`) and `WaterWeaponBehavior.cs` (`PlayRefill()`).
+- Verified Roslyn compile (`RuntimeExit: 0`, `TestsExit: 0`, 0 errors, 0 warnings), forbidden-term scan clean, and user passed Play Mode testing (`Pass, commit`).
+
+### Next
+- Optionally replace any procedural stem/SFX slot with recorded acoustic clips in `AudioManager` Inspector.
+
+### Known Issues
+- None reported after user Pass.

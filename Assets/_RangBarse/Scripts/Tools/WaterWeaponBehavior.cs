@@ -338,6 +338,7 @@ namespace RangBarse.Tools
 
         private void HandleReloadOrPump()
         {
+            if (audioManager != null) audioManager.PlayRefill();
             switch (activeDefinition.WaterWeaponType)
             {
                 case WaterWeaponType.PumpActionWaterGun:
