@@ -107,6 +107,18 @@ namespace RangBarse.Tools
 
         private void ApplyFrame(float normalizedTime)
         {
+            if (puffs == null || puffRenderers == null)
+            {
+                isActive = false;
+                gameObject.SetActive(false);
+                return;
+            }
+
+            if (propertyBlock == null)
+            {
+                propertyBlock = new MaterialPropertyBlock();
+            }
+
             float easeOut = 1f - (1f - normalizedTime) * (1f - normalizedTime);
             float radius = easeOut * 0.65f * scaleMultiplier;
             float nodeScale = Mathf.Lerp(0.18f, 0.42f, easeOut) * (1f - normalizedTime * 0.65f) * scaleMultiplier;
@@ -120,6 +132,11 @@ namespace RangBarse.Tools
 
             for (int i = 0; i < puffs.Length; i++)
             {
+                if (puffs[i] == null || i >= puffRenderers.Length || puffRenderers[i] == null)
+                {
+                    continue;
+                }
+
                 puffs[i].localPosition = PuffDirections[i] * radius + Vector3.up * (easeOut * 0.25f * scaleMultiplier);
                 puffs[i].localScale = Vector3.one * Mathf.Max(0.01f, nodeScale);
                 puffRenderers[i].SetPropertyBlock(propertyBlock);
