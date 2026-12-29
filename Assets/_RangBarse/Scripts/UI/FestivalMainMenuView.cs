@@ -35,16 +35,22 @@ namespace RangBarse.UI
         private UnityEngine.UI.Button playButton;
         private FestivalOverlayViews overlays;
         private InventoryLoadoutView loadoutView;
+        private ModeSelectionView modeSelectionView;
         private Camera backdropCamera;
         private Vector3 camBasePos;
         private Quaternion camBaseRot;
         private float animTime;
 
         /// <summary>Builds the Main Menu UI tree under the supplied root canvas transform.</summary>
-        public void Build(Transform root, FestivalOverlayViews overlayViews, InventoryLoadoutView inventoryView)
+        public void Build(
+            Transform root,
+            FestivalOverlayViews overlayViews,
+            InventoryLoadoutView inventoryView,
+            ModeSelectionView modeView = null)
         {
             overlays = overlayViews;
             loadoutView = inventoryView;
+            modeSelectionView = modeView;
             UISettingsStore.EnsureLoaded();
 
             backdropCamera = Camera.main;
@@ -156,10 +162,10 @@ namespace RangBarse.UI
             Sprite dot = FestivalUIBuilder.GetSoftDotSprite();
             UnityEngine.Color[] glowColors =
             {
-                FestivalUIPalette.WithAlpha(FestivalUIPalette.FestivalPink, 0.24f),
-                FestivalUIPalette.WithAlpha(FestivalUIPalette.VibrantCyan, 0.18f),
-                FestivalUIPalette.WithAlpha(FestivalUIPalette.Marigold, 0.18f),
-                FestivalUIPalette.WithAlpha(FestivalUIPalette.RichViolet, 0.26f)
+                FestivalUIPalette.WithAlpha(FestivalUIPalette.VibrantCyan, 0.24f),
+                FestivalUIPalette.WithAlpha(FestivalUIPalette.Marigold, 0.22f),
+                FestivalUIPalette.WithAlpha(FestivalUIPalette.RichViolet, 0.28f),
+                FestivalUIPalette.WithAlpha(FestivalUIPalette.FestivalPink, 0.14f)
             };
             Vector2[] offsets =
             {
@@ -272,6 +278,12 @@ namespace RangBarse.UI
 
             if (kb.escapeKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame)
             {
+                if (modeSelectionView != null && modeSelectionView.IsOpen)
+                {
+                    modeSelectionView.Close();
+                    return;
+                }
+
                 if (loadoutView != null && loadoutView.IsOpen)
                 {
                     loadoutView.Close();
@@ -287,7 +299,8 @@ namespace RangBarse.UI
 
             if ((kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) &&
                 (overlays == null || !overlays.IsAnyOpen) &&
-                (loadoutView == null || !loadoutView.IsOpen))
+                (loadoutView == null || !loadoutView.IsOpen) &&
+                (modeSelectionView == null || !modeSelectionView.IsOpen))
             {
                 OnPlayClicked();
             }
@@ -306,6 +319,13 @@ namespace RangBarse.UI
 
         private void OnPlayClicked()
         {
+            if (modeSelectionView != null)
+            {
+                FestivalUIBuilder.SetVisible(homeGroup, false);
+                modeSelectionView.Open(ShowHome);
+                return;
+            }
+
             Time.timeScale = 1f;
             if (Application.CanStreamedLevelBeLoaded(CourtyardSceneName))
             {

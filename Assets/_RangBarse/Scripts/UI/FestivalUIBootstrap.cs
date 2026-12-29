@@ -27,8 +27,25 @@ namespace RangBarse.UI
         private InventoryLoadoutView boundInventory;
         private AudioManager boundAudio;
         private OverTheShoulderCamera boundCamera;
+        private GameExperienceFlowController flowController;
+        private ColourChallengeDirector challengeDirector;
+        private InteractiveTutorialDirector tutorialDirector;
+        private EquipmentTestRangeController testRange;
+        private FestivalResultsView resultsView;
+        private WaterWeaponBehavior boundWaterWeapon;
+        private WearableEquipmentController boundWearables;
+        private AimRingView boundAimRing;
+        private int activePigmentIndex;
         private bool isCourtyard;
         private bool postLoadCleanupDone;
+
+        private static readonly RangColor[] PigmentCycle =
+        {
+            RangColor.Magenta,
+            RangColor.Yellow,
+            RangColor.Blue,
+            RangColor.Green
+        };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void InitializeHook()
@@ -86,8 +103,19 @@ namespace RangBarse.UI
             inventory.Build(root, null, null, null, null);
             boundInventory = inventory;
 
+            ModeSelectionView modeSelect = host.AddComponent<ModeSelectionView>();
+            modeSelect.Build(root, chosenMode =>
+            {
+                ProgressionStore.SetSelectedMode(chosenMode);
+                Time.timeScale = 1f;
+                if (Application.CanStreamedLevelBeLoaded("Courtyard"))
+                {
+                    SceneManager.LoadScene("Courtyard");
+                }
+            });
+
             FestivalMainMenuView menu = host.AddComponent<FestivalMainMenuView>();
-            menu.Build(root, overlays, inventory);
+            menu.Build(root, overlays, inventory, modeSelect);
 
             FestivalTooltipView tooltip = host.AddComponent<FestivalTooltipView>();
             tooltip.Build(root);
@@ -124,6 +152,13 @@ namespace RangBarse.UI
             WeaponInventorySelector waterSelector = motor != null ? motor.GetComponent<WeaponInventorySelector>() : null;
             ColourWeaponController colour = motor != null ? motor.GetComponent<ColourWeaponController>() : null;
             WearableEquipmentController wearables = motor != null ? motor.GetComponent<WearableEquipmentController>() : null;
+            boundWaterWeapon = water;
+            boundWearables = wearables;
+            boundAimRing = FindAnyObjectByType<AimRingView>();
+            if (boundWearables != null)
+            {
+                boundWearables.OnWaterColorChanged += ApplyPigmentColor;
+            }
 
             FestivalGameplayHud hud = host.AddComponent<FestivalGameplayHud>();
             hud.Build(root, gm, mission, assignments, safeZones, scores, classicScore, water, tools, playerBody, bounty);
@@ -143,6 +178,15 @@ namespace RangBarse.UI
 
             FestivalResultsView results = host.AddComponent<FestivalResultsView>();
             results.Build(root, gm, mission, scores, classicScore, photo, playerBody, song);
+            resultsView = results;
+
+            flowController = host.AddComponent<GameExperienceFlowController>();
+            challengeDirector = host.AddComponent<ColourChallengeDirector>();
+            tutorialDirector = host.AddComponent<InteractiveTutorialDirector>();
+            testRange = host.AddComponent<EquipmentTestRangeController>();
+
+            ExperienceBannerView banner = host.AddComponent<ExperienceBannerView>();
+            banner.Build(root, challengeDirector, tutorialDirector, testRange);
 
             FestivalTooltipView tooltip = host.AddComponent<FestivalTooltipView>();
             tooltip.Build(root);
@@ -172,15 +216,140 @@ namespace RangBarse.UI
                     boundInventory.ApplyPersistedToGameplay(selector, colour);
                 }
                 ApplySettingsToScene();
+                LaunchSelectedMode();
             }
+        }
+
+        private void LaunchSelectedMode()
+        {
+            GameModeType mode = ProgressionStore.GetSelectedMode();
+            if (flowController != null)
+            {
+                flowController.SelectMode(mode);
+            }
+
+            GameManager gm = FindAnyObjectByType<GameManager>();
+            if (gm != null) gm.SetActiveMode(mode);
+
+            SongDirector song = FindAnyObjectByType<SongDirector>();
+            if (song != null)
+            {
+                song.enabled = (mode == GameModeType.ClassicFestival);
+            }
+
+            ThirdPersonMotor motor = FindAnyObjectByType<ThirdPersonMotor>();
+            PlayerInputReader reader = motor != null ? motor.GetComponent<PlayerInputReader>() : null;
+            WaterWeaponBehavior water = motor != null ? motor.GetComponent<WaterWeaponBehavior>() : null;
+            WeaponInventorySelector selector = motor != null ? motor.GetComponent<WeaponInventorySelector>() : null;
+            ToolController tools = motor != null ? motor.GetComponent<ToolController>() : null;
+            ColourWeaponController colour = motor != null ? motor.GetComponent<ColourWeaponController>() : null;
+            WearableEquipmentController wearables = motor != null ? motor.GetComponent<WearableEquipmentController>() : null;
+            SafeZoneManager safeZones = FindAnyObjectByType<SafeZoneManager>();
+
+            switch (mode)
+            {
+                case GameModeType.ColourChallenges:
+                    if (flowController != null) flowController.EnterStage(GameExperienceFlowController.FlowStage.Match);
+                    if (challengeDirector != null)
+                    {
+                        challengeDirector.OnChallengeCompleted += HandleChallengeCompleted;
+                        ColourChallengeType chal = (ColourChallengeType)(ProgressionStore.GetSelectedChallenge() % 5);
+                        challengeDirector.StartChallenge(chal);
+                        if (water != null) water.OnStreamImpact += HandleChallengeStreamImpact;
+                        if (boundMission != null) boundMission.OnTagEvaluated += HandleChallengeTag;
+                    }
+                    break;
+
+                case GameModeType.Tutorial:
+                    if (flowController != null) flowController.EnterStage(GameExperienceFlowController.FlowStage.Match);
+                    if (tutorialDirector != null)
+                    {
+                        tutorialDirector.StartTutorial(reader, water, selector, tools, boundMission, safeZones);
+                    }
+                    break;
+
+                case GameModeType.EquipmentTestRange:
+                    if (flowController != null) flowController.EnterStage(GameExperienceFlowController.FlowStage.Match);
+                    if (testRange != null)
+                    {
+                        testRange.Activate(water, colour, wearables);
+                    }
+                    break;
+
+                case GameModeType.SecretColourWar:
+                    if (flowController != null) flowController.EnterStage(GameExperienceFlowController.FlowStage.MissionBriefing);
+                    FestivalParticipantRoster roster = FindAnyObjectByType<FestivalParticipantRoster>();
+                    if (boundMission != null && roster != null && roster.GetAllIds().Count >= 2)
+                    {
+                        boundMission.StartMission(roster.GetAllIds());
+                    }
+                    break;
+
+                default:
+                    if (flowController != null) flowController.EnterStage(GameExperienceFlowController.FlowStage.Match);
+                    break;
+            }
+        }
+
+        private void HandleChallengeStreamImpact(Vector3 point, IPigmentTarget target)
+        {
+            if (challengeDirector != null && challengeDirector.IsRunning && target != null)
+            {
+                challengeDirector.RecordProgress(1);
+            }
+        }
+
+        private void HandleChallengeTag(string attacker, string target, TagOutcome outcome)
+        {
+            if (challengeDirector != null && challengeDirector.IsRunning &&
+                (outcome == TagOutcome.ConfirmedTag || outcome == TagOutcome.ConfirmedBountyTag))
+            {
+                challengeDirector.RecordProgress(1);
+            }
+        }
+
+        private void HandleChallengeCompleted(bool victory, int score)
+        {
+            if (flowController != null) flowController.CompleteMatchToResults();
+            if (resultsView != null) resultsView.Show(victory);
+        }
+
+        private void Update()
+        {
+            if (!isCourtyard || Time.timeScale <= 0f)
+            {
+                return;
+            }
+
+            UnityEngine.InputSystem.Keyboard kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.xKey.wasPressedThisFrame)
+            {
+                activePigmentIndex = (activePigmentIndex + 1) % PigmentCycle.Length;
+                ApplyPigmentColor(PigmentCycle[activePigmentIndex]);
+            }
+        }
+
+        private void ApplyPigmentColor(RangColor color)
+        {
+            if (boundWaterWeapon != null) boundWaterWeapon.SetOwnerColor(color);
+            if (boundAimRing != null) boundAimRing.SetEquippedColor(color);
         }
 
         private void OnDestroy()
         {
             UISettingsStore.OnSettingsChanged -= ApplySettingsToScene;
+            if (boundWearables != null)
+            {
+                boundWearables.OnWaterColorChanged -= ApplyPigmentColor;
+            }
             if (boundMission != null)
             {
                 boundMission.OnMissionStarted -= HandleMissionStarted;
+                boundMission.OnTagEvaluated -= HandleChallengeTag;
+            }
+            if (challengeDirector != null)
+            {
+                challengeDirector.OnChallengeCompleted -= HandleChallengeCompleted;
             }
         }
 

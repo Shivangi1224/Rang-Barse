@@ -93,6 +93,7 @@ namespace RangBarse.UI
             GameObject rawGo = new GameObject("PhotoTexture", typeof(RectTransform), typeof(RawImage));
             rawGo.transform.SetParent(photoFrame, false);
             photoPreview = rawGo.GetComponent<RawImage>();
+            photoPreview.color = UnityEngine.Color.white;
             photoPreview.raycastTarget = false;
             FestivalUIBuilder.Stretch(photoPreview.rectTransform, 14f, 44f, 14f, 14f);
 
@@ -194,12 +195,24 @@ namespace RangBarse.UI
             Show(winnerId == LocalPlayerId);
         }
 
-        /// <summary>Populates and displays the redesigned festival results overlay.</summary>
+        /// <summary>Populates and displays the redesigned festival results overlay (capturing a photo if needed).</summary>
         public void Show(bool isVictory)
+        {
+            if (photoFinale != null && !photoFinale.HasCapturedPhoto)
+            {
+                photoFinale.CaptureSnapshotForResults(() => DisplayResultsNow(isVictory));
+                return;
+            }
+
+            DisplayResultsNow(isVictory);
+        }
+
+        private void DisplayResultsNow(bool isVictory)
         {
             if (photoPreview != null && photoFinale != null && photoFinale.CapturedPhoto != null)
             {
                 photoPreview.texture = photoFinale.CapturedPhoto;
+                photoPreview.color = UnityEngine.Color.white;
             }
 
             if (outcomeTitle != null)
@@ -216,11 +229,13 @@ namespace RangBarse.UI
             }
 
             int tags = scoreManager != null ? scoreManager.GetConfirmedTags(LocalPlayerId) : 0;
+            int rang = 0;
             int style = 0;
             int joy = 0;
             if (classicScoreSource != null && classicScoreSource.Scoreboard != null &&
                 classicScoreSource.Scoreboard.Scores.TryGetValue(LocalPlayerId, out CharacterScore cs))
             {
+                rang = cs.Rang;
                 style = cs.Style;
                 joy = cs.Joy;
             }
@@ -232,6 +247,15 @@ namespace RangBarse.UI
                 ? songDirector.MatchElapsedSeconds
                 : Mathf.Max(0f, Time.unscaledTime - matchStartTime);
 
+            ProgressionStore.RecordMatchResult(
+                ProgressionStore.GetSelectedMode(),
+                isVictory,
+                tags,
+                Mathf.Max(rang, tags * 100),
+                style,
+                joy,
+                accuracyPct);
+
             if (tagsValue != null) tagsValue.text = tags.ToString();
             if (accuracyValue != null) accuracyValue.text = accuracyPct + "%";
             if (coverageValue != null) coverageValue.text = coveragePct + "%";
@@ -241,11 +265,13 @@ namespace RangBarse.UI
 
             if (achievementsText != null)
             {
+                ProgressionSaveData saved = ProgressionStore.Data;
                 string ach = isVictory ? "Champion of Colours" : "Joyful Contender";
                 if (style >= 40) ach += "  |  Style Icon";
                 if (joy >= 25) ach += "  |  Festival Spirit";
                 if (tags >= 2) ach += "  |  Sharp Tactician";
                 if (painted >= 4) ach += "  |  Rainbow Kurta";
+                ach += $"  (Best: {saved.BestRangScore} | Wins: {saved.TotalVictories})";
                 achievementsText.text = ach;
             }
 

@@ -47,8 +47,18 @@ namespace RangBarse.Tools
                 return;
             }
 
-            Renderer anyRenderer = player.GetComponentInChildren<Renderer>();
-            Material urpMat = anyRenderer != null ? anyRenderer.sharedMaterial : null;
+            Renderer[] renderers = player.GetComponentsInChildren<Renderer>(true);
+            Material urpMat = null;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Material m = renderers[i] != null ? renderers[i].sharedMaterial : null;
+                if (m != null && m.name.IndexOf("Kurta", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    urpMat = m;
+                    break;
+                }
+            }
+            if (urpMat == null && renderers.Length > 0 && renderers[0] != null) urpMat = renderers[0].sharedMaterial;
 
             Transform head = player.transform.Find("RoundedFigure/Head") ?? player.transform;
             Transform hand = player.transform.Find("RoundedFigure/RightArm/RightHand")

@@ -29,6 +29,15 @@ namespace RangBarse.UI
         private bool isHoveringTarget;
         private float nextRayCheckTime;
 
+        /// <summary>Sets the active reticle accent colour to match the player's current pigment.</summary>
+        public void SetEquippedColor(RangColor color)
+        {
+            if (color != RangColor.None)
+            {
+                equippedColor = color;
+            }
+        }
+
         /// <summary>Flashes the reticle briefly to confirm a hit.</summary>
         public void TriggerHitMarker(float duration = 0.16f)
         {

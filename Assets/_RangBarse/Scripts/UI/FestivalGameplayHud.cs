@@ -49,6 +49,9 @@ namespace RangBarse.UI
         private TextMeshProUGUI shieldText;
         private TextMeshProUGUI scoreText;
         private TextMeshProUGUI colorStatusText;
+        private TextMeshProUGUI activePigmentText;
+        private UnityEngine.UI.Image activePigmentSwatch;
+        private TextMeshProUGUI modeEyebrowText;
 
         private readonly NotificationSlot[] notifications = new NotificationSlot[NotificationPoolSize];
         private float nextRefreshTime;
@@ -168,7 +171,7 @@ namespace RangBarse.UI
             accent.anchoredPosition = Vector2.zero;
             accent.sizeDelta = new Vector2(6f, 0f);
 
-            TextMeshProUGUI eyebrow = FestivalUIBuilder.CreateText(card, "Eyebrow", "MISSION OBJECTIVE", 14f, FestivalUIPalette.FestivalPink, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            modeEyebrowText = FestivalUIBuilder.CreateText(card, "Eyebrow", "MODE: FESTIVAL", 14f, FestivalUIPalette.FestivalPink, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             FestivalUIBuilder.CreateStatusIcon(card, "ObjIcon", FestivalUIPalette.FestivalPink, new Vector2(10f, 10f), false, 45f)
                 .anchoredPosition = Vector2.zero;
             Transform objIcon = card.Find("ObjIcon");
@@ -176,7 +179,7 @@ namespace RangBarse.UI
             {
                 FestivalUIBuilder.Place(objIcon.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(0.5f, 0.5f), new Vector2(24f, -23f), new Vector2(10f, 10f));
             }
-            FestivalUIBuilder.Place(eyebrow.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(38f, -12f), new Vector2(340f, 22f));
+            FestivalUIBuilder.Place(modeEyebrowText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(38f, -12f), new Vector2(340f, 22f));
 
             targetText = FestivalUIBuilder.CreateText(card, "TargetInfo", "TARGET: Free Play", 23f, FestivalUIPalette.MarigoldBright, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             FestivalUIBuilder.Place(targetText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -38f), new Vector2(360f, 32f));
@@ -210,18 +213,24 @@ namespace RangBarse.UI
         private void BuildBottomLeftStatusAndShield(Transform parent)
         {
             RectTransform card = FestivalUIBuilder.CreatePanel(parent, "StatusShieldCard", FestivalUIPalette.DeepIndigoPanel, true, false);
-            FestivalUIBuilder.Place(card, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(28f, 28f), new Vector2(360f, 96f));
+            FestivalUIBuilder.Place(card, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(28f, 28f), new Vector2(376f, 128f));
             FestivalUIBuilder.AddBorder(card.gameObject, FestivalUIPalette.SoftBorder, 1.5f);
 
             RectTransform sIcon = FestivalUIBuilder.CreateStatusIcon(card, "ShieldIcon", FestivalUIPalette.Marigold, new Vector2(11f, 11f), false, 45f);
-            FestivalUIBuilder.Place(sIcon, new Vector2(0f, 1f), new Vector2(0.5f, 0.5f), new Vector2(24f, -28f), new Vector2(11f, 11f));
-            shieldText = FestivalUIBuilder.CreateText(card, "ShieldIndicator", "SHIELD: READY  (ACTIVE)", 16f, FestivalUIPalette.Marigold, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
-            FestivalUIBuilder.Place(shieldText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -14f), new Vector2(302f, 28f));
+            FestivalUIBuilder.Place(sIcon, new Vector2(0f, 1f), new Vector2(0.5f, 0.5f), new Vector2(24f, -26f), new Vector2(11f, 11f));
+            shieldText = FestivalUIBuilder.CreateText(card, "ShieldIndicator", "SHIELD: ACTIVE", 15f, FestivalUIPalette.Marigold, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            FestivalUIBuilder.Place(shieldText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -12f), new Vector2(320f, 26f));
 
             RectTransform cIcon = FestivalUIBuilder.CreateStatusIcon(card, "ColourIcon", FestivalUIPalette.VibrantCyan, new Vector2(12f, 12f), false, 0f);
-            FestivalUIBuilder.Place(cIcon, new Vector2(0f, 0f), new Vector2(0.5f, 0.5f), new Vector2(24f, 35f), new Vector2(12f, 12f));
-            colorStatusText = FestivalUIBuilder.CreateText(card, "ColourStatus", "COLOUR COVER: 0/6 ZONES", 16f, FestivalUIPalette.WarmCream, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
-            FestivalUIBuilder.Place(colorStatusText.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 18f), new Vector2(302f, 34f));
+            FestivalUIBuilder.Place(cIcon, new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(24f, 0f), new Vector2(12f, 12f));
+            colorStatusText = FestivalUIBuilder.CreateText(card, "ColourStatus", "COLOUR COVER: 0/6 ZONES", 15f, FestivalUIPalette.WarmCream, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            FestivalUIBuilder.Place(colorStatusText.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(40f, 0f), new Vector2(320f, 28f));
+
+            RectTransform pIcon = FestivalUIBuilder.CreateStatusIcon(card, "PigmentSwatch", FestivalUIPalette.Marigold, new Vector2(14f, 14f), true, 0f);
+            FestivalUIBuilder.Place(pIcon, new Vector2(0f, 0f), new Vector2(0.5f, 0.5f), new Vector2(24f, 26f), new Vector2(14f, 14f));
+            activePigmentSwatch = pIcon.GetComponent<UnityEngine.UI.Image>();
+            activePigmentText = FestivalUIBuilder.CreateText(card, "PigmentName", "INK: MAGENTA  (X: Switch)", 15f, FestivalUIPalette.VibrantCyan, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            FestivalUIBuilder.Place(activePigmentText.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 12f), new Vector2(320f, 28f));
         }
 
         private void BuildBottomRightWeaponPanel(Transform parent)
@@ -336,19 +345,41 @@ namespace RangBarse.UI
                 if (batteryBar != null) batteryBar.fillAmount = 1f;
             }
 
-            // Target & Objective
+            // Mode & Target & Objective
+            GameModeType mode = ProgressionStore.GetSelectedMode();
+            if (modeEyebrowText != null)
+            {
+                switch (mode)
+                {
+                    case GameModeType.SecretColourWar: modeEyebrowText.text = "MODE 1: SECRET COLOUR WAR (STEALTH)"; break;
+                    case GameModeType.ClassicFestival: modeEyebrowText.text = "MODE 2: FESTIVAL CHAOS (HOLI PARTY)"; break;
+                    case GameModeType.ColourChallenges: modeEyebrowText.text = "MODE 3: COLOUR CHALLENGE (TRIAL)"; break;
+                    case GameModeType.Tutorial: modeEyebrowText.text = "INTERACTIVE TUTORIAL"; break;
+                    case GameModeType.EquipmentTestRange: modeEyebrowText.text = "33-ITEM TEST RANGE"; break;
+                }
+            }
+
             if (missionDirector != null && missionDirector.IsMissionActive &&
                 assignmentSystem != null && assignmentSystem.TryGetAssignment(LocalPlayerId, out AssignmentRecord rec))
             {
                 if (targetText != null) targetText.text = rec.IsDoubleAgent ? "ROLE: DOUBLE AGENT" : $"TARGET: {rec.TargetId.ToUpperInvariant()}";
-                if (objectiveText != null) objectiveText.text = $"Rule: {rec.WeaponRule}  |  Avoid Safe Zones";
+                if (objectiveText != null) objectiveText.text = $"Use: {rec.WeaponRule}  |  Avoid Safe Zones";
             }
-            else
+            else if (mode == GameModeType.ClassicFestival)
             {
                 string phase = gameManager != null ? gameManager.CurrentState.ToString().ToUpperInvariant() : "FESTIVAL";
                 if (targetText != null) targetText.text = $"PHASE: {phase}";
-                if (objectiveText != null) objectiveText.text = "Dust cloths, wet them, let the colour fall.";
+                if (objectiveText != null) objectiveText.text = "Dust cloths, wet past 50% for colour drips, fill Joy!";
             }
+            else
+            {
+                if (targetText != null) targetText.text = mode == GameModeType.EquipmentTestRange ? "SANDBOX: ALL 33 ITEMS" : mode.ToString().ToUpperInvariant();
+                if (objectiveText != null) objectiveText.text = "Tab: Loadout  |  Q / Scroll / [ ]: Switch  |  X: Switch Ink";
+            }
+
+            RangColor activeCol = waterWeapon != null ? waterWeapon.OwnerColor : RangColor.Magenta;
+            if (activePigmentText != null) activePigmentText.text = $"INK: {activeCol.ToString().ToUpperInvariant()}  (X: Switch)";
+            if (activePigmentSwatch != null) activePigmentSwatch.color = RangColorPalette.ToUnityColor(activeCol);
 
             // Safe Zone
             bool lockdown = safeZoneManager != null && safeZoneManager.IsLockdownActive;

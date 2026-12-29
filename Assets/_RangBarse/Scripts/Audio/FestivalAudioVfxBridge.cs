@@ -383,10 +383,13 @@ namespace RangBarse.Audio
             if (aimRing != null && target != null) aimRing.TriggerHitMarker(0.14f);
             if (vfxPool != null)
             {
+                UnityEngine.Color splashCol = waterWeapon != null
+                    ? RangColorPalette.ToUnityColor(waterWeapon.OwnerColor)
+                    : FestivalUIPalette.VibrantCyan;
                 vfxPool.Spawn(FestivalVfxType.WaterDroplets, point, Vector3.up, FestivalUIPalette.VibrantCyan, 0.9f);
                 if (target != null)
                 {
-                    vfxPool.Spawn(FestivalVfxType.PaintSplash, point, Vector3.up, FestivalUIPalette.FestivalPink, 0.95f);
+                    vfxPool.Spawn(FestivalVfxType.PaintSplash, point, Vector3.up, splashCol, 0.95f);
                 }
             }
         }

@@ -165,8 +165,20 @@ namespace RangBarse.Tools
 
         private static Material FindExistingUrpMaterial(GameObject player)
         {
-            Renderer r = player.GetComponentInChildren<Renderer>();
-            return r != null ? r.sharedMaterial : null;
+            Renderer[] renderers = player.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Material m = renderers[i] != null ? renderers[i].sharedMaterial : null;
+                if (m == null) continue;
+                string matName = m.name;
+                if (matName.IndexOf("Kurta", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    matName.IndexOf("Cloth", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    matName.IndexOf("White", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return m;
+                }
+            }
+            return renderers.Length > 0 && renderers[0] != null ? renderers[0].sharedMaterial : null;
         }
     }
 }

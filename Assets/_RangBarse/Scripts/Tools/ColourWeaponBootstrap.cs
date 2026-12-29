@@ -45,8 +45,7 @@ namespace RangBarse.Tools
                 return;
             }
 
-            Renderer anyRenderer = player.GetComponentInChildren<Renderer>();
-            Material urpMat = anyRenderer != null ? anyRenderer.sharedMaterial : null;
+            Material urpMat = FindNeutralUrpMaterial(player);
 
             Transform rightHand = player.transform.Find("RoundedFigure/RightArm/RightHand");
             Transform mount = rightHand != null
@@ -72,6 +71,23 @@ namespace RangBarse.Tools
                 Camera.main);
 
             controller.SetSlots(LoadOrBuildSixteenWeapons());
+        }
+
+        private static Material FindNeutralUrpMaterial(GameObject player)
+        {
+            Renderer[] renderers = player.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Material m = renderers[i] != null ? renderers[i].sharedMaterial : null;
+                if (m == null) continue;
+                if (m.name.IndexOf("Kurta", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    m.name.IndexOf("Cloth", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    m.name.IndexOf("White", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return m;
+                }
+            }
+            return renderers.Length > 0 && renderers[0] != null ? renderers[0].sharedMaterial : null;
         }
 
         private static List<ColourWeaponDefinition> LoadOrBuildSixteenWeapons()

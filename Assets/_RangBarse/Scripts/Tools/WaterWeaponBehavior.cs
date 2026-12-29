@@ -52,6 +52,16 @@ namespace RangBarse.Tools
 
         public WeaponDefinition ActiveDefinition => activeDefinition;
         public WeaponResourceState ActiveState => activeState;
+        public RangColor OwnerColor => ownerColor;
+
+        /// <summary>Updates the active pigment colour fired by streams and water balloons.</summary>
+        public void SetOwnerColor(RangColor newColor)
+        {
+            if (newColor != RangColor.None)
+            {
+                ownerColor = newColor;
+            }
+        }
 
         /// <summary>Returns the current movement speed multiplier imposed by the equipped weapon (e.g. Backpack Tank).</summary>
         public float MoveSpeedMultiplier => activeDefinition != null ? activeDefinition.MoveSpeedMultiplierWhileEquipped : 1f;
@@ -440,12 +450,13 @@ namespace RangBarse.Tools
 
             if (streamLine != null)
             {
+                UnityEngine.Color streamTint = RangColorPalette.ToUnityColor(ownerColor);
                 streamLine.enabled = true;
                 streamLine.positionCount = 2;
                 streamLine.SetPosition(0, origin);
                 streamLine.SetPosition(1, endPoint);
-                streamLine.startColor = activeDefinition.AccentColor;
-                streamLine.endColor = activeDefinition.AccentColor;
+                streamLine.startColor = streamTint;
+                streamLine.endColor = UnityEngine.Color.Lerp(streamTint, UnityEngine.Color.white, 0.35f);
                 streamBurstVisualTimer = 0.08f;
             }
         }

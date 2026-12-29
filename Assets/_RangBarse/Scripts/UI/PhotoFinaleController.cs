@@ -53,6 +53,7 @@ namespace RangBarse.UI
         public RenderTexture CapturedPhoto => capturedPhoto;
         public ColorBody WinnerBody => winnerBody;
         public bool IsRunning => isRunning;
+        public bool HasCapturedPhoto => photoCaptured && capturedPhoto != null;
 
         private void Awake()
         {
@@ -197,6 +198,7 @@ namespace RangBarse.UI
             else if (state == GameState.Dust || state == GameState.Menu)
             {
                 isRunning = false;
+                photoCaptured = false;
                 SetOverlayVisible(false);
                 SetControlsLocked(false);
                 if (matchHudCanvas != null)
@@ -305,7 +307,8 @@ namespace RangBarse.UI
             // Capture clean RenderTexture without HUD once camera settles (~1.1 s).
             if (!photoCaptured && sequenceElapsed >= 1.1f)
             {
-                CapturePhotograph();
+                photoCaptured = true;
+                StartCoroutine(CaptureOneFrameCoroutine(null));
             }
 
             if (!shutterFired && sequenceElapsed >= 2.2f)
@@ -331,6 +334,68 @@ namespace RangBarse.UI
             }
         }
 
+        /// <summary>
+        /// Captures a real URP snapshot from the courtyard camera into <see cref="CapturedPhoto"/>
+        /// for modes that jump directly to Results (Secret Colour War, Colour Challenges).
+        /// </summary>
+        public void CaptureSnapshotForResults(Action onReady)
+        {
+            EnsureRenderTexture();
+            winnerBody = SelectWinner(contestants, scoreSource != null ? scoreSource.Scoreboard : null);
+            if (winnerBody == null && playerMotor != null)
+            {
+                winnerBody = playerMotor.GetComponent<ColorBody>();
+            }
+
+            if (photoCamera != null && winnerBody != null)
+            {
+                lookTarget = winnerBody.transform.position + Vector3.up * 1.15f;
+                Vector3 fwd = winnerBody.transform.forward;
+                if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
+                float dist = 3.1f;
+                if (Physics.Raycast(lookTarget, fwd, out RaycastHit wallHit, dist, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    dist = Mathf.Max(1.2f, wallHit.distance - 0.35f);
+                }
+                photoCamera.transform.position = lookTarget + fwd * dist + Vector3.up * 0.25f;
+                photoCamera.transform.LookAt(lookTarget);
+            }
+
+            photoCaptured = true;
+            StartCoroutine(CaptureOneFrameCoroutine(onReady));
+        }
+
+        private System.Collections.IEnumerator CaptureOneFrameCoroutine(Action onComplete)
+        {
+            Camera cam = photoCamera != null ? photoCamera : Camera.main;
+            if (cam == null || capturedPhoto == null)
+            {
+                onComplete?.Invoke();
+                yield break;
+            }
+
+            RenderTexture prevTarget = cam.targetTexture;
+            bool prevEnabled = cam.enabled;
+
+            cam.targetTexture = capturedPhoto;
+            cam.enabled = true;
+
+            yield return new WaitForEndOfFrame();
+            yield return new WaitForEndOfFrame();
+
+            cam.targetTexture = prevTarget;
+            if (cam == photoCamera && !isRunning)
+            {
+                cam.enabled = false;
+            }
+            else
+            {
+                cam.enabled = prevEnabled;
+            }
+
+            onComplete?.Invoke();
+        }
+
         private void CapturePhotograph()
         {
             photoCaptured = true;
@@ -339,24 +404,18 @@ namespace RangBarse.UI
                 return;
             }
 
-            // Let URP render natively to capturedPhoto on its normal pass instead of calling
-            // Camera.Render() inside Update(), which can trigger recursive-render errors on WebGL.
             photoCamera.targetTexture = capturedPhoto;
             photoCamera.enabled = true;
         }
 
         private void FinishToResults()
         {
-            if (!photoCaptured)
-            {
-                CapturePhotograph();
-            }
-
             isRunning = false;
             SetOverlayVisible(false);
 
             if (photoCamera != null)
             {
+                photoCamera.targetTexture = null;
                 photoCamera.enabled = false;
             }
 
@@ -404,7 +463,7 @@ namespace RangBarse.UI
         {
             if (capturedPhoto == null)
             {
-                capturedPhoto = new RenderTexture(960, 540, 16, RenderTextureFormat.ARGB32);
+                capturedPhoto = new RenderTexture(960, 540, 24, RenderTextureFormat.Default);
                 capturedPhoto.name = "RT_PhotoFinale";
                 capturedPhoto.Create();
             }

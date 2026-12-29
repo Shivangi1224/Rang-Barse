@@ -236,3 +236,19 @@ Tracking milestones **P01–P18**.
 
 ### Known Issues
 - None reported after user Pass.
+
+## Complete Game Experience, Modes, Progression & Photo/Colour Polish (`feature/secret-colour-war`)
+
+### Done
+- Extended `GameModeType.cs` (`ColourChallenges`, `Tutorial`, `EquipmentTestRange`) and added `ProgressionStore.cs` (WebGL-safe `PlayerPrefs` JSON save with corruption recovery, stats, achievements, cosmetics, weapon mastery, personal bests; essential weapons never locked).
+- Added `ColourChallengeType.cs` + `ColourChallengeDirector.cs` (5 replayable trials: Balloon Accuracy, Gulal Painting, Timed Target Tagging, Colour-Drip Chain, Stealth Courtyard with win/lose/timeout).
+- Added `InteractiveTutorialDirector.cs` (9 guided steps with live detection + `N` advance safeguard), `EquipmentTestRangeController.cs` (all 33 items testable with instant `R` refill), and `GameExperienceFlowController.cs` (anti-soft-lock match lifecycle).
+- Added `ModeSelectionView.cs`, `ExperienceBannerView.cs`, and `ExperienceAndSaveTests.cs` (`5` EditMode tests).
+- Fixed multi-mode clarity across `ModeSelectionView` and `FestivalGameplayHud`, isolated `SongDirector` to Classic mode, switched neutral fallback URP materials in bootstraps + added `X` pigment colour cycling (`Magenta / Yellow / Blue / Green`), and fixed `PhotoFinaleController` + `FestivalResultsView` so every mode renders a real URP snapshot into the Photo Finale frame.
+- Verified Roslyn compile (`RuntimeExit: 0`, `TestsExit: 0`, 0 errors, 0 warnings), forbidden-term scan clean, and user passed Play Mode testing (`pass commit`).
+
+### Next
+- All core systems, UI, adaptive audio/VFX, modes, progression, tutorial, and test range are complete and pushed on `feature/secret-colour-war`.
+
+### Known Issues
+- None reported after user Pass.
