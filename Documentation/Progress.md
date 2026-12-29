@@ -175,3 +175,13 @@ Tracking milestones **P01–P18**.
 
 ### Known Issues
 - Live EditMode Test Runner execution and Play Mode visual tuning remain to be run inside Unity Editor (`ExitCode: 198` headless license limit).
+
+## Wearable Holi Equipment 27–33 (`feature/secret-colour-war`)
+
+### Done
+- Added `WearableItemType.cs` (`WearableItemType`, `WearableSlot`) and `WearableItemDefinition.cs` (`ScriptableObject`) covering all 7 wearable/interactive festival items (27–33).
+- Added `WearableAttachmentRig.cs` building distinct visible URP primitive attachments on `Player/RoundedFigure/Head` (face paint, wig, mask, hat/cap, goggles) and `RightHand` (magic water tablet, party blowout/whistle) with scale compensation and zero `Shader.Find`.
+- Added `WearableEquipmentController.cs` (slot management, equip/unequip animations, style bonuses + complete look bonus, water-tablet colour mixing, realistic disguise detection floor, whistle sound propagation + bot reactions, goggles splatter/fog mitigation, `PlayerPrefs` persistence, rematch reset).
+- Added `WearableEquipmentBootstrap.cs` auto-wiring all 7 items onto `Player` in `Courtyard` (`G` = cycle/equip, `H` = unequip, `V` = trigger whistle).
+- Hooked `AIStealthBrain.cs` to respect `GetEffectiveAiSightRange()` so disguises never grant permanent invisibility.
+- Added `WearableEquipmentTests.cs` (`5` NUnit EditMode tests) and verified compilation via Unity 6.7 bundled Roslyn `csc.dll`: `RuntimeCompileExit: 0`, `TestsCompileExit: 0` (`0` errors, `0` warnings).

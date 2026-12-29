@@ -32,7 +32,16 @@ namespace RangBarse.AI
             Vector3 toObserver = observerPosition - targetTransform.position;
             toObserver.y = 0f;
             float dist = toObserver.magnitude;
-            if (dist > targetSightRange || dist < 0.01f)
+            float effectiveRange = targetSightRange;
+            RangBarse.Tools.WearableEquipmentController wearables = observerPosition == Vector3.zero
+                ? null
+                : targetTransform.GetComponent<RangBarse.Tools.WearableEquipmentController>();
+            if (wearables != null)
+            {
+                effectiveRange = wearables.GetEffectiveAiSightRange(targetSightRange);
+            }
+
+            if (dist > effectiveRange || dist < 0.01f)
             {
                 return false;
             }
