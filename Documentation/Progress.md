@@ -134,3 +134,31 @@ Tracking milestones **P01–P18**.
 
 ### Known Issues
 - Headless Unity batchmode exited with `198` (no headless license entitlement); runtime and test scripts are Roslyn-compiled with `0` errors but EditMode tests and Play Mode were not executed live yet.
+
+## Third-Person Controller & Camera Upgrade (`feature/secret-colour-war`)
+
+### Done
+- Extended `RangBarseInput.inputactions` with `Sprint` (Shift), `Crouch` (Ctrl), `ShoulderSwap` (C), `Aim` (RMB), `Reload` (R), `Interact` (E), `Emote` (F), `QuickEquip` (Q), and `Inventory` (Tab) while keeping all existing bindings intact.
+- Upgraded `PlayerInputReader.cs` with all new bindings, strict Pause/UI/pointer-over-UI firing guards, and `ClearQueuedInputs()` recovery.
+- Updated `GameTuning.cs` and live `GameTuning.asset` with sprint/crouch/aim speed multipliers, crouch collider height, FOV zoom/sprint response, shoulder offsets, and transition sharpness.
+- Upgraded `ThirdPersonMotor.cs` (already attached to `Player` in `Courtyard.unity`) with walk/sprint/crouch + overhead clearance check, jump/land events, strafing, aim-facing turning, and `OnJumped`/`OnLanded`/`OnCrouchChanged`/`OnSprintChanged`/`OnAimChanged`.
+- Upgraded `OverTheShoulderCamera.cs` (already attached to `Main Camera` in `Courtyard.unity`) with smooth shoulder swap, aim zoom, sprint FOV pullback, crouch height drop, adjustable sensitivity multipliers, recoil/impulse kick, and dual SphereCast wall-obstruction prevention.
+- Upgraded `ProceduralCharacterAnimator.cs` with poses for Idle, Walk, Run, Sprint, Crouch, Jump, Aim, Shoot, Throw, Reload, Refill, Equip, Interact, and Celebrate (zero broken Animator references).
+- Upgraded `AimRingView.cs` with dynamic reticle tightening/spread, target highlight tint, and hit-marker flash; wired `EmoteController.cs` to read `PlayerInputReader.ConsumeEmotePressed()` with fallback.
+- Added `Assets/_RangBarse/Tests/ThirdPersonControllerTests.cs` and verified runtime + test compilation (`0` errors) via Unity 6.7 bundled Roslyn `csc.dll`.
+
+### Known Issues
+- Unity headless license entitlement is unavailable (`ExitCode: 198`); live Play Mode and EditMode Test Runner execution must be verified inside the Unity Editor.
+
+## Modular 10-Weapon Water-Weapon System (`feature/secret-colour-war`)
+
+### Done
+- Added `WaterWeaponType.cs` (`WaterWeaponType`, `WeaponFireMode`) and extended `WeaponDefinition.cs` with full resource, pressure, battery, pump, charge, high-output, multi-stream, movement modifier, arc launch, splash, and recoil tuning.
+- Added pure C# `WeaponResourceState.cs` managing water, pressure, battery, batch count, cooldown, pump readiness, manual charge, high-output timer, refill, and rematch reset.
+- Added `WaterWeaponBehavior.cs` executing all 10 distinct mechanics (raycast streams, multi-stream novelty ring, charge-release brass shot, automatic electric pulse + high-output, pooled physics balloons, rapid bunch deploy, charged slingshot arc, AI `FireAtPoint` compatibility, `IPigmentTarget` / `ColorBody` / `PigmentLayer` impact integration, SFX/VFX/animation/HUD hooks).
+- Added `WeaponVisualRig.cs` (recognizable primitive fallback geometry for all 10 weapons using real serialized URP materials; zero `Shader.Find`), `TrajectoryPreviewLine.cs` (reusable arc preview), and `WeaponInventorySelector.cs` (10-slot hotbar, mouse wheel, quick equip).
+- Created all 10 `WeaponDefinition` `.asset` files under `Assets/_RangBarse/Data/Weapons/` (`01_SyringePichkari` through `10_WaterBalloonSlingshot`).
+- Added `WaterWeaponTests.cs` (`8` NUnit EditMode tests) and verified runtime + test compilation (`ExitCode: 0`) via Unity 6.7 bundled Roslyn `csc.dll`.
+
+### Known Issues
+- Scene Inspector wiring of `WaterWeaponBehavior` / `WeaponInventorySelector` / `WeaponVisualRig` / `TrajectoryPreviewLine` to `Player` and live EditMode Test Runner execution remain to be run inside Unity Editor (`ExitCode: 198` headless license limit).

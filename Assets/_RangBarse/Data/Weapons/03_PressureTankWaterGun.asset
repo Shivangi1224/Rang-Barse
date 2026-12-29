@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5294d777fba7f354b82519c1d40f5206, type: 3}
+  m_Name: 03_PressureTankWaterGun
+  m_EditorClassIdentifier: RangBarse::RangBarse.Tools.WeaponDefinition
+  weaponId: pressure_tank_gun
+  displayName: Pressure Tank Water Gun
+  ruleDescription: Continuous pressurized stream. Pressure drains while firing; hold RMB or press R to repressurize.
+  baseToolType: 1
+  ruleType: 2
+  waterWeaponType: 3
+  fireMode: 1
+  cooldownSeconds: 0.05
+  startingCharges: -1
+  maxEffectiveRange: 18
+  minRequiredRange: 0
+  accuracySpreadDegrees: 1
+  refillDurationSeconds: 2
+  maxWaterCapacity: 150
+  waterCostPerAction: 20
+  maxPressure: 100
+  pressureCostPerSecond: 22
+  pressurePumpGain: 40
+  maxBattery: 0
+  batteryCostPerShot: 0
+  maxBatchCount: 0
+  requiresPumpBeforeShot: 0
+  supportsManualCharge: 0
+  maxChargeSeconds: 0.8
+  highOutputDurationSeconds: 3.5
+  highOutputFireRateMultiplier: 1.8
+  moveSpeedMultiplierWhileEquipped: 0.95
+  streamRayCount: 1
+  streamPatternSpreadDegrees: 0
+  wetAmountPerHit: 0.35
+  launchSpeedMin: 10
+  launchSpeedMax: 14
+  splashRadius: 0
+  showTrajectoryPreview: 0
+  requiresBehindTarget: 0
+  maxRearAngleDegrees: 70
+  allowsFaceContact: 0
+  allowsSplashRadius: 1
+  requiresTrapOrDeception: 0
+  cardIcon: {fileID: 0}
+  weaponPrefab: {fileID: 0}
+  recoilPitchDegrees: 1.2
+  accentColor: {r: 0.18, g: 0.72, b: 0.52, a: 1}

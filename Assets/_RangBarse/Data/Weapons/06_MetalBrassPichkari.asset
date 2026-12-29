@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5294d777fba7f354b82519c1d40f5206, type: 3}
+  m_Name: 06_MetalBrassPichkari
+  m_EditorClassIdentifier: RangBarse::RangBarse.Tools.WeaponDefinition
+  weaponId: metal_brass_pichkari
+  displayName: Metal Brass Pichkari
+  ruleDescription: Powerful single-stream shot. Hold to charge and release for huge reach. Slower cadence.
+  baseToolType: 1
+  ruleType: 6
+  waterWeaponType: 6
+  fireMode: 3
+  cooldownSeconds: 1
+  startingCharges: -1
+  maxEffectiveRange: 24
+  minRequiredRange: 0
+  accuracySpreadDegrees: 0.5
+  refillDurationSeconds: 2
+  maxWaterCapacity: 110
+  waterCostPerAction: 24
+  maxPressure: 0
+  pressureCostPerSecond: 0
+  pressurePumpGain: 0
+  maxBattery: 0
+  batteryCostPerShot: 0
+  maxBatchCount: 0
+  requiresPumpBeforeShot: 0
+  supportsManualCharge: 1
+  maxChargeSeconds: 1.3
+  highOutputDurationSeconds: 3.5
+  highOutputFireRateMultiplier: 1.8
+  moveSpeedMultiplierWhileEquipped: 0.94
+  streamRayCount: 1
+  streamPatternSpreadDegrees: 0
+  wetAmountPerHit: 0.85
+  launchSpeedMin: 10
+  launchSpeedMax: 14
+  splashRadius: 0
+  showTrajectoryPreview: 0
+  requiresBehindTarget: 0
+  maxRearAngleDegrees: 70
+  allowsFaceContact: 0
+  allowsSplashRadius: 1
+  requiresTrapOrDeception: 0
+  cardIcon: {fileID: 0}
+  weaponPrefab: {fileID: 0}
+  recoilPitchDegrees: 1.2
+  accentColor: {r: 0.84, g: 0.65, b: 0.22, a: 1}

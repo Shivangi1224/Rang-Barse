@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5294d777fba7f354b82519c1d40f5206, type: 3}
+  m_Name: 08_WaterBalloons
+  m_EditorClassIdentifier: RangBarse::RangBarse.Tools.WeaponDefinition
+  weaponId: water_balloons
+  displayName: Water Balloons
+  ruleDescription: Throwable physics balloons with splash radius. Hold RMB for trajectory preview.
+  baseToolType: 2
+  ruleType: 3
+  waterWeaponType: 8
+  fireMode: 5
+  cooldownSeconds: 1.05
+  startingCharges: -1
+  maxEffectiveRange: 22
+  minRequiredRange: 0
+  accuracySpreadDegrees: 0.5
+  refillDurationSeconds: 2
+  maxWaterCapacity: 0
+  waterCostPerAction: 0
+  maxPressure: 0
+  pressureCostPerSecond: 0
+  pressurePumpGain: 0
+  maxBattery: 0
+  batteryCostPerShot: 0
+  maxBatchCount: 4
+  requiresPumpBeforeShot: 0
+  supportsManualCharge: 0
+  maxChargeSeconds: 0.8
+  highOutputDurationSeconds: 3.5
+  highOutputFireRateMultiplier: 1.8
+  moveSpeedMultiplierWhileEquipped: 1
+  streamRayCount: 1
+  streamPatternSpreadDegrees: 0
+  wetAmountPerHit: 1
+  launchSpeedMin: 13
+  launchSpeedMax: 16
+  splashRadius: 3.4
+  showTrajectoryPreview: 1
+  requiresBehindTarget: 0
+  maxRearAngleDegrees: 70
+  allowsFaceContact: 0
+  allowsSplashRadius: 1
+  requiresTrapOrDeception: 0
+  cardIcon: {fileID: 0}
+  weaponPrefab: {fileID: 0}
+  recoilPitchDegrees: 1.2
+  accentColor: {r: 0.22, g: 0.78, b: 0.95, a: 1}
