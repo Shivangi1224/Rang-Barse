@@ -13,6 +13,11 @@ MonoBehaviour:
   m_Name: GameTuning
   m_EditorClassIdentifier: RangBarse::RangBarse.Core.GameTuning
   moveSpeed: 5.5
+  sprintSpeedMultiplier: 1.42
+  crouchSpeedMultiplier: 0.56
+  aimSpeedMultiplier: 0.72
+  crouchHeight: 1.15
+  crouchTransitionSpeed: 12
   turnSpeed: 720
   jumpHeight: 1.05
   gravity: -22
@@ -22,12 +27,20 @@ MonoBehaviour:
   minPitch: -35
   maxPitch: 65
   cameraDistance: 4.2
+  cameraAimDistance: 2.45
+  cameraSprintDistanceBonus: 0.55
   cameraMinDistance: 0.6
   cameraShoulderOffset: 0.65
+  cameraAimShoulderOffset: 0.78
   cameraHeightOffset: 1.55
+  cameraCrouchHeightDrop: 0.42
+  cameraBaseFov: 60
+  cameraAimFov: 46
+  cameraSprintFov: 67
   cameraCollisionRadius: 0.25
   cameraCollisionBuffer: 0.1
   cameraFollowSharpness: 18
+  cameraTransitionSharpness: 11
   pouchCooldown: 0.45
   pouchSpeed: 18
   pouchUpwardBoost: 3.2

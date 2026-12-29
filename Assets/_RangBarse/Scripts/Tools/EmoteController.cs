@@ -2,6 +2,7 @@ using System;
 using RangBarse.AI;
 using RangBarse.Color;
 using RangBarse.Core;
+using RangBarse.Player;
 using RangBarse.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,6 +19,7 @@ namespace RangBarse.Tools
         public const float ForgivenessWindowSeconds = 3.0f;
 
         [SerializeField] private string playerCharacterId = "You";
+        [SerializeField] private PlayerInputReader inputReader;
         [SerializeField] private ScoreDebugHud scoreSource;
         [SerializeField] private ScoreToastPool toastPool;
         [SerializeField] private BotBrain[] bots;
@@ -140,8 +142,13 @@ namespace RangBarse.Tools
             }
         }
 
-        private static bool WasEmotePressed()
+        private bool WasEmotePressed()
         {
+            if (inputReader != null)
+            {
+                return inputReader.ConsumeEmotePressed();
+            }
+
             Keyboard kb = Keyboard.current;
             if (kb != null && kb.fKey.wasPressedThisFrame)
             {

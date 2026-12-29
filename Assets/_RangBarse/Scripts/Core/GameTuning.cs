@@ -10,6 +10,11 @@ namespace RangBarse.Core
     {
         [Header("Movement")]
         [SerializeField] private float moveSpeed = 5.5f;
+        [SerializeField] private float sprintSpeedMultiplier = 1.42f;
+        [SerializeField] private float crouchSpeedMultiplier = 0.56f;
+        [SerializeField] private float aimSpeedMultiplier = 0.72f;
+        [SerializeField] private float crouchHeight = 1.15f;
+        [SerializeField] private float crouchTransitionSpeed = 12f;
         [SerializeField] private float turnSpeed = 720f;
         [SerializeField] private float jumpHeight = 1.05f;
         [SerializeField] private float gravity = -22f;
@@ -21,12 +26,20 @@ namespace RangBarse.Core
         [SerializeField] private float minPitch = -35f;
         [SerializeField] private float maxPitch = 65f;
         [SerializeField] private float cameraDistance = 4.2f;
+        [SerializeField] private float cameraAimDistance = 2.45f;
+        [SerializeField] private float cameraSprintDistanceBonus = 0.55f;
         [SerializeField] private float cameraMinDistance = 0.6f;
         [SerializeField] private float cameraShoulderOffset = 0.65f;
+        [SerializeField] private float cameraAimShoulderOffset = 0.78f;
         [SerializeField] private float cameraHeightOffset = 1.55f;
+        [SerializeField] private float cameraCrouchHeightDrop = 0.42f;
+        [SerializeField] private float cameraBaseFov = 60f;
+        [SerializeField] private float cameraAimFov = 46f;
+        [SerializeField] private float cameraSprintFov = 67f;
         [SerializeField] private float cameraCollisionRadius = 0.25f;
         [SerializeField] private float cameraCollisionBuffer = 0.1f;
         [SerializeField] private float cameraFollowSharpness = 18f;
+        [SerializeField] private float cameraTransitionSharpness = 11f;
 
         [Header("Gulal Pouch")]
         [SerializeField] private float pouchCooldown = 0.45f;
@@ -88,6 +101,11 @@ namespace RangBarse.Core
         [SerializeField] private float bucketTiltDuration = 0.28f;
 
         public float MoveSpeed => moveSpeed;
+        public float SprintSpeedMultiplier => sprintSpeedMultiplier;
+        public float CrouchSpeedMultiplier => crouchSpeedMultiplier;
+        public float AimSpeedMultiplier => aimSpeedMultiplier;
+        public float CrouchHeight => crouchHeight;
+        public float CrouchTransitionSpeed => crouchTransitionSpeed;
         public float TurnSpeed => turnSpeed;
         public float JumpHeight => jumpHeight;
         public float Gravity => gravity;
@@ -98,12 +116,20 @@ namespace RangBarse.Core
         public float MinPitch => minPitch;
         public float MaxPitch => maxPitch;
         public float CameraDistance => cameraDistance;
+        public float CameraAimDistance => cameraAimDistance;
+        public float CameraSprintDistanceBonus => cameraSprintDistanceBonus;
         public float CameraMinDistance => cameraMinDistance;
         public float CameraShoulderOffset => cameraShoulderOffset;
+        public float CameraAimShoulderOffset => cameraAimShoulderOffset;
         public float CameraHeightOffset => cameraHeightOffset;
+        public float CameraCrouchHeightDrop => cameraCrouchHeightDrop;
+        public float CameraBaseFov => cameraBaseFov;
+        public float CameraAimFov => cameraAimFov;
+        public float CameraSprintFov => cameraSprintFov;
         public float CameraCollisionRadius => cameraCollisionRadius;
         public float CameraCollisionBuffer => cameraCollisionBuffer;
         public float CameraFollowSharpness => cameraFollowSharpness;
+        public float CameraTransitionSharpness => cameraTransitionSharpness;
 
         public float PouchCooldown => pouchCooldown;
         public float PouchSpeed => pouchSpeed;
