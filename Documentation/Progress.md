@@ -185,3 +185,14 @@ Tracking milestones **P01–P18**.
 - Added `WearableEquipmentBootstrap.cs` auto-wiring all 7 items onto `Player` in `Courtyard` (`G` = cycle/equip, `H` = unequip, `V` = trigger whistle).
 - Hooked `AIStealthBrain.cs` to respect `GetEffectiveAiSightRange()` so disguises never grant permanent invisibility.
 - Added `WearableEquipmentTests.cs` (`5` NUnit EditMode tests) and verified compilation via Unity 6.7 bundled Roslyn `csc.dll`: `RuntimeCompileExit: 0`, `TestsCompileExit: 0` (`0` errors, `0` warnings).
+
+## Secret Colour War Full Loop (`feature/secret-colour-war`)
+
+### Done
+- Added `FestivalParticipantRoster.cs` (identity, display name, outfit colour, personality, and awareness state for You, Cousin, Mira, Uncle).
+- Added `SafeZoneBoundaryVisual.cs` (soft URP ground boundary rings reflecting active vs lockdown state).
+- Added `SaboteurProp.cs` (interactable Thandai Cup prop for **The Saboteur** mission card — coat via `E`, trigger trap when target approaches).
+- Added `SecretWarHud.cs` (top-left cream/ink/magenta Mission Card showing target, weapon rule, confirmed tags, safe-zone status, invalid-hit feedback, and Victory/Defeat rematch banner).
+- Added `SecretWarBootstrap.cs` (auto-wires all Secret Colour War systems in `Courtyard`: `M` starts a Secret Colour War match, `F9` retries/rematches, `E` coats the saboteur prop; Classic mode preserved untouched).
+- Added `SecretWarLoopTests.cs` (`4` deterministic NUnit EditMode tests covering saboteur prop, invalid-hit rejection, victory/defeat + rematch, and time-limit tag leader).
+- Verified compilation via Unity 6.7 bundled Roslyn `csc.dll`: `RuntimeCompileExit: 0`, `TestsCompileExit: 0` (`0` errors, `0` warnings).
