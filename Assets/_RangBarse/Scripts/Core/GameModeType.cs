@@ -6,6 +6,9 @@ namespace RangBarse.Core
     public enum GameModeType
     {
         ClassicFestival = 0,
-        SecretColourWar = 1
+        SecretColourWar = 1,
+        ColourChallenges = 2,
+        Tutorial = 3,
+        EquipmentTestRange = 4
     }
 }
