@@ -196,3 +196,12 @@ Tracking milestones **P01–P18**.
 - Added `SecretWarBootstrap.cs` (auto-wires all Secret Colour War systems in `Courtyard`: `M` starts a Secret Colour War match, `F9` retries/rematches, `E` coats the saboteur prop; Classic mode preserved untouched).
 - Added `SecretWarLoopTests.cs` (`4` deterministic NUnit EditMode tests covering saboteur prop, invalid-hit rejection, victory/defeat + rematch, and time-limit tag leader).
 - Verified compilation via Unity 6.7 bundled Roslyn `csc.dll`: `RuntimeCompileExit: 0`, `TestsCompileExit: 0` (`0` errors, `0` warnings).
+
+## Advanced AI & Dynamic Festival Events (`feature/secret-colour-war`)
+
+### Done
+- Added `AIDifficulty.cs` (`Easy`, `Normal`, `Hard` profiles scaling reaction time, aim error, detection range, and aggression).
+- Added `AIArchetypeState.cs` (`ExpandedAIState` with all 13 states + `AIArchetype` with all 6 distinct personalities).
+- Added `AIStateController.cs` (realistic non-omniscient state machine handling noise investigation, safe-zone lockdown retreat, hiding, refilling, opportunism, recovery, and marked-out halt).
+- Added `FestivalEventType.cs` and `FestivalEventDirector.cs` orchestrating **Bounty Alert**, **Double Agent** (survival victory at final 3), **Safe Zone Lockdown**, **Weapon Swap**, and **The Purge** (final-4 free-for-all + testable `HasCleanForeheadOrBack(ColorBody)` cleanliness threshold), clamping every event duration to remaining match time and preventing contradictory simultaneous events, with `AudioManager`/`UIManager` cues.
+- Added `AdvancedAIAndEventsTests.cs` (`6` deterministic NUnit EditMode tests) and verified compilation via Unity 6.7 bundled Roslyn `csc.dll`: `RuntimeCompileExit: 0`, `TestsCompileExit: 0` (`0` errors, `0` warnings).
