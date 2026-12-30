@@ -293,6 +293,10 @@ namespace RangBarse.UI
             FestivalUIBuilder.SetVisible(group, false);
             PlayerInputReader reader = FindAnyObjectByType<PlayerInputReader>();
             if (reader != null) reader.SetCursorLockAllowed(true);
+            if (HoliBattlegroundsBootstrap.ActiveInstance != null)
+            {
+                HoliBattlegroundsBootstrap.ActiveInstance.ResetBattle();
+            }
             if (gameManager != null)
             {
                 gameManager.RestartMatch();

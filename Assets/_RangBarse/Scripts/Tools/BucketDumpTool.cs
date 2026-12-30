@@ -25,7 +25,7 @@ namespace RangBarse.Tools
         [SerializeField] private LayerMask hitMask = ~0;
 
         private readonly Collider[] overlapBuffer = new Collider[MaxOverlapColliders];
-        private readonly HashSet<IPigmentTarget> visitedTargets = new HashSet<IPigmentTarget>();
+        private readonly HashSet<ColorBody> visitedBodies = new HashSet<ColorBody>();
 
         private float windupRemaining;
         private float cooldownRemaining;
@@ -124,7 +124,7 @@ namespace RangBarse.Tools
             Vector3 center = GetDumpVolumeCenter();
             Vector3 halfExtents = tuning.BucketVolumeHalfExtents;
 
-            visitedTargets.Clear();
+            visitedBodies.Clear();
             int count = Physics.OverlapBoxNonAlloc(
                 center,
                 halfExtents,
@@ -141,15 +141,26 @@ namespace RangBarse.Tools
                     continue;
                 }
 
-                IPigmentTarget target = col.GetComponentInParent<IPigmentTarget>();
-                if (target == null || !visitedTargets.Add(target))
+                ColorBody body = col.GetComponentInParent<ColorBody>();
+                if (body == null || !visitedBodies.Add(body))
                 {
                     continue;
                 }
 
-                target.ApplyWet(tuning.BucketWetAmount);
-                // Zero dustAmount direct-hits characters and is a no-op on dry PigmentLayer surfaces.
-                target.ApplyPigment(col.bounds.center, 0f, bucketColor, ownerId);
+                if (ColorHitResolver.ActiveInstance != null)
+                {
+                    ColorHitResolver.ActiveInstance.ResolveHit(new ColorHitRequest(
+                        ownerId,
+                        bucketColor,
+                        body,
+                        col.bounds.center,
+                        "bucket_dump",
+                        WeaponSaturationTable.ForTool(ToolType.Bucket)));
+                }
+                else
+                {
+                    body.ApplyPigment(col.bounds.center, 0f, bucketColor, ownerId);
+                }
             }
 
             SpawnDumpVisual(center, halfExtents);

@@ -182,17 +182,17 @@ namespace RangBarse.UI
                 root,
                 "Overlay_HowToPlay",
                 "HOW TO PLAY",
-                "Dust the cloth, wet it, let the colour fall - or hunt your secret target.",
+                "12 Competitors enter the Holi Battlegrounds — colour rivals to 100 saturation!",
                 new Vector2(1380f, 760f),
                 out RectTransform body);
 
-            string[] titles = { "1. DUST", "2. WET", "3. DRIP", "4. SECRET WAR" };
+            string[] titles = { "1. AIM & HIT", "2. SATURATE", "3. ELIMINATE", "4. SECRET WAR" };
             string[] descs =
             {
-                "Throw dry gulal pouches onto hanging cloths and balconies to prime them.",
-                "Spray with pichkari or toss balloons to wake dusted surfaces past 50% wetness.",
-                "Falling colour drips follow balcony lips and paint anyone standing below.",
-                "Check your secret card, match the required weapon, and respect safe zones."
+                "Target rival competitors with water streams, balloons, gulal, foam, or colour bombs.",
+                "Every hit paints body regions and raises rival ColorSaturation (0 to 100). Avoid face water!",
+                "At 100 saturation, rivals celebrate and exit the arena. Last competitor standing wins!",
+                "Use smoke screens to hide, wearables for disguise, and respect Safe Zones."
             };
             UnityEngine.Color[] accents =
             {

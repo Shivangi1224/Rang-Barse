@@ -18,7 +18,7 @@ namespace RangBarse.Tools
         private const int MaxOverlapColliders = 32;
 
         private readonly Collider[] overlapBuffer = new Collider[MaxOverlapColliders];
-        private readonly HashSet<IPigmentTarget> visitedTargets = new HashSet<IPigmentTarget>();
+        private readonly HashSet<ColorBody> visitedBodies = new HashSet<ColorBody>();
 
         private Rigidbody body;
         private SphereCollider sphereCollider;
@@ -170,7 +170,7 @@ namespace RangBarse.Tools
             // Offset slightly off the impacted surface so line-of-sight rays do not self-occlude.
             Vector3 burstOrigin = hitPoint + surfaceNormal * 0.12f;
 
-            visitedTargets.Clear();
+            visitedBodies.Clear();
             int count = Physics.OverlapSphereNonAlloc(
                 burstOrigin,
                 burstRadius,
@@ -186,8 +186,8 @@ namespace RangBarse.Tools
                     continue;
                 }
 
-                IPigmentTarget target = col.GetComponentInParent<IPigmentTarget>();
-                if (target == null || !visitedTargets.Add(target))
+                ColorBody body = col.GetComponentInParent<ColorBody>();
+                if (body == null || !visitedBodies.Add(body))
                 {
                     continue;
                 }
@@ -198,9 +198,20 @@ namespace RangBarse.Tools
                     continue;
                 }
 
-                target.ApplyWet(wetAmount);
-                // Zero dustAmount paints characters directly (including the thrower) and is a no-op on dry PigmentLayer.
-                target.ApplyPigment(samplePoint, 0f, balloonColor, ownerId);
+                if (ColorHitResolver.ActiveInstance != null)
+                {
+                    ColorHitResolver.ActiveInstance.ResolveHit(new ColorHitRequest(
+                        ownerId,
+                        balloonColor,
+                        body,
+                        samplePoint,
+                        "water_balloon",
+                        WeaponSaturationTable.ForTool(ToolType.WaterBalloon)));
+                }
+                else
+                {
+                    body.ApplyPigment(samplePoint, 0f, balloonColor, ownerId);
+                }
             }
 
             if (puffPool != null)

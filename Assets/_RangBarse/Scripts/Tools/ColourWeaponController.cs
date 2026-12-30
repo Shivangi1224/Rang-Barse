@@ -38,6 +38,7 @@ namespace RangBarse.Tools
         private bool isReusableBallOut;
         private bool isUvZoneActive;
         private int uvBonusCount;
+        private CombatInputRouter combatRouter;
 
         /// <summary>Raised when the active colour weapon changes.</summary>
         public event Action<int, ColourWeaponDefinition> OnColourWeaponChanged;
@@ -100,6 +101,34 @@ namespace RangBarse.Tools
             }
         }
 
+        /// <summary>Deselects any active colour weapon so Water Weapons (1-10) can fire again.</summary>
+        public void ClearActiveSlot()
+        {
+            if (selectedIndex == -1 && activeDef == null)
+            {
+                return;
+            }
+
+            selectedIndex = -1;
+            activeDef = null;
+            fillProgress = 0f;
+            if (visualRig != null)
+            {
+                visualRig.ClearVisual();
+            }
+
+            OnColourWeaponChanged?.Invoke(-1, null);
+        }
+
+        /// <summary>Updates the active pigment colour applied by colour weapons (11–26).</summary>
+        public void SetOwnerColor(RangColor newColor)
+        {
+            if (newColor != RangColor.None)
+            {
+                ownerColor = newColor;
+            }
+        }
+
         /// <summary>Selects a colour weapon slot by 0-based index.</summary>
         public void SelectSlot(int index)
         {
@@ -114,6 +143,15 @@ namespace RangBarse.Tools
             if (visualRig != null)
             {
                 visualRig.ShowWeapon(activeDef);
+            }
+
+            if (combatRouter == null)
+            {
+                combatRouter = GetComponent<CombatInputRouter>();
+            }
+            if (combatRouter != null)
+            {
+                combatRouter.SetActiveLayer(ActiveWeaponLayer.ColourWeapon);
             }
 
             OnColourWeaponChanged?.Invoke(selectedIndex, activeDef);
@@ -255,20 +293,21 @@ namespace RangBarse.Tools
             // Spawn from the active hand/nozzle tip with a small forward offset along aim direction.
             Vector3 nozzleOrigin = origin + dir * 0.42f;
             UnityEngine.Color tint = activeDef.AccentColor;
-            RangColor pigmentColor = ResolveNearestRangColor(tint);
+            RangColor pigmentColor = ownerColor != RangColor.None ? ownerColor : ResolveNearestRangColor(tint);
+            WeaponSaturationProfile profile = WeaponSaturationTable.ForColourWeapon(activeDef.WeaponType);
 
             switch (activeDef.DeliveryMode)
             {
                 case ColourDeliveryMode.WidePowderCone:
                 case ColourDeliveryMode.DirectionalBurst:
-                    effects.ApplyAreaPigment(nozzleOrigin, dir, activeDef.MaxRange, activeDef.ConeHalfAngleDegrees, activeDef.DustAmount, activeDef.WetnessAmount, pigmentColor, ownerId, hitMask);
+                    effects.ApplyAreaPigment(nozzleOrigin, dir, activeDef.MaxRange, activeDef.ConeHalfAngleDegrees, activeDef.DustAmount, activeDef.WetnessAmount, pigmentColor, ownerId, hitMask, activeDef.WeaponId, profile);
                     effects.SpawnPuff(nozzleOrigin + dir * 1.1f, tint, activeDef.DeliveryMode == ColourDeliveryMode.WidePowderCone ? 1.25f : 0.9f);
                     SpawnFestivalVfx(FestivalVfxType.PowderCloud, nozzleOrigin + dir * 0.9f, dir, tint, 1.1f);
                     if (audioManager != null) audioManager.PlayGulalCloud();
                     break;
 
                 case ColourDeliveryMode.ConfettiSpread:
-                    effects.ApplyAreaPigment(nozzleOrigin, dir, activeDef.MaxRange, activeDef.ConeHalfAngleDegrees, activeDef.DustAmount, activeDef.WetnessAmount, pigmentColor, ownerId, hitMask);
+                    effects.ApplyAreaPigment(nozzleOrigin, dir, activeDef.MaxRange, activeDef.ConeHalfAngleDegrees, activeDef.DustAmount, activeDef.WetnessAmount, pigmentColor, ownerId, hitMask, activeDef.WeaponId, profile);
                     effects.SpawnPuff(nozzleOrigin + dir * 1.0f, tint, 1.0f);
                     SpawnFestivalVfx(FestivalVfxType.ConfettiBurst, nozzleOrigin + dir * 0.7f, dir, tint, 1.2f);
                     if (audioManager != null) audioManager.PlayColourBomb();
@@ -277,21 +316,21 @@ namespace RangBarse.Tools
                 case ColourDeliveryMode.CloseMist:
                 case ColourDeliveryMode.PreciseLiquidSpray:
                 case ColourDeliveryMode.PasteHandApplication:
-                    effects.ApplyAreaPigment(nozzleOrigin + dir * 0.9f, dir, activeDef.EffectRadius, 180f, activeDef.DustAmount, activeDef.WetnessAmount, pigmentColor, ownerId, hitMask);
+                    effects.ApplyAreaPigment(nozzleOrigin + dir * 0.9f, dir, activeDef.EffectRadius, 180f, activeDef.DustAmount, activeDef.WetnessAmount, pigmentColor, ownerId, hitMask, activeDef.WeaponId, profile);
                     effects.SpawnPuff(nozzleOrigin + dir * 0.6f, tint, 0.55f);
                     SpawnFestivalVfx(FestivalVfxType.PaintSplash, nozzleOrigin + dir * 0.6f, dir, tint, 0.95f);
                     if (audioManager != null) audioManager.PlayWaterSplash();
                     break;
 
                 case ColourDeliveryMode.SnowFoamCoat:
-                    effects.ApplyAreaPigment(nozzleOrigin + dir * 0.9f, dir, activeDef.EffectRadius, 180f, activeDef.DustAmount, activeDef.WetnessAmount, pigmentColor, ownerId, hitMask);
+                    effects.ApplyAreaPigment(nozzleOrigin + dir * 0.9f, dir, activeDef.EffectRadius, 180f, activeDef.DustAmount, activeDef.WetnessAmount, pigmentColor, ownerId, hitMask, activeDef.WeaponId, profile);
                     effects.SpawnPuff(nozzleOrigin + dir * 0.6f, UnityEngine.Color.white, 0.65f);
                     SpawnFestivalVfx(FestivalVfxType.FoamParticles, nozzleOrigin + dir * 0.6f, dir, UnityEngine.Color.white, 1.1f);
                     if (audioManager != null) audioManager.PlayGulalCloud();
                     break;
 
                 case ColourDeliveryMode.DryPowderHandful:
-                    effects.ApplyAreaPigment(nozzleOrigin + dir * 0.9f, dir, activeDef.EffectRadius, 180f, activeDef.DustAmount, activeDef.WetnessAmount, pigmentColor, ownerId, hitMask);
+                    effects.ApplyAreaPigment(nozzleOrigin + dir * 0.9f, dir, activeDef.EffectRadius, 180f, activeDef.DustAmount, activeDef.WetnessAmount, pigmentColor, ownerId, hitMask, activeDef.WeaponId, profile);
                     effects.SpawnPuff(nozzleOrigin + dir * 0.6f, tint, 0.6f);
                     SpawnFestivalVfx(FestivalVfxType.PowderCloud, nozzleOrigin + dir * 0.5f, dir, tint, 0.9f);
                     if (audioManager != null) audioManager.PlayGulalCloud();
@@ -299,7 +338,7 @@ namespace RangBarse.Tools
 
                 case ColourDeliveryMode.AirBlasterProjectile:
                     Vector3 blastPoint = nozzleOrigin + dir * Mathf.Min(activeDef.MaxRange, 8f);
-                    effects.ApplyAreaPigment(blastPoint, dir, activeDef.EffectRadius, 180f, activeDef.DustAmount, activeDef.WetnessAmount, pigmentColor, ownerId, hitMask);
+                    effects.ApplyAreaPigment(blastPoint, dir, activeDef.EffectRadius, 180f, activeDef.DustAmount, activeDef.WetnessAmount, pigmentColor, ownerId, hitMask, activeDef.WeaponId, profile);
                     effects.SpawnPuff(blastPoint, tint, 0.8f);
                     SpawnFestivalVfx(FestivalVfxType.PowderCloud, blastPoint, Vector3.up, tint, 1.15f);
                     if (audioManager != null) audioManager.PlayColourBomb();
@@ -311,9 +350,9 @@ namespace RangBarse.Tools
                 case ColourDeliveryMode.DirectionalFogStream:
                     Vector3 cloudPos = nozzleOrigin + dir * (activeDef.DeliveryMode == ColourDeliveryMode.SmokeStickTrail ? 0.5f : 5.0f);
                     effects.SpawnSmokeVolume(cloudPos, activeDef.EffectRadius, activeDef.PersistenceSeconds, tint);
-                    if (activeDef.DustAmount > 0f)
+                    if (activeDef.DustAmount > 0f || profile.SaturationAmount > 0f)
                     {
-                        effects.ApplyAreaPigment(cloudPos, dir, activeDef.EffectRadius, 180f, activeDef.DustAmount, 0f, pigmentColor, ownerId, hitMask);
+                        effects.ApplyAreaPigment(cloudPos, dir, activeDef.EffectRadius, 180f, activeDef.DustAmount, 0f, pigmentColor, ownerId, hitMask, activeDef.WeaponId, profile);
                     }
                     SpawnFestivalVfx(FestivalVfxType.ColourSmoke, cloudPos, Vector3.up, tint, 1.25f);
                     if (audioManager != null) audioManager.PlaySmokeDeploy();
@@ -330,7 +369,7 @@ namespace RangBarse.Tools
                     break;
 
                 case ColourDeliveryMode.UvNeonPaint:
-                    effects.ApplyAreaPigment(nozzleOrigin + dir * 0.8f, dir, activeDef.EffectRadius, 180f, activeDef.DustAmount, 0f, pigmentColor, ownerId, hitMask);
+                    effects.ApplyAreaPigment(nozzleOrigin + dir * 0.8f, dir, activeDef.EffectRadius, 180f, activeDef.DustAmount, 0f, pigmentColor, ownerId, hitMask, activeDef.WeaponId, profile);
                     effects.SpawnPuff(nozzleOrigin + dir * 0.7f, tint, 0.7f);
                     SpawnFestivalVfx(FestivalVfxType.NeonGlow, nozzleOrigin + dir * 0.7f, dir, tint, 1.15f);
                     if (isUvZoneActive)
@@ -395,8 +434,16 @@ namespace RangBarse.Tools
                 }
             }
 
-            // Route LMB firing to the active ColourWeapon (11–26) using its own accent colour and nozzle origin.
-            if (activeDef != null && inputReader.ConsumeThrowPressed())
+            if (combatRouter == null)
+            {
+                combatRouter = GetComponent<CombatInputRouter>();
+            }
+
+            // Route LMB firing exclusively through CombatInputRouter when present.
+            bool firePressed = activeDef != null && (combatRouter != null
+                ? combatRouter.ConsumeFirePressed(ActiveWeaponLayer.ColourWeapon)
+                : inputReader.ConsumeThrowPressed());
+            if (firePressed)
             {
                 TriggerPrimary(GetNozzleOrigin(), GetAimForward(), dt);
             }

@@ -73,6 +73,19 @@ namespace RangBarse.AI
         }
 
         /// <summary>
+        /// Reconfigures this bot for Holi Battlegrounds so it targets active competitors only
+        /// (never hanging cloths or environmental surfaces).
+        /// </summary>
+        public void ConfigureBattleTargets(Transform[] competitorTargets)
+        {
+            potentialTargets = competitorTargets;
+            cloths = null;
+            targetCloth = null;
+            currentTarget = null;
+            chaseElapsed = 0f;
+        }
+
+        /// <summary>
         /// Triggers a small hop-and-spin celebration dance after a good hit.
         /// </summary>
         public void NotifyGoodHit()
@@ -253,68 +266,37 @@ namespace RangBarse.AI
 
         private void UpdateMira(float dt)
         {
-            if (targetCloth == null)
+            // Retired cloth-dusting behaviour: in Holi Battlegrounds all AI opponents
+            // actively colour other competitors instead of hanging cloths.
+            if (currentTarget == null || chaseElapsed >= personality.MaxChaseSeconds || !IsTargetActive(currentTarget))
             {
-                targetCloth = PickCloth();
+                PickNewTarget();
             }
 
-            if (targetCloth == null)
+            if (currentTarget == null)
             {
+                StopPichkari();
                 UpdateRoam(dt);
                 return;
             }
 
-            Vector3 clothPos = targetCloth.transform.position;
-            Vector3 clothGroundPos = new Vector3(clothPos.x, 0f, clothPos.z);
-            Vector3 standPos = clothGroundPos + GetStandOffsetFromCloth(targetCloth);
+            chaseElapsed += dt;
+            EnterState(BotState.ChaseTarget);
+            MoveToWithSpacing(currentTarget.position, personality.PreferredRange, personality.MinSafeRange);
+            FaceTarget(currentTarget.position);
 
-            // Step 1: Dust the cloth until it has pigment ready to wake.
-            if (targetCloth.DustAmount < 0.34f)
+            float dist = Vector3.Distance(transform.position, currentTarget.position);
+            if (dist <= 13.5f && pichkariTool != null && pichkariTool.TankRemaining > 0.2f)
             {
-                StopPichkari();
-                EnterState(BotState.DustSurface);
-                SetAgentDestination(standPos);
-                FaceTarget(clothPos);
-
-                if (Vector3.Distance(transform.position, clothPos) <= 13f && pouchThrower != null)
-                {
-                    pouchThrower.TryThrowAtPoint(ApplyAimError(clothPos));
-                }
-                return;
-            }
-
-            // Step 2: Watch for someone walking beneath the dusty cloth and wake it with Pichkari!
-            EnterState(BotState.WakeCloth);
-            SetAgentDestination(standPos);
-            FaceTarget(clothPos);
-
-            if (IsAnyoneNear(clothGroundPos, personality.ClothWatchTriggerRadius))
-            {
-                if (pichkariTool != null)
-                {
-                    sprayBurstTimer = 0.5f;
-                    pichkariTool.SprayAtPoint(ApplyAimError(clothPos), dt);
-                    if (targetCloth.DustAmount <= 0.001f)
-                    {
-                        StopPichkari();
-                        NotifyGoodHit();
-                        targetCloth = PickCloth();
-                    }
-                    return;
-                }
-            }
-
-            if (sprayBurstTimer > 0f)
-            {
-                sprayBurstTimer -= dt;
-                if (pichkariTool != null)
-                {
-                    pichkariTool.SprayAtPoint(ApplyAimError(clothPos), dt);
-                }
+                pichkariTool.SprayAtPoint(ApplyAimError(currentTarget.position + Vector3.up * 1.1f), dt);
             }
             else
             {
                 StopPichkari();
+                if (pouchThrower != null)
+                {
+                    pouchThrower.TryThrowAtPoint(ApplyAimError(currentTarget.position + Vector3.up * 1.1f));
+                }
             }
         }
 
@@ -602,12 +584,23 @@ namespace RangBarse.AI
             for (int i = 0; i < potentialTargets.Length; i++)
             {
                 Transform candidate = potentialTargets[(start + i) % potentialTargets.Length];
-                if (candidate != null && candidate != transform)
+                if (candidate != null && candidate != transform && IsTargetActive(candidate))
                 {
                     currentTarget = candidate;
                     return;
                 }
             }
+        }
+
+        private static bool IsTargetActive(Transform candidate)
+        {
+            if (candidate == null || !candidate.gameObject.activeInHierarchy)
+            {
+                return false;
+            }
+
+            ColorSaturationController sat = candidate.GetComponent<ColorSaturationController>();
+            return sat == null || !sat.IsEliminated;
         }
 
         private PigmentLayer PickCloth()

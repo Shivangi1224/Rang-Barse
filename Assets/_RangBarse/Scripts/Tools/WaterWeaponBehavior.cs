@@ -40,6 +40,7 @@ namespace RangBarse.Tools
         private float streamBurstVisualTimer;
         private LineRenderer streamLine;
         private ColourWeaponController cachedColourController;
+        private CombatInputRouter combatRouter;
 
         /// <summary>Raised whenever active weapon resource state changes (for HUD bars/ammo).</summary>
         public event Action<WeaponDefinition, WeaponResourceState> OnWeaponStateChanged;
@@ -254,6 +255,17 @@ namespace RangBarse.Tools
                 return;
             }
 
+            if (combatRouter == null)
+            {
+                combatRouter = GetComponent<CombatInputRouter>();
+            }
+
+            if (combatRouter != null && !combatRouter.CanReadFire(ActiveWeaponLayer.WaterWeapon))
+            {
+                if (trajectoryPreview != null) trajectoryPreview.Hide();
+                return;
+            }
+
             // Defer LMB firing to ColourWeaponController when one of Weapons 11–26 is actively equipped.
             if (cachedColourController == null)
             {
@@ -307,17 +319,18 @@ namespace RangBarse.Tools
             }
 
             // Primary firing logic by delivery archetype.
+            bool fireHeld = combatRouter != null ? combatRouter.IsFireHeld(ActiveWeaponLayer.WaterWeapon) : inputReader.IsThrowHeld;
             switch (activeDefinition.FireMode)
             {
                 case WeaponFireMode.ContinuousStream:
-                    if (inputReader.IsThrowHeld)
+                    if (fireHeld)
                     {
                         ExecutePrimary(origin, aimDir, dt, 0f);
                     }
                     break;
 
                 case WeaponFireMode.AutoPulse:
-                    if (inputReader.IsThrowHeld)
+                    if (fireHeld)
                     {
                         ExecutePrimary(origin, aimDir, dt, 0f);
                     }
@@ -325,7 +338,7 @@ namespace RangBarse.Tools
 
                 case WeaponFireMode.ChargeReleaseStream:
                 case WeaponFireMode.ChargedBalloonLauncher:
-                    if (inputReader.IsThrowHeld)
+                    if (fireHeld)
                     {
                         activeState.AdvanceCharge(dt, activeDefinition.MaxChargeSeconds);
                         OnWeaponStateChanged?.Invoke(activeDefinition, activeState);
@@ -338,7 +351,10 @@ namespace RangBarse.Tools
                     break;
 
                 default:
-                    if (inputReader.ConsumeThrowPressed())
+                    bool firePressed = combatRouter != null
+                        ? combatRouter.ConsumeFirePressed(ActiveWeaponLayer.WaterWeapon)
+                        : inputReader.ConsumeThrowPressed();
+                    if (firePressed)
                     {
                         ExecutePrimary(origin, aimDir, dt, 0f);
                     }
@@ -430,12 +446,34 @@ namespace RangBarse.Tools
             if (Physics.Raycast(origin, direction, out RaycastHit hit, range, hitMask, QueryTriggerInteraction.Ignore))
             {
                 endPoint = hit.point;
-                IPigmentTarget target = hit.collider.GetComponentInParent<IPigmentTarget>();
-                if (target != null)
+                ColorBody body = hit.collider.GetComponentInParent<ColorBody>();
+                if (body != null && ColorHitResolver.ActiveInstance != null)
                 {
-                    target.ApplyWet(wetAmount);
-                    target.ApplyPigment(hit.point, 0.18f, ownerColor, ownerId);
-                    OnStreamImpact?.Invoke(hit.point, target);
+                    WeaponSaturationProfile profile = WeaponSaturationTable.ForWaterWeapon(activeDefinition.WaterWeaponType);
+                    float scale = 1f;
+                    if (activeDefinition.FireMode == WeaponFireMode.ContinuousStream)
+                    {
+                        scale = Mathf.Max(0.25f, wetAmount);
+                    }
+                    ColorHitResult res = ColorHitResolver.ActiveInstance.ResolveHit(new ColorHitRequest(
+                        ownerId,
+                        ownerColor,
+                        body,
+                        hit.point,
+                        activeDefinition.WeaponId,
+                        profile,
+                        hit.distance,
+                        scale));
+                    OnStreamImpact?.Invoke(hit.point, body);
+                    if (res.WasApplied && aimRingView != null)
+                    {
+                        aimRingView.TriggerHitMarker();
+                    }
+                }
+                else if (body != null)
+                {
+                    body.ApplyPigment(hit.point, 0.18f, ownerColor, ownerId);
+                    OnStreamImpact?.Invoke(hit.point, body);
                     if (aimRingView != null)
                     {
                         aimRingView.TriggerHitMarker();

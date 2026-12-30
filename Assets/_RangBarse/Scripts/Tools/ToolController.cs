@@ -22,6 +22,7 @@ namespace RangBarse.Tools
 
         private readonly bool[] unlockedTools = { true, true, true, true };
         private ToolType activeTool;
+        private bool suppressedByRouter;
 
         /// <summary>Raised whenever the active tool slot changes.</summary>
         public event Action<ToolType> OnToolChanged;
@@ -30,6 +31,24 @@ namespace RangBarse.Tools
         public event Action<ToolType> OnLockedToolAttempted;
 
         public ToolType ActiveTool => activeTool;
+        public bool IsSuppressedByRouter => suppressedByRouter;
+
+        /// <summary>Deactivates classic tools when <see cref="CombatInputRouter"/> routes input to modular weapons.</summary>
+        public void SetExternalRouterSuppressed(bool suppressed)
+        {
+            suppressedByRouter = suppressed;
+            if (suppressed)
+            {
+                if (pouchThrower != null) pouchThrower.SetToolActive(false);
+                if (pichkariTool != null) pichkariTool.SetToolActive(false);
+                if (waterBalloonTool != null) waterBalloonTool.SetToolActive(false);
+                if (bucketDumpTool != null) bucketDumpTool.SetToolActive(false);
+            }
+            else
+            {
+                SelectTool(activeTool, true);
+            }
+        }
 
         /// <summary>Returns whether the given tool slot is currently unlocked by the match phase.</summary>
         public bool IsToolUnlocked(ToolType tool)
@@ -58,7 +77,7 @@ namespace RangBarse.Tools
 
         private void Update()
         {
-            if (inputReader == null)
+            if (inputReader == null || suppressedByRouter)
             {
                 return;
             }

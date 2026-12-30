@@ -95,7 +95,7 @@ namespace RangBarse.UI
             FestivalUIBuilder.TrySetOutline(titleText, 0.14f, FestivalUIPalette.RichViolet);
             FestivalUIBuilder.Place(titleText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(92f, -132f), new Vector2(780f, 114f));
 
-            TextMeshProUGUI tagline = FestivalUIBuilder.CreateText(go.transform, "Tagline", "Bura na mano, Holi hai - Dust the cloth, wet it, claim the crown.", 23f, FestivalUIPalette.MarigoldBright, FontStyles.Italic, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI tagline = FestivalUIBuilder.CreateText(go.transform, "Tagline", "Bura na mano, Holi hai - 12 Competitors. Colour your rivals to 100%!", 23f, FestivalUIPalette.MarigoldBright, FontStyles.Italic, TextAlignmentOptions.MidlineLeft);
             FestivalUIBuilder.Place(tagline.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(96f, -248f), new Vector2(760f, 40f));
 
             // Vertical action menu

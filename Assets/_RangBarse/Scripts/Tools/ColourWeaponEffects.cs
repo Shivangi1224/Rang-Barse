@@ -17,6 +17,7 @@ namespace RangBarse.Tools
 
         private readonly List<SmokeVisibilityVolume> smokePool = new List<SmokeVisibilityVolume>(8);
         private readonly Collider[] overlapScratch = new Collider[24];
+        private readonly HashSet<ColorBody> visitedBodies = new HashSet<ColorBody>();
         private ReusableGulalBall reusableBall;
 
         /// <summary>Wires existing puff pool and URP material reference.</summary>
@@ -58,9 +59,10 @@ namespace RangBarse.Tools
         }
 
         /// <summary>
-        /// Applies pigment and optional wetness to all <see cref="IPigmentTarget"/> objects
-        /// within a radius (or forward cone when <paramref name="coneHalfAngleDeg"/> &lt; 180).
-        /// Returns the number of targets affected.
+        /// Applies pigment and optional saturation through <see cref="ColorHitResolver"/>
+        /// to all character <see cref="ColorBody"/> targets within a radius or forward cone.
+        /// Environmental surfaces do not score or emit saturation hits.
+        /// Returns the number of characters affected.
         /// </summary>
         public int ApplyAreaPigment(
             Vector3 origin,
@@ -71,11 +73,20 @@ namespace RangBarse.Tools
             float wetnessAmount,
             RangColor color,
             string ownerId,
-            LayerMask mask)
+            LayerMask mask,
+            string weaponId = "colour_weapon",
+            WeaponSaturationProfile? profileOverride = null)
         {
             int hits = Physics.OverlapSphereNonAlloc(origin, radius, overlapScratch, mask, QueryTriggerInteraction.Ignore);
             int affected = 0;
             float cosLimit = Mathf.Cos(coneHalfAngleDeg * Mathf.Deg2Rad);
+            visitedBodies.Clear();
+
+            WeaponSaturationProfile profile = profileOverride ?? new WeaponSaturationProfile(
+                wetnessAmount > 0f ? ColorHitCategory.WaterStream : ColorHitCategory.GulalPowder,
+                Mathf.Max(6f, dustAmount * 36f),
+                0.28f,
+                wetnessAmount > 0f);
 
             for (int i = 0; i < hits; i++)
             {
@@ -92,17 +103,30 @@ namespace RangBarse.Tools
                     }
                 }
 
-                IPigmentTarget target = col.GetComponentInParent<IPigmentTarget>();
-                if (target != null)
+                ColorBody body = col.GetComponentInParent<ColorBody>();
+                if (body == null || !visitedBodies.Add(body))
                 {
-                    if (dustAmount > 0f)
+                    continue;
+                }
+
+                if (ColorHitResolver.ActiveInstance != null)
+                {
+                    ColorHitResult res = ColorHitResolver.ActiveInstance.ResolveHit(new ColorHitRequest(
+                        ownerId,
+                        color,
+                        body,
+                        hitPoint,
+                        weaponId,
+                        profile,
+                        Vector3.Distance(origin, hitPoint)));
+                    if (res.WasApplied || res.RejectReason == ColorHitRejectReason.ZeroSaturationSmoke)
                     {
-                        target.ApplyPigment(hitPoint, dustAmount, color, ownerId);
+                        affected++;
                     }
-                    if (wetnessAmount > 0f)
-                    {
-                        target.ApplyWet(wetnessAmount);
-                    }
+                }
+                else
+                {
+                    body.ApplyPigment(hitPoint, dustAmount, color, ownerId);
                     affected++;
                 }
             }

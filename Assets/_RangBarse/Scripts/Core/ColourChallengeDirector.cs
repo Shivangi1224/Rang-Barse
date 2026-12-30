@@ -43,9 +43,9 @@ namespace RangBarse.Core
             switch (type)
             {
                 case ColourChallengeType.BalloonAccuracy: return "Balloon Accuracy";
-                case ColourChallengeType.GulalPainting: return "Gulal Painting";
+                case ColourChallengeType.GulalPainting: return "Gulal Rivals";
                 case ColourChallengeType.TimedTargetTagging: return "Timed Target Tagging";
-                case ColourChallengeType.DripChainReaction: return "Colour-Drip Chain";
+                case ColourChallengeType.DripChainReaction: return "Rapid Saturation";
                 case ColourChallengeType.StealthMission: return "Stealth Courtyard";
                 default: return "Colour Challenge";
             }
@@ -56,12 +56,12 @@ namespace RangBarse.Core
         {
             switch (type)
             {
-                case ColourChallengeType.BalloonAccuracy: return "Hit 5 targets with Water Balloons before time runs out.";
-                case ColourChallengeType.GulalPainting: return "Paint 6 cloth or body zones with dry gulal.";
-                case ColourChallengeType.TimedTargetTagging: return "Land 3 clean target tags within 45 seconds.";
-                case ColourChallengeType.DripChainReaction: return "Wake 3 dusted surfaces to unleash colour drips.";
-                case ColourChallengeType.StealthMission: return "Complete 2 rear-approach tags without being spotted.";
-                default: return "Complete the courtyard goal before time runs out.";
+                case ColourChallengeType.BalloonAccuracy: return "Hit 5 rival competitors with Water Balloons before time runs out.";
+                case ColourChallengeType.GulalPainting: return "Colour 6 rival body zones using dry gulal.";
+                case ColourChallengeType.TimedTargetTagging: return "Land 3 clean rival torso tags within 45 seconds.";
+                case ColourChallengeType.DripChainReaction: return "Reach 3 rival saturation eliminations before time runs out.";
+                case ColourChallengeType.StealthMission: return "Complete 2 rear-approach rival tags without being spotted.";
+                default: return "Colour rival competitors before time runs out.";
             }
         }
 

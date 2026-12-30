@@ -1,0 +1,480 @@
+using System;
+using System.Collections.Generic;
+using RangBarse.AI;
+using RangBarse.Audio;
+using RangBarse.Color;
+using RangBarse.Player;
+using RangBarse.Tools;
+using RangBarse.UI;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+
+namespace RangBarse.Core
+{
+    /// <summary>
+    /// Authoritative arena manager for Rang Barse: Holi Battlegrounds.
+    /// Retires cloth-colouring/drip objects from active play, installs the single
+    /// <see cref="ColorHitResolver"/> and <see cref="CombatInputRouter"/>, configures
+    /// 12 active competitors (1 human player + 11 AI opponents) starting at 0/100 saturation,
+    /// tracks eliminations and scoreboard updates, and determines match victory.
+    /// </summary>
+    public class HoliBattlegroundsBootstrap : MonoBehaviour
+    {
+        public const int TotalCompetitors = 12;
+
+        private static readonly string[] ExtraBotNames =
+        {
+            "Rohan", "Ananya", "Vikram", "Priya",
+            "Kabir", "Neha", "Arjun", "Diya"
+        };
+
+        private static readonly RangColor[] ExtraBotColors =
+        {
+            RangColor.Yellow, RangColor.Blue, RangColor.Green, RangColor.Magenta,
+            RangColor.Blue, RangColor.Yellow, RangColor.Magenta, RangColor.Green
+        };
+
+        private static readonly Vector3[] ExtraSpawnOffsets =
+        {
+            new Vector3(-9.5f, 0f, -8.5f),
+            new Vector3(9.5f, 0f, -8.5f),
+            new Vector3(-9.5f, 0f, 8.5f),
+            new Vector3(9.5f, 0f, 8.5f),
+            new Vector3(-5.5f, 0f, -10.5f),
+            new Vector3(5.5f, 0f, -10.5f),
+            new Vector3(-11.0f, 0f, 0.5f),
+            new Vector3(11.0f, 0f, 0.5f)
+        };
+
+        private readonly List<ColorSaturationController> competitors = new List<ColorSaturationController>(TotalCompetitors);
+        private readonly Dictionary<string, int> eliminationsByAttacker = new Dictionary<string, int>(TotalCompetitors);
+        private readonly List<Vector3> spawnPositions = new List<Vector3>(TotalCompetitors);
+        private readonly List<Quaternion> spawnRotations = new List<Quaternion>(TotalCompetitors);
+
+        private ColorHitResolver hitResolver;
+        private ScoreDebugHud classicScoreSource;
+        private ScoreManager scoreManager;
+        private ColorSaturationController playerSaturation;
+        private bool matchEnded;
+        private string winnerId = string.Empty;
+
+        /// <summary>Raised when any competitor is eliminated (targetId, attackerId, remainingCount).</summary>
+        public event Action<string, string, int> OnCompetitorEliminated;
+
+        /// <summary>Raised when the battle concludes (winnerId, localPlayerWon).</summary>
+        public event Action<string, bool> OnBattleEnded;
+
+        public static HoliBattlegroundsBootstrap ActiveInstance { get; private set; }
+        public IReadOnlyList<ColorSaturationController> Competitors => competitors;
+        public ColorSaturationController PlayerSaturation => playerSaturation;
+        public int ActiveCompetitorCount => CountActiveCompetitors();
+        public int TotalCompetitorCount => competitors.Count;
+        public bool IsMatchEnded => matchEnded;
+        public string WinnerId => winnerId;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Init()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            TryInstall(SceneManager.GetActiveScene());
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            TryInstall(scene);
+        }
+
+        private static void TryInstall(Scene scene)
+        {
+            if (!scene.IsValid() || scene.name != "Courtyard")
+            {
+                return;
+            }
+
+            if (ActiveInstance != null || FindAnyObjectByType<HoliBattlegroundsBootstrap>() != null)
+            {
+                return;
+            }
+
+            GameObject root = new GameObject("HoliBattlegroundsManager");
+            HoliBattlegroundsBootstrap manager = root.AddComponent<HoliBattlegroundsBootstrap>();
+            manager.SetupArena();
+        }
+
+        private void OnDestroy()
+        {
+            if (hitResolver != null)
+            {
+                hitResolver.OnHitResolved -= HandleHitResolved;
+            }
+
+            for (int i = 0; i < competitors.Count; i++)
+            {
+                if (competitors[i] != null)
+                {
+                    competitors[i].OnEliminated -= HandleCompetitorEliminated;
+                }
+            }
+
+            if (ActiveInstance == this)
+            {
+                ActiveInstance = null;
+            }
+        }
+
+        /// <summary>Returns how many rivals the specified competitor has eliminated this match.</summary>
+        public int GetEliminations(string competitorId)
+        {
+            if (string.IsNullOrEmpty(competitorId)) return 0;
+            return eliminationsByAttacker.TryGetValue(competitorId, out int count) ? count : 0;
+        }
+
+        /// <summary>Counts competitors who are still active (not eliminated).</summary>
+        public int CountActiveCompetitors()
+        {
+            int active = 0;
+            for (int i = 0; i < competitors.Count; i++)
+            {
+                if (competitors[i] != null && !competitors[i].IsEliminated)
+                {
+                    active++;
+                }
+            }
+            return active;
+        }
+
+        /// <summary>Cleanly resets all 12 competitors back to 0/100 saturation for a fresh match.</summary>
+        public void ResetBattle()
+        {
+            matchEnded = false;
+            winnerId = string.Empty;
+            eliminationsByAttacker.Clear();
+
+            for (int i = 0; i < competitors.Count; i++)
+            {
+                ColorSaturationController sat = competitors[i];
+                if (sat == null) continue;
+
+                sat.gameObject.SetActive(true);
+                if (i < spawnPositions.Count)
+                {
+                    NavMeshAgent agent = sat.GetComponent<NavMeshAgent>();
+                    if (agent != null && agent.enabled && agent.isOnNavMesh)
+                    {
+                        agent.Warp(spawnPositions[i]);
+                    }
+                    else
+                    {
+                        CharacterController cc = sat.GetComponent<CharacterController>();
+                        if (cc != null) cc.enabled = false;
+                        sat.transform.SetPositionAndRotation(spawnPositions[i], spawnRotations[i]);
+                        if (cc != null) cc.enabled = true;
+                    }
+                }
+
+                ColorCoverageRenderer coverage = sat.GetComponent<ColorCoverageRenderer>();
+                if (coverage != null) coverage.ResetAllCoverage();
+
+                sat.ResetSaturation();
+
+                ColorEliminationController elim = sat.GetComponent<ColorEliminationController>();
+                if (elim != null) elim.ResetForMatch();
+            }
+
+            if (classicScoreSource != null && classicScoreSource.Scoreboard != null)
+            {
+                classicScoreSource.Scoreboard.Reset();
+            }
+
+            if (scoreManager != null)
+            {
+                scoreManager.ResetAll();
+            }
+        }
+
+        private void SetupArena()
+        {
+            ActiveInstance = this;
+            RetireClothAndDripGameplay();
+
+            hitResolver = gameObject.AddComponent<ColorHitResolver>();
+            hitResolver.Configure(FindAnyObjectByType<FestivalVfxPool>());
+            hitResolver.OnHitResolved += HandleHitResolved;
+
+            classicScoreSource = FindAnyObjectByType<ScoreDebugHud>();
+            scoreManager = FindAnyObjectByType<ScoreManager>();
+
+            // Configure local human player.
+            ThirdPersonMotor motor = FindAnyObjectByType<ThirdPersonMotor>();
+            if (motor != null)
+            {
+                playerSaturation = EnsureCompetitorComponents(motor.gameObject, "You", RangColor.Magenta, true);
+                RegisterCompetitor(playerSaturation);
+
+                // Install single authoritative combat input router on player.
+                CombatInputRouter router = motor.GetComponent<CombatInputRouter>();
+                if (router == null)
+                {
+                    router = motor.gameObject.AddComponent<CombatInputRouter>();
+                }
+                router.Configure(
+                    motor.GetComponent<PlayerInputReader>(),
+                    motor.GetComponent<WaterWeaponBehavior>(),
+                    motor.GetComponent<WeaponInventorySelector>(),
+                    motor.GetComponent<ColourWeaponController>(),
+                    motor.GetComponent<ToolController>(),
+                    playerSaturation);
+            }
+
+            // Configure existing Courtyard AI bots.
+            BotBrain[] existingBots = FindObjectsByType<BotBrain>();
+            BotBrain templateBot = null;
+            for (int i = 0; i < existingBots.Length; i++)
+            {
+                BotBrain bot = existingBots[i];
+                if (bot == null) continue;
+                if (templateBot == null) templateBot = bot;
+
+                string id = bot.name.Replace("Bot_", string.Empty);
+                RangColor col = bot.Personality != null ? bot.Personality.BotColor : RangColor.Yellow;
+                ColorSaturationController sat = EnsureCompetitorComponents(bot.gameObject, id, col, false);
+                RegisterCompetitor(sat);
+            }
+
+            // Spawn additional AI opponents so total active competitors = 12 (1 player + 11 AI).
+            SpawnAdditionalBots(templateBot);
+
+            // Retarget all AI bots to hunt competitors only (never cloths).
+            UpdateAllBotTargets();
+        }
+
+        private void SpawnAdditionalBots(BotBrain templateBot)
+        {
+            if (templateBot == null)
+            {
+                return;
+            }
+
+            int needed = Mathf.Max(0, TotalCompetitors - competitors.Count);
+            Transform botsParent = templateBot.transform.parent;
+
+            for (int i = 0; i < needed && i < ExtraBotNames.Length; i++)
+            {
+                string botName = ExtraBotNames[i];
+                RangColor color = ExtraBotColors[i];
+                Vector3 desiredPos = ExtraSpawnOffsets[i % ExtraSpawnOffsets.Length];
+                if (NavMesh.SamplePosition(desiredPos, out NavMeshHit hit, 5f, NavMesh.AllAreas))
+                {
+                    desiredPos = hit.position;
+                }
+
+                GameObject clone = Instantiate(templateBot.gameObject, desiredPos, Quaternion.identity, botsParent);
+                clone.name = "Bot_" + botName;
+
+                NavMeshAgent agent = clone.GetComponent<NavMeshAgent>();
+                if (agent != null && agent.isOnNavMesh)
+                {
+                    agent.Warp(desiredPos);
+                }
+
+                ColorSaturationController sat = EnsureCompetitorComponents(clone, botName, color, false);
+                ColorCoverageRenderer cov = clone.GetComponent<ColorCoverageRenderer>();
+                if (cov != null) cov.ResetAllCoverage();
+                sat.ResetSaturation();
+                RegisterCompetitor(sat);
+            }
+        }
+
+        private void UpdateAllBotTargets()
+        {
+            Transform[] allTransforms = new Transform[competitors.Count];
+            for (int i = 0; i < competitors.Count; i++)
+            {
+                allTransforms[i] = competitors[i] != null ? competitors[i].transform : null;
+            }
+
+            for (int i = 0; i < competitors.Count; i++)
+            {
+                if (competitors[i] == null) continue;
+                BotBrain brain = competitors[i].GetComponent<BotBrain>();
+                if (brain != null)
+                {
+                    brain.ConfigureBattleTargets(allTransforms);
+                }
+            }
+        }
+
+        private static ColorSaturationController EnsureCompetitorComponents(
+            GameObject go,
+            string id,
+            RangColor color,
+            bool isLocalPlayer)
+        {
+            ColorBody body = go.GetComponent<ColorBody>();
+            if (body == null)
+            {
+                body = go.AddComponent<ColorBody>();
+            }
+
+            ColorCoverageRenderer coverage = go.GetComponent<ColorCoverageRenderer>();
+            if (coverage == null)
+            {
+                coverage = go.AddComponent<ColorCoverageRenderer>();
+            }
+
+            ColorSaturationController sat = go.GetComponent<ColorSaturationController>();
+            if (sat == null)
+            {
+                sat = go.AddComponent<ColorSaturationController>();
+            }
+            sat.Configure(id, color, -1, ColorSaturationController.DefaultMaxSaturation);
+
+            ColorEliminationController elim = go.GetComponent<ColorEliminationController>();
+            if (elim == null)
+            {
+                elim = go.AddComponent<ColorEliminationController>();
+            }
+            Transform rf = go.transform.Find("RoundedFigure");
+            elim.Configure(
+                isLocalPlayer,
+                sat,
+                go.GetComponent<ProceduralCharacterAnimator>(),
+                rf != null ? rf : go.transform);
+
+            return sat;
+        }
+
+        private void RegisterCompetitor(ColorSaturationController sat)
+        {
+            if (sat == null || competitors.Contains(sat))
+            {
+                return;
+            }
+
+            sat.OnEliminated -= HandleCompetitorEliminated;
+            sat.OnEliminated += HandleCompetitorEliminated;
+            competitors.Add(sat);
+            spawnPositions.Add(sat.transform.position);
+            spawnRotations.Add(sat.transform.rotation);
+        }
+
+        private void HandleHitResolved(ColorHitResult result)
+        {
+            if (!result.WasApplied || classicScoreSource == null || classicScoreSource.Scoreboard == null)
+            {
+                return;
+            }
+
+            classicScoreSource.Scoreboard.RecordEvent(new HitEvent(
+                HitKind.DirectHit,
+                result.AttackerId,
+                string.Empty,
+                result.TargetId,
+                result.HitZone.ToString(),
+                0,
+                Mathf.Max(1f, result.AppliedSaturation * 0.25f),
+                0,
+                Time.time));
+        }
+
+        private void HandleCompetitorEliminated(ColorSaturationController eliminated, string attackerId)
+        {
+            if (eliminated == null)
+            {
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(attackerId))
+            {
+                eliminationsByAttacker.TryGetValue(attackerId, out int count);
+                eliminationsByAttacker[attackerId] = count + 1;
+                if (scoreManager != null)
+                {
+                    scoreManager.RecordConfirmedTag(attackerId, false);
+                }
+            }
+
+            int remaining = CountActiveCompetitors();
+            OnCompetitorEliminated?.Invoke(eliminated.CompetitorId, attackerId ?? string.Empty, remaining);
+
+            if (matchEnded)
+            {
+                return;
+            }
+
+            if (eliminated == playerSaturation)
+            {
+                matchEnded = true;
+                winnerId = FindTopRemainingCompetitor(eliminated.CompetitorId);
+                OnBattleEnded?.Invoke(winnerId, false);
+                return;
+            }
+
+            if (remaining <= 1)
+            {
+                matchEnded = true;
+                winnerId = FindTopRemainingCompetitor(string.Empty);
+                OnBattleEnded?.Invoke(winnerId, playerSaturation != null && winnerId == playerSaturation.CompetitorId);
+            }
+        }
+
+        private string FindTopRemainingCompetitor(string excludeId)
+        {
+            for (int i = 0; i < competitors.Count; i++)
+            {
+                ColorSaturationController sat = competitors[i];
+                if (sat != null && !sat.IsEliminated && sat.CompetitorId != excludeId)
+                {
+                    return sat.CompetitorId;
+                }
+            }
+            return string.Empty;
+        }
+
+        /// <summary>
+        /// Disables all cloth-painting, balcony pigment, drip-chain, and guided-first-drip
+        /// gameplay objects so the arena is purely about characters colouring characters.
+        /// </summary>
+        private static void RetireClothAndDripGameplay()
+        {
+            string[] retiredRoots =
+            {
+                "HangingCloths",
+                "BalconyLipPigments",
+                "DripSystem",
+                "DripPool",
+                "DripTelegraphPool",
+                "DripGroundAnchors"
+            };
+
+            for (int i = 0; i < retiredRoots.Length; i++)
+            {
+                GameObject go = GameObject.Find(retiredRoots[i]);
+                if (go != null)
+                {
+                    go.SetActive(false);
+                }
+            }
+
+            GuidedFirstDrip[] guides = FindObjectsByType<GuidedFirstDrip>();
+            for (int i = 0; i < guides.Length; i++)
+            {
+                if (guides[i] != null) guides[i].enabled = false;
+            }
+
+            DripToastBridge[] dripToasts = FindObjectsByType<DripToastBridge>();
+            for (int i = 0; i < dripToasts.Length; i++)
+            {
+                if (dripToasts[i] != null) dripToasts[i].enabled = false;
+            }
+
+            PigmentLayer[] layers = FindObjectsByType<PigmentLayer>();
+            for (int i = 0; i < layers.Length; i++)
+            {
+                if (layers[i] != null) layers[i].gameObject.SetActive(false);
+            }
+        }
+    }
+}

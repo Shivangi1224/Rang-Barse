@@ -126,10 +126,20 @@ namespace RangBarse.Tools
                 {
                     if (ignoredRoot == null || !hit.collider.transform.IsChildOf(ignoredRoot))
                     {
-                        IPigmentTarget target = hit.collider.GetComponentInParent<IPigmentTarget>();
-                        if (target != null)
+                        ColorBody body = hit.collider.GetComponentInParent<ColorBody>();
+                        if (body != null && ColorHitResolver.ActiveInstance != null)
                         {
-                            target.ApplyPigment(hit.point, dustAmount, rangColor, ownerId);
+                            ColorHitResolver.ActiveInstance.ResolveHit(new ColorHitRequest(
+                                ownerId,
+                                rangColor,
+                                body,
+                                hit.point,
+                                "gulal_pouch",
+                                WeaponSaturationTable.ForTool(ToolType.Pouch)));
+                        }
+                        else if (body != null)
+                        {
+                            body.ApplyPigment(hit.point, dustAmount, rangColor, ownerId);
                         }
 
                         Release(hit.point, true);

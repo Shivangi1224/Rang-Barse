@@ -32,6 +32,7 @@ namespace RangBarse.UI
         private ScoreManager scoreManager;
         private ScoreDebugHud classicScoreSource;
         private WaterWeaponBehavior waterWeapon;
+        private ColourWeaponController colourWeapon;
         private ToolController toolController;
         private ColorBody playerBody;
         private BountySystem bountySystem;
@@ -67,7 +68,8 @@ namespace RangBarse.UI
             WaterWeaponBehavior water,
             ToolController tools,
             ColorBody body,
-            BountySystem bounty)
+            BountySystem bounty,
+            ColourWeaponController colour = null)
         {
             gameManager = gm;
             missionDirector = mission;
@@ -76,6 +78,7 @@ namespace RangBarse.UI
             scoreManager = scores;
             classicScoreSource = classicScore;
             waterWeapon = water;
+            colourWeapon = colour;
             toolController = tools;
             playerBody = body;
             bountySystem = bounty;
@@ -181,10 +184,10 @@ namespace RangBarse.UI
             }
             FestivalUIBuilder.Place(modeEyebrowText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(38f, -12f), new Vector2(340f, 22f));
 
-            targetText = FestivalUIBuilder.CreateText(card, "TargetInfo", "TARGET: Free Play", 23f, FestivalUIPalette.MarigoldBright, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            targetText = FestivalUIBuilder.CreateText(card, "TargetInfo", "ACTIVE: 12/12 RIVALS", 23f, FestivalUIPalette.MarigoldBright, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             FestivalUIBuilder.Place(targetText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -38f), new Vector2(360f, 32f));
 
-            objectiveText = FestivalUIBuilder.CreateText(card, "Objective", "Dust cloths, wet them, let colour fall.", 16f, FestivalUIPalette.WarmCreamMuted, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
+            objectiveText = FestivalUIBuilder.CreateText(card, "Objective", "Colour rivals to 100 saturation. No water on faces!", 16f, FestivalUIPalette.WarmCreamMuted, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
             objectiveText.textWrappingMode = TextWrappingModes.Normal;
             FestivalUIBuilder.Place(objectiveText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -72f), new Vector2(360f, 38f));
         }
@@ -325,7 +328,18 @@ namespace RangBarse.UI
         private void RefreshValues()
         {
             // Weapon & Resources
-            if (waterWeapon != null && waterWeapon.ActiveDefinition != null)
+            if (colourWeapon != null && colourWeapon.IsActive && colourWeapon.ActiveDefinition != null)
+            {
+                ColourWeaponDefinition cdef = colourWeapon.ActiveDefinition;
+                float chg = colourWeapon.GetCharge(cdef);
+                float prs = colourWeapon.GetPressure(cdef);
+                if (weaponNameText != null) weaponNameText.text = cdef.DisplayName.ToUpperInvariant();
+                if (ammoText != null) ammoText.text = cdef.MaxCapacity > 0f ? $"{Mathf.RoundToInt(chg)} / {Mathf.RoundToInt(cdef.MaxCapacity)}" : "READY";
+                if (waterBar != null) waterBar.fillAmount = cdef.MaxCapacity > 0f ? Mathf.Clamp01(chg / cdef.MaxCapacity) : 1f;
+                if (pressureBar != null) pressureBar.fillAmount = cdef.MaxPressure > 0f ? Mathf.Clamp01(prs / cdef.MaxPressure) : 1f;
+                if (batteryBar != null) batteryBar.fillAmount = 1f;
+            }
+            else if (waterWeapon != null && waterWeapon.ActiveDefinition != null)
             {
                 WeaponDefinition def = waterWeapon.ActiveDefinition;
                 WeaponResourceState res = waterWeapon.ActiveState;
@@ -347,12 +361,13 @@ namespace RangBarse.UI
 
             // Mode & Target & Objective
             GameModeType mode = ProgressionStore.GetSelectedMode();
+            HoliBattlegroundsBootstrap arena = HoliBattlegroundsBootstrap.ActiveInstance;
             if (modeEyebrowText != null)
             {
                 switch (mode)
                 {
                     case GameModeType.SecretColourWar: modeEyebrowText.text = "MODE 1: SECRET COLOUR WAR (STEALTH)"; break;
-                    case GameModeType.ClassicFestival: modeEyebrowText.text = "MODE 2: FESTIVAL CHAOS (HOLI PARTY)"; break;
+                    case GameModeType.ClassicFestival: modeEyebrowText.text = "MODE 2: HOLI BATTLEGROUNDS (12 RIVALS)"; break;
                     case GameModeType.ColourChallenges: modeEyebrowText.text = "MODE 3: COLOUR CHALLENGE (TRIAL)"; break;
                     case GameModeType.Tutorial: modeEyebrowText.text = "INTERACTIVE TUTORIAL"; break;
                     case GameModeType.EquipmentTestRange: modeEyebrowText.text = "33-ITEM TEST RANGE"; break;
@@ -365,11 +380,13 @@ namespace RangBarse.UI
                 if (targetText != null) targetText.text = rec.IsDoubleAgent ? "ROLE: DOUBLE AGENT" : $"TARGET: {rec.TargetId.ToUpperInvariant()}";
                 if (objectiveText != null) objectiveText.text = $"Use: {rec.WeaponRule}  |  Avoid Safe Zones";
             }
-            else if (mode == GameModeType.ClassicFestival)
+            else if (arena != null)
             {
-                string phase = gameManager != null ? gameManager.CurrentState.ToString().ToUpperInvariant() : "FESTIVAL";
-                if (targetText != null) targetText.text = $"PHASE: {phase}";
-                if (objectiveText != null) objectiveText.text = "Dust cloths, wet past 50% for colour drips, fill Joy!";
+                int activeCount = arena.ActiveCompetitorCount;
+                int totalCount = arena.TotalCompetitorCount;
+                int elims = arena.GetEliminations(LocalPlayerId);
+                if (targetText != null) targetText.text = $"ALIVE: {activeCount}/{totalCount}  |  OUTS: {elims}";
+                if (objectiveText != null) objectiveText.text = "Colour rivals to 100 saturation! No water on faces.";
             }
             else
             {
@@ -406,7 +423,7 @@ namespace RangBarse.UI
             }
             if (scoreText != null) scoreText.text = totalScore.ToString();
 
-            // Colour Coverage (6 zones)
+            // Colour Coverage (6 zones) & Player Saturation (0..100)
             int painted = PhotoFinaleController.CountPaintedZones(playerBody);
             if (colorStatusText != null)
             {
@@ -415,8 +432,18 @@ namespace RangBarse.UI
 
             if (shieldText != null)
             {
-                shieldText.text = "SHIELD: ACTIVE";
-                shieldText.color = FestivalUIPalette.Marigold;
+                if (arena != null && arena.PlayerSaturation != null)
+                {
+                    int satPct = Mathf.RoundToInt(arena.PlayerSaturation.CurrentSaturation);
+                    int maxSat = Mathf.RoundToInt(arena.PlayerSaturation.MaxSaturation);
+                    shieldText.text = $"SATURATION: {satPct} / {maxSat}";
+                    shieldText.color = satPct >= 75 ? FestivalUIPalette.FestivalPink : (satPct >= 40 ? FestivalUIPalette.Marigold : FestivalUIPalette.EmeraldStatus);
+                }
+                else
+                {
+                    shieldText.text = "SHIELD: ACTIVE";
+                    shieldText.color = FestivalUIPalette.Marigold;
+                }
             }
         }
 
@@ -435,6 +462,16 @@ namespace RangBarse.UI
             {
                 safeZoneManager.OnLockdownChanged += OnLockdownChanged;
             }
+            if (HoliBattlegroundsBootstrap.ActiveInstance != null)
+            {
+                HoliBattlegroundsBootstrap.ActiveInstance.OnCompetitorEliminated -= OnCompetitorEliminated;
+                HoliBattlegroundsBootstrap.ActiveInstance.OnCompetitorEliminated += OnCompetitorEliminated;
+            }
+            if (ColorHitResolver.ActiveInstance != null)
+            {
+                ColorHitResolver.ActiveInstance.OnHitResolved -= OnColorHitResolved;
+                ColorHitResolver.ActiveInstance.OnHitResolved += OnColorHitResolved;
+            }
         }
 
         private void UnsubscribeEvents()
@@ -451,6 +488,35 @@ namespace RangBarse.UI
             if (safeZoneManager != null)
             {
                 safeZoneManager.OnLockdownChanged -= OnLockdownChanged;
+            }
+            if (HoliBattlegroundsBootstrap.ActiveInstance != null)
+            {
+                HoliBattlegroundsBootstrap.ActiveInstance.OnCompetitorEliminated -= OnCompetitorEliminated;
+            }
+            if (ColorHitResolver.ActiveInstance != null)
+            {
+                ColorHitResolver.ActiveInstance.OnHitResolved -= OnColorHitResolved;
+            }
+        }
+
+        private void OnCompetitorEliminated(string targetId, string attackerId, int remaining)
+        {
+            string label = string.IsNullOrEmpty(attackerId)
+                ? $"{targetId.ToUpperInvariant()} OUT! ({remaining} LEFT)"
+                : $"{attackerId.ToUpperInvariant()} -> {targetId.ToUpperInvariant()} OUT! ({remaining} LEFT)";
+            PushNotification(label, FestivalUIPalette.FestivalPink, 3.0f);
+        }
+
+        private void OnColorHitResolved(ColorHitResult result)
+        {
+            if (result.AttackerId != LocalPlayerId)
+            {
+                return;
+            }
+
+            if (!result.WasApplied && result.RejectReason == ColorHitRejectReason.BlockedWaterOnFace)
+            {
+                PushNotification("NO WATER ON FACE — AIM FOR TORSO", FestivalUIPalette.FestivalPink, 1.8f);
             }
         }
 

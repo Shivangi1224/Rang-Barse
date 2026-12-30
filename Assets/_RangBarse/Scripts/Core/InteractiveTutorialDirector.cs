@@ -43,16 +43,16 @@ namespace RangBarse.Core
 
         private static readonly string[] StepPrompts =
         {
-            "Use WASD or Arrow keys to move around the courtyard.",
-            "Move the mouse (or hold RMB) to aim at a hanging cloth.",
-            "Press Left Click to spray water or throw a gulal pouch.",
+            "Use WASD or Arrow keys to move around the Holi Battlegrounds arena.",
+            "Move the mouse (or hold RMB) to aim at an AI rival competitor.",
+            "Press Left Click to spray water or throw gulal at a rival's torso.",
             "Press R (or visit the Central Well) to refill your gear.",
-            "Press Q, 1-4, or Scroll Wheel to switch festival weapons.",
-            "Press M or review your top-left Mission Card to check your secret target.",
+            "Press Q, Scroll Wheel, or [ / ] to switch festival weapons.",
+            "Press M or review your top-left Mission Card to check your active objective.",
             "Step near the Central Well ring - Safe Zones shield against tags.",
-            "Land a clean tag using your required weapon condition.",
-            "Press F (Emote) or use a Shield/Freeze counter when approached.",
-            "You are ready for the festival! Press Play or Return to Menu."
+            "Hit a rival's torso/body until their saturation reaches 100 to eliminate them.",
+            "Press F (Emote) or dodge water aimed at your torso.",
+            "You are ready for Holi Battlegrounds! Press Play or Return to Menu."
         };
 
         private PlayerInputReader inputReader;

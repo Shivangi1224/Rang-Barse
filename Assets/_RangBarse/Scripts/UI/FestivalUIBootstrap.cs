@@ -161,7 +161,7 @@ namespace RangBarse.UI
             }
 
             FestivalGameplayHud hud = host.AddComponent<FestivalGameplayHud>();
-            hud.Build(root, gm, mission, assignments, safeZones, scores, classicScore, water, tools, playerBody, bounty);
+            hud.Build(root, gm, mission, assignments, safeZones, scores, classicScore, water, tools, playerBody, bounty, colour);
 
             missionIntro = host.AddComponent<MissionIntroCardView>();
             missionIntro.Build(root);
@@ -216,8 +216,19 @@ namespace RangBarse.UI
                     boundInventory.ApplyPersistedToGameplay(selector, colour);
                 }
                 ApplySettingsToScene();
+                if (HoliBattlegroundsBootstrap.ActiveInstance != null)
+                {
+                    HoliBattlegroundsBootstrap.ActiveInstance.OnBattleEnded -= HandleBattleEnded;
+                    HoliBattlegroundsBootstrap.ActiveInstance.OnBattleEnded += HandleBattleEnded;
+                }
                 LaunchSelectedMode();
             }
+        }
+
+        private void HandleBattleEnded(string winnerId, bool playerWon)
+        {
+            if (flowController != null) flowController.CompleteMatchToResults();
+            if (resultsView != null) resultsView.Show(playerWon);
         }
 
         private void LaunchSelectedMode()
@@ -350,6 +361,10 @@ namespace RangBarse.UI
             if (challengeDirector != null)
             {
                 challengeDirector.OnChallengeCompleted -= HandleChallengeCompleted;
+            }
+            if (HoliBattlegroundsBootstrap.ActiveInstance != null)
+            {
+                HoliBattlegroundsBootstrap.ActiveInstance.OnBattleEnded -= HandleBattleEnded;
             }
         }
 

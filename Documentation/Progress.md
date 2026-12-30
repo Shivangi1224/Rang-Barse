@@ -252,3 +252,23 @@ Tracking milestones **P01–P18**.
 
 ### Known Issues
 - None reported after user Pass.
+
+
+## Holi Battlegrounds Redesign (People Colouring People, 12 Competitors)
+
+### Done
+- Created recoverable working-tree backup (`working_tree.diff` + 10 untracked files) in scratch `pre_redesign_backup` prior to edits (`git stash create` blocked by `.git/index.lock` sandbox permission).
+- Added Colour Saturation Core (`ColorHitCategory.cs` + `WeaponSaturationTable`, `ColorCoverageRenderer.cs`, `ColorSaturationController.cs`, `ColorEliminationController.cs`, `ColorHitResolver.cs`) with distinct per-weapon saturation profiles, temporary Snow Foam fade, zero-saturation smoke screens, strict water-on-face blocking, cooldown/self-hit filtering, and joyful colourful elimination (no blood, no health/death/kill/damage terminology).
+- Added authoritative `CombatInputRouter.cs` unifying `ToolController`, `WaterWeaponBehavior`, `ColourWeaponController`, and `WeaponInventorySelector` so only one offensive item reads fire input at a time.
+- Routed character hits from `WaterWeaponBehavior`, `ColourWeaponController`/`ColourWeaponEffects`, `GulalPouchProjectile`, `WaterBalloonProjectile`, `BucketDumpTool`, and `PichkariTool` through `ColorHitResolver` (no environmental surface scoring).
+- Added `HoliBattlegroundsBootstrap.cs` retiring active cloth/drip/environmental objects (`HangingCloths`, `BalconyLipPigments`, `DripSystem`, `DripPool`, `DripTelegraphPool`, `DripGroundAnchors`, `GuidedFirstDrip`, `DripToastBridge`, `PigmentLayer`), cloning 8 extra AI bots so total competitors = `12` (`1` human + `11` AI), wiring `ColorHitResolver` + `CombatInputRouter`, and tracking eliminations & match victory.
+- Updated `BotBrain.cs` (`ConfigureBattleTargets`, retired cloth-dusting behaviour in `UpdateMira`, skip eliminated targets), `FestivalGameplayHud.cs` (live `ALIVE X/12`, `SATURATION X/100`, elimination & face-water notifications), `FestivalResultsView.cs` (`ResetBattle()` on rematch), `FestivalUIBootstrap.cs` (`OnBattleEnded`), `ModeSelectionView.cs`, `FestivalMainMenuView.cs`, `FestivalOverlayViews.cs`, `HintPlateView.cs`, `ColourChallengeDirector.cs`, and `InteractiveTutorialDirector.cs`.
+- Added `Assets/_RangBarse/Tests/HoliBattlegroundsTests.cs` (`5` EditMode tests).
+- Verified runtime compilation via Unity 6.7 Roslyn `csc.dll`: `RUNTIME_COMPILE_EXIT=0` (`0` errors, `0` warnings).
+
+### Next
+- Open Unity Editor (`6000.7.0f1`), verify Console & `Window → General → Test Runner → EditMode → Run All` (including `HoliBattlegroundsTests`), and enter Play Mode to test all 12 competitors, combat routing, weapon saturation/foam/smoke/face-water rules, and colourful eliminations.
+- Author optional URP Shader Graph mask texture support for even finer per-splatter coverage on character meshes if desired.
+
+### Known Issues
+- Unity Editor Play Mode and EditMode Test Runner execution could not be run headlessly in this environment (`ExitCode: 198` / active Editor lock).

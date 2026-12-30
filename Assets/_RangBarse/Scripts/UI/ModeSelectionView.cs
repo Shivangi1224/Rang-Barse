@@ -78,23 +78,23 @@ namespace RangBarse.UI
             primaryLaunchButton = CreateModeCard(
                 rowGo.transform,
                 "MODE 1: SECRET COLOUR WAR",
-                "STEALTH TARGET HUNT\n• Track 1 secret rival.\n• Use ONLY your card's required weapon.\n• Avoid Safe Zones & self-defense freezes.\nWIN: Outlast rivals to Final Duel.\nLOSE: Tagged out or wrong weapon.",
+                "STEALTH TARGET HUNT\n• Track 1 secret rival.\n• Use ONLY your card's required weapon.\n• Avoid Safe Zones & self-defense freezes.\nWIN: Outlast rivals to Final Duel.\nLOSE: Eliminated at 100% saturation.",
                 "PLAY SECRET WAR",
                 FestivalUIPalette.FestivalPink,
                 () => Choose(GameModeType.SecretColourWar));
 
             CreateModeCard(
                 rowGo.transform,
-                "MODE 2: FESTIVAL CHAOS",
-                "3-MIN CLASSIC HOLI PARTY\n• Free-for-all colour scoring.\n• Dust cloths & wet them for drips.\n• Unlock tools across Dust -> Water -> Festival.\nWIN: Highest Style & Rang at 180s.",
-                "PLAY FESTIVAL CHAOS",
+                "MODE 2: HOLI BATTLEGROUNDS",
+                "12-COMPETITOR ARENA (1 PLAYER + 11 AI)\n• Colour rival players to 100 saturation.\n• Distinct weapon saturation & coverage.\n• No cloth objectives — pure PvE arena.\nWIN: Last un-eliminated competitor!",
+                "PLAY BATTLEGROUNDS",
                 FestivalUIPalette.Marigold,
                 () => Choose(GameModeType.ClassicFestival));
 
             RectTransform chalCard = CreateModeCardContainer(
                 rowGo.transform,
                 "MODE 3: COLOUR CHALLENGES",
-                "SHORT SOLO SKILL TRIALS (45-75s)\n• Focused goal counter & countdown.\n• Pick Balloon, Gulal, Tagging, Drip, or Stealth.\nWIN: Reach target before timer hits 0.",
+                "SHORT SOLO SKILL TRIALS (45-75s)\n• Focused goal counter & countdown.\n• Balloon, Gulal Rivals, Tagging, Saturation, Stealth.\nWIN: Reach target before timer hits 0.",
                 FestivalUIPalette.VibrantCyan);
 
             UnityEngine.UI.Button cycleChalBtn = FestivalUIBuilder.CreateButton(

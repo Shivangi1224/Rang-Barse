@@ -231,17 +231,24 @@ namespace RangBarse.Tools
 
         private void HandleHit(RaycastHit hit, float dt)
         {
-            IPigmentTarget target = hit.collider.GetComponentInParent<IPigmentTarget>();
-            if (target != null)
+            ColorBody body = hit.collider.GetComponentInParent<ColorBody>();
+            if (body != null && paintTimer <= 0f)
             {
-                target.ApplyWet(tuning.PichkariWetRate * dt);
-
-                if (paintTimer <= 0f)
+                if (ColorHitResolver.ActiveInstance != null)
                 {
-                    // Zero dustAmount paints characters directly and is a no-op on dry PigmentLayer surfaces.
-                    target.ApplyPigment(hit.point, 0f, streamColor, ownerId);
-                    paintTimer = tuning.PichkariCharacterPaintInterval;
+                    ColorHitResolver.ActiveInstance.ResolveHit(new ColorHitRequest(
+                        ownerId,
+                        streamColor,
+                        body,
+                        hit.point,
+                        "pichkari_stream",
+                        WeaponSaturationTable.ForTool(ToolType.Pichkari)));
                 }
+                else
+                {
+                    body.ApplyPigment(hit.point, 0f, streamColor, ownerId);
+                }
+                paintTimer = tuning.PichkariCharacterPaintInterval;
             }
 
             if (puffPool != null && splashTimer <= 0f)

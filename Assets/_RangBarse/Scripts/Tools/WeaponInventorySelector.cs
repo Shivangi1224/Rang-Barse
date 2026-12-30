@@ -18,6 +18,8 @@ namespace RangBarse.Tools
 
         private int selectedIndex = -1;
         private int previousIndex = -1;
+        private ColourWeaponController colourController;
+        private CombatInputRouter combatRouter;
 
         /// <summary>Raised when the selected hotbar slot changes (index, definition).</summary>
         public event Action<int, WeaponDefinition> OnSlotSelected;
@@ -55,9 +57,19 @@ namespace RangBarse.Tools
                 return;
             }
 
+            if (combatRouter == null)
+            {
+                combatRouter = GetComponent<CombatInputRouter>();
+            }
+
             if (inputReader.ConsumeQuickEquipPressed())
             {
                 Cycle(1);
+                return;
+            }
+
+            if (combatRouter != null && !combatRouter.CanReadScrollCycle(ActiveWeaponLayer.WaterWeapon))
+            {
                 return;
             }
 
@@ -79,6 +91,24 @@ namespace RangBarse.Tools
             if (index == selectedIndex)
             {
                 return;
+            }
+
+            if (colourController == null)
+            {
+                colourController = GetComponent<ColourWeaponController>();
+            }
+            if (colourController != null && colourController.IsActive)
+            {
+                colourController.ClearActiveSlot();
+            }
+
+            if (combatRouter == null)
+            {
+                combatRouter = GetComponent<CombatInputRouter>();
+            }
+            if (combatRouter != null)
+            {
+                combatRouter.SetActiveLayer(ActiveWeaponLayer.WaterWeapon);
             }
 
             previousIndex = selectedIndex;

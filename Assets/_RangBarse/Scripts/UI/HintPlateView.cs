@@ -12,11 +12,11 @@ namespace RangBarse.UI
     {
         private const float AutoHideSeconds = 9.0f;
 
-        private const string DustStartHint = "Throw dry colour (1) onto the hanging cloths!";
-        private const string DustFollowupHint = "Dust is waiting — Stream (2) & Balloon (3) unlock soon!";
-        private const string WaterStartHint = "Press 2 (Stream) or 3 (Balloon) to wet the cloth!";
-        private const string WaterBalloonHint = "Wet dusty cloth & balconies to make colourful drips fall!";
-        private const string FestivalStartHint = "Press 4 (Bucket)! Drips fall faster — soak everyone!";
+        private const string DustStartHint = "Tag rivals (1) with dry gulal — reach 100 saturation!";
+        private const string DustFollowupHint = "Aim for torsos! Water Stream (2) & Balloon (3) unlock soon.";
+        private const string WaterStartHint = "Use Stream (2) or Balloon (3) on rival players (no face spray)!";
+        private const string WaterBalloonHint = "Build rival saturation to 100 to eliminate them!";
+        private const string FestivalStartHint = "Bucket (4) unlocked! Soak rivals to win the Holi Battlegrounds!";
 
         [SerializeField] private UITheme theme;
         [SerializeField] private GameManager gameManager;
