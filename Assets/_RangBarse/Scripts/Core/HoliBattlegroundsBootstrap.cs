@@ -343,6 +343,49 @@ namespace RangBarse.Core
                 go.GetComponent<ProceduralCharacterAnimator>(),
                 rf != null ? rf : go.transform);
 
+            // Attach 18-state HumanoidAnimationBridge & apply distinct CompetitorVisualRoster profile.
+            HumanoidAnimationBridge animBridge = go.GetComponent<HumanoidAnimationBridge>();
+            if (animBridge == null)
+            {
+                animBridge = go.AddComponent<HumanoidAnimationBridge>();
+            }
+            Animator anim = go.GetComponentInChildren<Animator>(true);
+            Transform rightHand = go.transform.Find("RoundedFigure/RightArm/RightHand");
+            animBridge.Configure(
+                anim,
+                go.GetComponent<ProceduralCharacterAnimator>(),
+                go.GetComponent<ThirdPersonMotor>(),
+                rightHand != null ? rightHand : (anim != null && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.RightHand) : null));
+
+            CharacterVisualProfile profile = CompetitorVisualRoster.FindById(id);
+            if (profile != null)
+            {
+                if (rf != null)
+                {
+                    rf.localScale = profile.SilhouetteScale;
+                }
+
+                NavMeshAgent agent = go.GetComponent<NavMeshAgent>();
+                if (agent != null && !isLocalPlayer)
+                {
+                    agent.speed *= profile.MoveSpeedMultiplier;
+                }
+
+                Transform headband = go.transform.Find("RoundedFigure/Head/ID_Headband");
+                if (headband != null)
+                {
+                    Renderer bandRenderer = headband.GetComponent<Renderer>();
+                    if (bandRenderer != null)
+                    {
+                        MaterialPropertyBlock mpb = new MaterialPropertyBlock();
+                        bandRenderer.GetPropertyBlock(mpb);
+                        mpb.SetColor("_BaseColor", profile.HeadbandTint);
+                        mpb.SetColor("_Color", profile.HeadbandTint);
+                        bandRenderer.SetPropertyBlock(mpb);
+                    }
+                }
+            }
+
             return sat;
         }
 

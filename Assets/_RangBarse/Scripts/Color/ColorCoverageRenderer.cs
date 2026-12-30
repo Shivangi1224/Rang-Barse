@@ -4,19 +4,38 @@ using UnityEngine;
 namespace RangBarse.Color
 {
     /// <summary>
-    /// Renders accumulating Holi colour coverage across all 6 character body regions
+    /// Renders accumulating multi-colour Holi pigment coverage across all 6 character body regions
     /// (<c>Head</c>, <c>Torso</c>, <c>LeftArm</c>, <c>RightArm</c>, <c>LeftLeg</c>, <c>RightLeg</c>)
-    /// using <see cref="MaterialPropertyBlock"/> (zero material allocations, zero <c>Shader.Find</c>).
-    /// Permanent colour remains visible for the entire match; Snow Foam applies a temporary
-    /// white-frost overlay that fades back to the underlying permanent colour.
+    /// and any attached <see cref="SkinnedMeshRenderer"/> using <see cref="MaterialPropertyBlock"/>.
+    /// Drives up to 4 simultaneous object-space pigment splats on <c>RangBarse/HoliCharacterCoverage</c>
+    /// so multiple colours coexist over original fabric detail and follow character animation.
     /// </summary>
     public class ColorCoverageRenderer : MonoBehaviour
     {
         private const int ZoneCount = 6;
+        private const int MaxSplats = 4;
+
         private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
         private static readonly int LegacyColorProperty = Shader.PropertyToID("_Color");
         private static readonly int SmoothnessProperty = Shader.PropertyToID("_Smoothness");
         private static readonly int CoverageProperty = Shader.PropertyToID("_ColorCoverage");
+        private static readonly int FoamAmountProperty = Shader.PropertyToID("_FoamAmount");
+        private static readonly int SplatRadiiProperty = Shader.PropertyToID("_SplatRadii");
+        private static readonly int[] PigmentColorProps =
+        {
+            Shader.PropertyToID("_PigmentColor0"),
+            Shader.PropertyToID("_PigmentColor1"),
+            Shader.PropertyToID("_PigmentColor2"),
+            Shader.PropertyToID("_PigmentColor3")
+        };
+        private static readonly int[] SplatCenterProps =
+        {
+            Shader.PropertyToID("_SplatCenter0"),
+            Shader.PropertyToID("_SplatCenter1"),
+            Shader.PropertyToID("_SplatCenter2"),
+            Shader.PropertyToID("_SplatCenter3")
+        };
+
         private static readonly UnityEngine.Color FoamTint = new UnityEngine.Color(0.96f, 0.99f, 1.0f, 1f);
 
         [SerializeField] private ColorBody colorBody;
@@ -26,15 +45,25 @@ namespace RangBarse.Color
         [SerializeField] private Renderer rightArmRenderer;
         [SerializeField] private Renderer leftLegRenderer;
         [SerializeField] private Renderer rightLegRenderer;
+        [SerializeField] private SkinnedMeshRenderer[] skinnedMeshes;
 
         private readonly RangColor[] permanentColors = new RangColor[ZoneCount];
         private readonly float[] zoneCoverage = new float[ZoneCount];
         private readonly float[] foamTimers = new float[ZoneCount];
         private readonly float[] foamDurations = new float[ZoneCount];
 
+        // Ring buffer of 4 simultaneous object-space splats for multi-pigment shader rendering.
+        private readonly Vector4[] splatCenters = new Vector4[MaxSplats];
+        private readonly UnityEngine.Color[] splatColors = new UnityEngine.Color[MaxSplats];
+        private readonly float[] splatRadii = new float[MaxSplats];
+        private int nextSplatSlot;
+        private int activeSplatCount;
+
         private Renderer[] zoneRenderers;
         private MaterialPropertyBlock propertyBlock;
         private int activeFoamCount;
+
+        public int ActiveSplatCount => activeSplatCount;
 
         private void Awake()
         {
@@ -98,6 +127,22 @@ namespace RangBarse.Color
             bool isTemporaryFoam,
             float foamDurationSeconds)
         {
+            ApplyCoverageAtLocalPoint(zone, EstimateZoneLocalCenter(zone), color, coverageDelta, attackerId, isTemporaryFoam, foamDurationSeconds);
+        }
+
+        /// <summary>
+        /// Applies multi-pigment coverage at a specific object-space impact position so
+        /// multiple pigment colours coexist on the same character mesh and follow animation.
+        /// </summary>
+        public void ApplyCoverageAtLocalPoint(
+            BodyZone zone,
+            Vector3 localHitPoint,
+            RangColor color,
+            float coverageDelta,
+            string attackerId,
+            bool isTemporaryFoam,
+            float foamDurationSeconds)
+        {
             EnsureInitialized();
             int index = (int)zone;
 
@@ -119,6 +164,7 @@ namespace RangBarse.Color
                     }
                 }
                 ApplyZoneVisual(index);
+                ApplySkinnedMeshSplats();
                 return;
             }
 
@@ -126,19 +172,26 @@ namespace RangBarse.Color
             {
                 permanentColors[index] = color;
                 zoneCoverage[index] = Mathf.Clamp01(zoneCoverage[index] + Mathf.Max(0.22f, coverageDelta));
+                RecordMultiPigmentSplat(localHitPoint, RangColorPalette.ToUnityColor(color), Mathf.Lerp(0.24f, 0.48f, Mathf.Clamp01(coverageDelta)));
+
                 if (colorBody != null)
                 {
                     colorBody.PaintZone(zone, color, attackerId);
                 }
+
                 ApplyZoneVisual(index);
+                ApplySkinnedMeshSplats();
             }
         }
 
-        /// <summary>Resets all 6 zones back to clean white kurta with zero foam or coverage.</summary>
+        /// <summary>Resets all 6 zones and multi-pigment splat buffers back to clean base clothing.</summary>
         public void ResetAllCoverage()
         {
             EnsureInitialized();
             activeFoamCount = 0;
+            activeSplatCount = 0;
+            nextSplatSlot = 0;
+
             for (int i = 0; i < ZoneCount; i++)
             {
                 permanentColors[i] = RangColor.None;
@@ -147,12 +200,32 @@ namespace RangBarse.Color
                 foamDurations[i] = 0f;
             }
 
+            for (int s = 0; s < MaxSplats; s++)
+            {
+                splatCenters[s] = Vector4.zero;
+                splatColors[s] = UnityEngine.Color.white;
+                splatRadii[s] = 0f;
+            }
+
             if (colorBody != null)
             {
                 colorBody.ResetAllZones();
             }
 
             RefreshAllZones();
+            ApplySkinnedMeshSplats();
+        }
+
+        private void RecordMultiPigmentSplat(Vector3 localPos, UnityEngine.Color color, float radius)
+        {
+            splatCenters[nextSplatSlot] = new Vector4(localPos.x, localPos.y, localPos.z, 1f);
+            splatColors[nextSplatSlot] = color;
+            splatRadii[nextSplatSlot] = Mathf.Clamp(radius, 0.14f, 0.65f);
+            nextSplatSlot = (nextSplatSlot + 1) % MaxSplats;
+            if (activeSplatCount < MaxSplats)
+            {
+                activeSplatCount++;
+            }
         }
 
         private void Update()
@@ -185,6 +258,8 @@ namespace RangBarse.Color
 
                 ApplyZoneVisual(i);
             }
+
+            ApplySkinnedMeshSplats();
         }
 
         private void EnsureInitialized()
@@ -199,6 +274,11 @@ namespace RangBarse.Color
                 colorBody = GetComponent<ColorBody>();
             }
 
+            if (skinnedMeshes == null || skinnedMeshes.Length == 0)
+            {
+                skinnedMeshes = GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            }
+
             if (zoneRenderers == null)
             {
                 zoneRenderers = new[]
@@ -211,7 +291,6 @@ namespace RangBarse.Color
                     rightLegRenderer
                 };
 
-                // Fallback discovery by zone object name if not explicitly assigned.
                 if (AreAllNull(zoneRenderers))
                 {
                     DiscoverZoneRenderers();
@@ -251,6 +330,19 @@ namespace RangBarse.Color
             return true;
         }
 
+        private static Vector3 EstimateZoneLocalCenter(BodyZone zone)
+        {
+            switch (zone)
+            {
+                case BodyZone.Head: return new Vector3(0f, 1.56f, 0f);
+                case BodyZone.LeftArm: return new Vector3(-0.32f, 1.15f, 0f);
+                case BodyZone.RightArm: return new Vector3(0.32f, 1.15f, 0f);
+                case BodyZone.LeftLeg: return new Vector3(-0.12f, 0.45f, 0f);
+                case BodyZone.RightLeg: return new Vector3(0.12f, 0.45f, 0f);
+                default: return new Vector3(0f, 1.12f, 0.08f);
+            }
+        }
+
         private void RefreshAllZones()
         {
             for (int i = 0; i < ZoneCount; i++)
@@ -275,7 +367,7 @@ namespace RangBarse.Color
             UnityEngine.Color baseWhite = RangColorPalette.ToUnityColor(RangColor.None);
             UnityEngine.Color pigment = RangColorPalette.ToUnityColor(permanentColors[index]);
             float cov = Mathf.Clamp01(zoneCoverage[index]);
-            UnityEngine.Color finalColor = UnityEngine.Color.Lerp(baseWhite, pigment, Mathf.Lerp(0.35f, 1.0f, cov) * (permanentColors[index] == RangColor.None ? 0f : 1f));
+            UnityEngine.Color finalColor = UnityEngine.Color.Lerp(baseWhite, pigment, Mathf.Lerp(0.35f, 0.92f, cov) * (permanentColors[index] == RangColor.None ? 0f : 1f));
 
             float foamBlend = 0f;
             if (foamTimers[index] > 0f && foamDurations[index] > 0.01f)
@@ -287,9 +379,48 @@ namespace RangBarse.Color
             r.GetPropertyBlock(propertyBlock);
             propertyBlock.SetColor(BaseColorProperty, finalColor);
             propertyBlock.SetColor(LegacyColorProperty, finalColor);
-            propertyBlock.SetFloat(SmoothnessProperty, foamBlend > 0.05f ? 0.55f : Mathf.Lerp(0.18f, 0.04f, cov));
+            propertyBlock.SetFloat(SmoothnessProperty, foamBlend > 0.05f ? 0.55f : Mathf.Lerp(0.22f, 0.06f, cov));
             propertyBlock.SetFloat(CoverageProperty, cov);
+            propertyBlock.SetFloat(FoamAmountProperty, foamBlend);
             r.SetPropertyBlock(propertyBlock);
+        }
+
+        private void ApplySkinnedMeshSplats()
+        {
+            if (skinnedMeshes == null || skinnedMeshes.Length == 0)
+            {
+                return;
+            }
+
+            float maxCov = 0f;
+            float maxFoam = 0f;
+            for (int i = 0; i < ZoneCount; i++)
+            {
+                if (zoneCoverage[i] > maxCov) maxCov = zoneCoverage[i];
+                if (foamTimers[i] > 0f && foamDurations[i] > 0.01f)
+                {
+                    float f = Mathf.Clamp01(foamTimers[i] / foamDurations[i]);
+                    if (f > maxFoam) maxFoam = f;
+                }
+            }
+
+            Vector4 radii = new Vector4(splatRadii[0], splatRadii[1], splatRadii[2], splatRadii[3]);
+            for (int i = 0; i < skinnedMeshes.Length; i++)
+            {
+                SkinnedMeshRenderer smr = skinnedMeshes[i];
+                if (smr == null) continue;
+
+                smr.GetPropertyBlock(propertyBlock);
+                propertyBlock.SetFloat(CoverageProperty, maxCov);
+                propertyBlock.SetFloat(FoamAmountProperty, maxFoam);
+                propertyBlock.SetVector(SplatRadiiProperty, radii);
+                for (int s = 0; s < MaxSplats; s++)
+                {
+                    propertyBlock.SetVector(SplatCenterProps[s], splatCenters[s]);
+                    propertyBlock.SetColor(PigmentColorProps[s], splatColors[s]);
+                }
+                smr.SetPropertyBlock(propertyBlock);
+            }
         }
     }
 }

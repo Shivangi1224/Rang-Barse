@@ -108,8 +108,9 @@ namespace RangBarse.Color
             {
                 if (coverage != null)
                 {
-                    coverage.ApplyCoverage(
+                    coverage.ApplyCoverageAtLocalPoint(
                         zone,
+                        localHit,
                         appliedColor,
                         coverageDelta,
                         request.AttackerId,

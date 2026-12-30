@@ -1,5 +1,7 @@
 using NUnit.Framework;
 using RangBarse.Color;
+using RangBarse.Core;
+using RangBarse.Player;
 using RangBarse.Tools;
 using UnityEngine;
 
@@ -177,6 +179,62 @@ namespace RangBarse.Tests
             finally
             {
                 Object.DestroyImmediate(player);
+            }
+        }
+
+        [Test]
+        public void CompetitorVisualRoster_Defines12UniqueCompetitors()
+        {
+            var profiles = CompetitorVisualRoster.Profiles;
+            Assert.AreEqual(12, profiles.Count);
+
+            var ids = new System.Collections.Generic.HashSet<string>();
+            for (int i = 0; i < profiles.Count; i++)
+            {
+                Assert.IsTrue(ids.Add(profiles[i].CompetitorId), $"Duplicate competitor id: {profiles[i].CompetitorId}");
+                Assert.IsFalse(string.IsNullOrEmpty(profiles[i].OutfitDescription));
+                Assert.IsFalse(string.IsNullOrEmpty(profiles[i].HairStyle));
+                Assert.IsFalse(string.IsNullOrEmpty(profiles[i].CombatPersonality));
+            }
+        }
+
+        [Test]
+        public void ColorCoverageRenderer_AccumulatesMultiplePigmentSplatsAndResets()
+        {
+            targetCoverage.ApplyCoverageAtLocalPoint(BodyZone.Torso, new Vector3(0f, 1.15f, 0.1f), RangColor.Magenta, 0.3f, "You", false, 0f);
+            targetCoverage.ApplyCoverageAtLocalPoint(BodyZone.LeftArm, new Vector3(-0.32f, 1.15f, 0.05f), RangColor.Yellow, 0.3f, "Cousin", false, 0f);
+            targetCoverage.ApplyCoverageAtLocalPoint(BodyZone.RightLeg, new Vector3(0.12f, 0.45f, 0.05f), RangColor.Blue, 0.3f, "Mira", false, 0f);
+
+            Assert.AreEqual(3, targetCoverage.ActiveSplatCount);
+            Assert.AreEqual(3, targetCoverage.CountCoveredZones());
+
+            targetCoverage.ResetAllCoverage();
+            Assert.AreEqual(0, targetCoverage.ActiveSplatCount);
+            Assert.AreEqual(0, targetCoverage.CountCoveredZones());
+        }
+
+        [Test]
+        public void HumanoidAnimationBridge_TriggersStatesSafelyWithoutAnimator()
+        {
+            GameObject go = new GameObject("AnimBridgeTest");
+            try
+            {
+                var proc = go.AddComponent<ProceduralCharacterAnimator>();
+                var bridge = go.AddComponent<HumanoidAnimationBridge>();
+                bridge.Configure(null, proc, null, go.transform);
+
+                Assert.IsFalse(bridge.HasValidHumanoidAnimator);
+                bridge.TriggerState(HumanoidAnimState.Throw, 0.3f);
+                Assert.AreEqual(HumanoidAnimState.Throw, bridge.CurrentState);
+                Assert.AreEqual(CharacterActionPose.Throw, proc.ActivePose);
+
+                bridge.TriggerState(HumanoidAnimState.Elimination, 1.0f);
+                Assert.AreEqual(HumanoidAnimState.Elimination, bridge.CurrentState);
+                Assert.AreEqual(CharacterActionPose.Celebrate, proc.ActivePose);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
             }
         }
     }

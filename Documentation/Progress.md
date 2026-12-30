@@ -272,3 +272,24 @@ Tracking milestones **P01–P18**.
 
 ### Known Issues
 - Unity Editor Play Mode and EditMode Test Runner execution could not be run headlessly in this environment (`ExitCode: 198` / active Editor lock).
+
+
+## Humanoid Character Technical-Art & Multi-Pigment Pipeline
+
+### Done
+- Audited local Synty packs (`PolygonCity` 18, `PolygonAdventure` 15, `PolygonKnights` 40, `PolygonPrototype` 16, `PolygonStarter` 6), animation clips (`0` `.anim`), and DCC tools (none installed). Declined forcing low-poly flat-shaded Synty prefabs as 75% realistic.
+- Authored `Assets/_RangBarse/Shaders/HoliCharacterCoverage.shader` (URP ForwardLit/ShadowCaster/DepthOnly): preserves `_BaseMap` albedo, `_BumpMap` normal folds, and fabric detail while blending up to 4 simultaneous object-space pigment splats (`_SplatCenter0..3`, `_SplatRadii`, `_PigmentColor0..3`) that deform with character animation, plus temporary `_FoamAmount` Snow Foam fading.
+- Upgraded `ColorCoverageRenderer.cs` (`ApplyCoverageAtLocalPoint`, `ActiveSplatCount`) to drive multi-pigment object-space splats on both `SkinnedMeshRenderer` and 6-zone `ColorBody` renderers; wired `ColorHitResolver.cs` to pass exact local impact points.
+- Created `CharacterVisualProfile.cs` + `CompetitorVisualRoster.cs` (`1` player + `11` visually distinct AI opponents with varied outfits, hair, accessories, footwear, silhouette scale, movement style, and combat personality) and wired into `HoliBattlegroundsBootstrap.cs`.
+- Created `HumanoidAnimationBridge.cs` covering all 18 states (`Idle`, `Walk`, `Jog`, `Sprint`, `Strafe`, `Crouch`, `Jump`, `Land`, `Aim`, `Shoot`, `Throw`, `Reload`, `Refill`, `Equip`, `HitReaction`, `Dodge`, `Celebrate`, `Elimination`), smooth damped parameters, foot-slide-safe playback speed matching, `RightHand` weapon socket alignment, and automatic fallback to `ProceduralCharacterAnimator`.
+- Created `Assets/_RangBarse/Editor/HoliCharacterImporterWindow.cs` (`Rang Barse → Art → Character Rig & Coverage Importer`) to validate Humanoid avatars/sockets/shaders, upgrade materials to `RangBarse/HoliCharacterCoverage` preserving albedo/normal maps, and attach gameplay components.
+- Added 3 EditMode tests to `HoliBattlegroundsTests.cs` (`CompetitorVisualRoster_Defines12UniqueCompetitors`, `ColorCoverageRenderer_AccumulatesMultiplePigmentSplatsAndResets`, `HumanoidAnimationBridge_TriggersStatesSafelyWithoutAnimator`).
+- Verified Roslyn compilation: `RUNTIME_EXIT=0`, `EDITOR_EXIT=0`, `TESTS_EXIT=0` (`0` errors, `0` warnings). Forbidden-term scan clean (`0` hits).
+
+### Next
+- Import licensed 75%-realistic humanoid FBX models (e.g. Mixamo, Ready Player Me, CC4, or Asset Store packs) and humanoid `.anim` clips into `Assets/ThirdParty/`.
+- Run `Rang Barse → Art → Character Rig & Coverage Importer` on each imported character to validate Humanoid rigs, upgrade materials to `RangBarse/HoliCharacterCoverage`, and bind the `AnimatorController`.
+
+### Known Issues
+- Current characters in `Courtyard.unity` remain the existing rounded kurta meshes until external semi-realistic humanoid FBX assets and motion-capture clips are imported (procedural primitives are **not** claimed equivalent to detailed human models).
+- Unity Editor live Shader compilation, Play Mode visual inspection (front/side/rear views), and EditMode Test Runner execution remain pending in the interactive Unity Editor.

@@ -32,17 +32,23 @@ namespace RangBarse.Tools
 
         private void Awake()
         {
-            rb = GetComponent<Rigidbody>();
-            col = GetComponent<SphereCollider>();
-            ballRenderer = GetComponent<Renderer>();
+            EnsureInitialized();
+        }
+
+        private void EnsureInitialized()
+        {
+            if (rb == null) rb = GetComponent<Rigidbody>();
+            if (col == null) col = GetComponent<SphereCollider>();
+            if (ballRenderer == null) ballRenderer = GetComponent<Renderer>();
             if (propBlock == null) propBlock = new MaterialPropertyBlock();
-            col.radius = 0.14f;
-            rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
+            if (col != null) col.radius = 0.14f;
+            if (rb != null) rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
         }
 
         /// <summary>Launches the ball from <paramref name="origin"/> with <paramref name="velocity"/>.</summary>
         public void Throw(Vector3 origin, Vector3 velocity, RangColor color, string throwerId, Material sharedMat = null)
         {
+            EnsureInitialized();
             activeColor = color;
             ownerId = throwerId;
             isThrown = true;
@@ -58,14 +64,16 @@ namespace RangBarse.Tools
 
             if (ballRenderer != null)
             {
-                if (propBlock == null) propBlock = new MaterialPropertyBlock();
                 ballRenderer.GetPropertyBlock(propBlock);
                 propBlock.SetColor(BaseColorId, RangColorPalette.ToUnityColor(color));
                 ballRenderer.SetPropertyBlock(propBlock);
             }
 
-            rb.linearVelocity = velocity;
-            rb.angularVelocity = UnityEngine.Random.insideUnitSphere * 6f;
+            if (rb != null)
+            {
+                rb.linearVelocity = velocity;
+                rb.angularVelocity = UnityEngine.Random.insideUnitSphere * 6f;
+            }
         }
 
         /// <summary>Checks whether a collector at <paramref name="collectorPos"/> can retrieve this ball.</summary>
@@ -76,6 +84,7 @@ namespace RangBarse.Tools
                 return false;
             }
 
+            EnsureInitialized();
             float distSq = (collectorPos - transform.position).sqrMagnitude;
             if (distSq > pickupRadius * pickupRadius)
             {
@@ -84,8 +93,11 @@ namespace RangBarse.Tools
 
             isCollectible = false;
             isThrown = false;
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
             gameObject.SetActive(false);
             OnCollected?.Invoke(this);
             return true;
@@ -99,10 +111,20 @@ namespace RangBarse.Tools
             }
 
             ContactPoint cp = collision.GetContact(0);
-            IPigmentTarget target = collision.collider.GetComponentInParent<IPigmentTarget>();
-            if (target != null)
+            ColorBody body = collision.collider.GetComponentInParent<ColorBody>();
+            if (body != null && ColorHitResolver.ActiveInstance != null)
             {
-                target.ApplyPigment(cp.point, dustAmount, activeColor, ownerId);
+                ColorHitResolver.ActiveInstance.ResolveHit(new ColorHitRequest(
+                    ownerId,
+                    activeColor,
+                    body,
+                    cp.point,
+                    "reusable_gulal_ball",
+                    WeaponSaturationTable.ForColourWeapon(ColourWeaponType.ReusableGulalBall)));
+            }
+            else if (body != null)
+            {
+                body.ApplyPigment(cp.point, dustAmount, activeColor, ownerId);
             }
 
             // Allow bounce & mark as collectible once it impacts!
