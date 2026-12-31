@@ -92,6 +92,13 @@ namespace RangBarse.Color
             RefreshAllZones();
         }
 
+        /// <summary>Refreshes cached <see cref="SkinnedMeshRenderer"/> references after a runtime rig swap.</summary>
+        public void RefreshSkinnedMeshes()
+        {
+            skinnedMeshes = GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            ApplySkinnedMeshSplats();
+        }
+
         /// <summary>Returns the current visual coverage (0..1) on the specified body region.</summary>
         public float GetZoneCoverage(BodyZone zone)
         {

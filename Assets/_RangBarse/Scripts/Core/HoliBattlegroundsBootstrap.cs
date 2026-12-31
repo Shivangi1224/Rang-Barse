@@ -53,17 +53,58 @@ namespace RangBarse.Core
         private readonly List<Quaternion> spawnRotations = new List<Quaternion>(TotalCompetitors);
 
         private ColorHitResolver hitResolver;
+        private FinalRangDuelController finalDuelController;
         private ScoreDebugHud classicScoreSource;
         private ScoreManager scoreManager;
         private ColorSaturationController playerSaturation;
         private bool matchEnded;
         private string winnerId = string.Empty;
 
+        [SerializeField] private AIDifficulty aiDifficulty = AIDifficulty.Normal;
+
+        private static readonly BattleAIPersonalityType[] ElevenPersonalities =
+        {
+            BattleAIPersonalityType.BalloonSniper,        // Cousin
+            BattleAIPersonalityType.WaterGunSpecialist,   // Mira
+            BattleAIPersonalityType.EliteFinalChallenger, // Uncle
+            BattleAIPersonalityType.AggressiveSprayer,    // Rohan
+            BattleAIPersonalityType.OpportunisticHunter,  // Ananya
+            BattleAIPersonalityType.BalancedCompetitor,   // Vikram
+            BattleAIPersonalityType.GulalSpecialist,      // Priya
+            BattleAIPersonalityType.StealthHunter,        // Kabir
+            BattleAIPersonalityType.FastFlanker,          // Neha
+            BattleAIPersonalityType.DefensiveCompetitor,  // Arjun
+            BattleAIPersonalityType.SmokeTactician        // Diya
+        };
+
+        private static readonly Vector3[] ArenaCoverPoints =
+        {
+            new Vector3(-7.5f, 0f, 10.5f),
+            new Vector3(-2.5f, 0f, 10.5f),
+            new Vector3(2.5f, 0f, 10.5f),
+            new Vector3(7.5f, 0f, 10.5f),
+            new Vector3(-10.5f, 0f, -5.0f),
+            new Vector3(-10.5f, 0f, 0.0f),
+            new Vector3(-10.5f, 0f, 5.0f),
+            new Vector3(0.0f, 0f, 4.2f),
+            new Vector3(0.0f, 0f, -4.2f),
+            new Vector3(4.2f, 0f, 0.0f),
+            new Vector3(-4.2f, 0f, 0.0f)
+        };
+
+        public FinalRangDuelController FinalDuel => finalDuelController;
+
         /// <summary>Raised when any competitor is eliminated (targetId, attackerId, remainingCount).</summary>
         public event Action<string, string, int> OnCompetitorEliminated;
 
         /// <summary>Raised when the battle concludes (winnerId, localPlayerWon).</summary>
         public event Action<string, bool> OnBattleEnded;
+
+        /// <summary>
+        /// Optional Editor-only rig swapper hook (registered by <c>HoliSyntyRigWiring</c>)
+        /// so runtime code never references Synty paths or <c>UnityEditor</c>.
+        /// </summary>
+        public static Func<GameObject, string, bool> ExternalRigSwapHandler;
 
         public static HoliBattlegroundsBootstrap ActiveInstance { get; private set; }
         public IReadOnlyList<ColorSaturationController> Competitors => competitors;
@@ -116,6 +157,11 @@ namespace RangBarse.Core
                 {
                     competitors[i].OnEliminated -= HandleCompetitorEliminated;
                 }
+            }
+
+            if (finalDuelController != null)
+            {
+                finalDuelController.OnFinalDuelEnded -= HandleFinalDuelEnded;
             }
 
             if (ActiveInstance == this)
@@ -181,6 +227,14 @@ namespace RangBarse.Core
 
                 ColorEliminationController elim = sat.GetComponent<ColorEliminationController>();
                 if (elim != null) elim.ResetForMatch();
+
+                HoliBattleAI battleAi = sat.GetComponent<HoliBattleAI>();
+                if (battleAi != null) battleAi.ResetForMatch();
+            }
+
+            if (finalDuelController != null)
+            {
+                finalDuelController.ResetDuel();
             }
 
             if (classicScoreSource != null && classicScoreSource.Scoreboard != null)
@@ -246,8 +300,21 @@ namespace RangBarse.Core
             // Spawn additional AI opponents so total active competitors = 12 (1 player + 11 AI).
             SpawnAdditionalBots(templateBot);
 
-            // Retarget all AI bots to hunt competitors only (never cloths).
+            // Retarget all 11 AI opponents with distinct personalities & install Final Rang Duel.
             UpdateAllBotTargets();
+
+            finalDuelController = gameObject.AddComponent<FinalRangDuelController>();
+            finalDuelController.Configure(competitors, FindAnyObjectByType<AudioManager>(), 90f);
+            finalDuelController.OnFinalDuelEnded -= HandleFinalDuelEnded;
+            finalDuelController.OnFinalDuelEnded += HandleFinalDuelEnded;
+        }
+
+        private void HandleFinalDuelEnded(string duelWinnerId, bool timedOut)
+        {
+            if (matchEnded) return;
+            matchEnded = true;
+            winnerId = duelWinnerId;
+            OnBattleEnded?.Invoke(winnerId, playerSaturation != null && winnerId == playerSaturation.CompetitorId);
         }
 
         private void SpawnAdditionalBots(BotBrain templateBot)
@@ -273,6 +340,19 @@ namespace RangBarse.Core
                 GameObject clone = Instantiate(templateBot.gameObject, desiredPos, Quaternion.identity, botsParent);
                 clone.name = "Bot_" + botName;
 
+                // Strip any cloned Synty rig child so each opponent gets its own distinct prefab & atlas.
+                Transform clonedSynty = clone.transform.Find("SyntyHumanoidVisual");
+                if (clonedSynty != null)
+                {
+                    clonedSynty.SetParent(null);
+                    Destroy(clonedSynty.gameObject);
+                }
+                Transform clonedRounded = clone.transform.Find("RoundedFigure");
+                if (clonedRounded != null)
+                {
+                    clonedRounded.gameObject.SetActive(true);
+                }
+
                 NavMeshAgent agent = clone.GetComponent<NavMeshAgent>();
                 if (agent != null && agent.isOnNavMesh)
                 {
@@ -289,20 +369,31 @@ namespace RangBarse.Core
 
         private void UpdateAllBotTargets()
         {
-            Transform[] allTransforms = new Transform[competitors.Count];
-            for (int i = 0; i < competitors.Count; i++)
-            {
-                allTransforms[i] = competitors[i] != null ? competitors[i].transform : null;
-            }
+            GameObject wellObj = GameObject.Find("CentralWell");
+            Transform wellTransform = wellObj != null ? wellObj.transform : null;
 
+            int personalityIndex = 0;
             for (int i = 0; i < competitors.Count; i++)
             {
-                if (competitors[i] == null) continue;
-                BotBrain brain = competitors[i].GetComponent<BotBrain>();
-                if (brain != null)
+                ColorSaturationController sat = competitors[i];
+                if (sat == null || sat == playerSaturation) continue;
+
+                // Disable legacy cloth-era BotBrain so only the fair HoliBattleAI drives each opponent.
+                BotBrain oldBrain = sat.GetComponent<BotBrain>();
+                if (oldBrain != null)
                 {
-                    brain.ConfigureBattleTargets(allTransforms);
+                    oldBrain.enabled = false;
                 }
+
+                HoliBattleAI battleAi = sat.GetComponent<HoliBattleAI>();
+                if (battleAi == null)
+                {
+                    battleAi = sat.gameObject.AddComponent<HoliBattleAI>();
+                }
+
+                BattleAIPersonalityType pType = ElevenPersonalities[personalityIndex % ElevenPersonalities.Length];
+                personalityIndex++;
+                battleAi.Configure(pType, aiDifficulty, competitors, wellTransform, ArenaCoverPoints);
             }
         }
 
@@ -384,6 +475,11 @@ namespace RangBarse.Core
                         bandRenderer.SetPropertyBlock(mpb);
                     }
                 }
+            }
+
+            if (ExternalRigSwapHandler != null)
+            {
+                ExternalRigSwapHandler.Invoke(go, id);
             }
 
             return sat;

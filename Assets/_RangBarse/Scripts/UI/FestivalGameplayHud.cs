@@ -385,8 +385,17 @@ namespace RangBarse.UI
                 int activeCount = arena.ActiveCompetitorCount;
                 int totalCount = arena.TotalCompetitorCount;
                 int elims = arena.GetEliminations(LocalPlayerId);
-                if (targetText != null) targetText.text = $"ALIVE: {activeCount}/{totalCount}  |  OUTS: {elims}";
-                if (objectiveText != null) objectiveText.text = "Colour rivals to 100 saturation! No water on faces.";
+                if (arena.FinalDuel != null && arena.FinalDuel.IsDuelActive)
+                {
+                    int secs = Mathf.CeilToInt(arena.FinalDuel.RemainingSeconds);
+                    if (targetText != null) targetText.text = $"FINAL RANG DUEL!  {secs}s";
+                    if (objectiveText != null) objectiveText.text = $"{arena.FinalDuel.FighterAId} vs {arena.FinalDuel.FighterBId} — First to 100 is OUT!";
+                }
+                else
+                {
+                    if (targetText != null) targetText.text = $"ALIVE: {activeCount}/{totalCount}  |  OUTS: {elims}";
+                    if (objectiveText != null) objectiveText.text = "Colour rivals to 100 saturation! No water on faces.";
+                }
             }
             else
             {
@@ -466,6 +475,11 @@ namespace RangBarse.UI
             {
                 HoliBattlegroundsBootstrap.ActiveInstance.OnCompetitorEliminated -= OnCompetitorEliminated;
                 HoliBattlegroundsBootstrap.ActiveInstance.OnCompetitorEliminated += OnCompetitorEliminated;
+                if (HoliBattlegroundsBootstrap.ActiveInstance.FinalDuel != null)
+                {
+                    HoliBattlegroundsBootstrap.ActiveInstance.FinalDuel.OnFinalDuelStarted -= OnFinalDuelStarted;
+                    HoliBattlegroundsBootstrap.ActiveInstance.FinalDuel.OnFinalDuelStarted += OnFinalDuelStarted;
+                }
             }
             if (ColorHitResolver.ActiveInstance != null)
             {
@@ -492,11 +506,20 @@ namespace RangBarse.UI
             if (HoliBattlegroundsBootstrap.ActiveInstance != null)
             {
                 HoliBattlegroundsBootstrap.ActiveInstance.OnCompetitorEliminated -= OnCompetitorEliminated;
+                if (HoliBattlegroundsBootstrap.ActiveInstance.FinalDuel != null)
+                {
+                    HoliBattlegroundsBootstrap.ActiveInstance.FinalDuel.OnFinalDuelStarted -= OnFinalDuelStarted;
+                }
             }
             if (ColorHitResolver.ActiveInstance != null)
             {
                 ColorHitResolver.ActiveInstance.OnHitResolved -= OnColorHitResolved;
             }
+        }
+
+        private void OnFinalDuelStarted(string fighterA, string fighterB, float durationSeconds)
+        {
+            PushNotification($"FINAL RANG DUEL: {fighterA.ToUpperInvariant()} VS {fighterB.ToUpperInvariant()}!", FestivalUIPalette.MarigoldBright, 4.0f);
         }
 
         private void OnCompetitorEliminated(string targetId, string attackerId, int remaining)

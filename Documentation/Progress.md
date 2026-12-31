@@ -293,3 +293,34 @@ Tracking milestones **P01–P18**.
 ### Known Issues
 - Current characters in `Courtyard.unity` remain the existing rounded kurta meshes until external semi-realistic humanoid FBX assets and motion-capture clips are imported (procedural primitives are **not** claimed equivalent to detailed human models).
 - Unity Editor live Shader compilation, Play Mode visual inspection (front/side/rear views), and EditMode Test Runner execution remain pending in the interactive Unity Editor.
+
+
+## Intelligent 11-AI Colour Combat & Final Rang Duel (`main`)
+
+### Done
+- Added `BattleAIPersonality.cs` defining all 11 distinct AI personalities (`AggressiveSprayer`, `BalloonSniper`, `GulalSpecialist`, `StealthHunter`, `DefensiveCompetitor`, `FastFlanker`, `SmokeTactician`, `WaterGunSpecialist`, `OpportunisticHunter`, `BalancedCompetitor`, `EliteFinalChallenger`), `BattleAIState`, `AIWeaponChoice`, and fair `Easy`/`Normal`/`Hard` difficulty scaling (generous reaction windows, aim error, zero instant-hits).
+- Added `HoliBattleAI.cs` (NavMesh-driven fair combat controller replacing legacy `BotBrain` on all 11 opponents): valid distance/cone + `Physics.Linecast` wall LOS + `SmokeVisibilityVolume` occlusion, equal AI-vs-AI & AI-vs-player target scoring (no player-only bias), real weapon resources & cooldowns, cover selection, dodging, well refilling, weapon switching, hit reactions, retreat, torso-aiming (no water on face), smoke deployment, and complete halt upon elimination at `100` saturation. Never paints cloths.
+- Added `FinalRangDuelController.cs` triggering **FINAL RANG DUEL** when exactly `2` active competitors remain: escalates `AudioManager` to `MusicIntensityState.FinalDuel`, fires HUD banner/countdown, boosts AI aggression (zero extra saturation resistance), and ends on elimination or timer expiry (lowest saturation wins).
+- Wired all 11 personalities, `HoliBattleAI`, `FinalRangDuelController`, and `ArenaCoverPoints` into `HoliBattlegroundsBootstrap.cs`, disabled `HoliBattleAI` inside `ColorEliminationController.cs` on elimination, and added live **FINAL RANG DUEL** banner & timer readout in `FestivalGameplayHud.cs`.
+- Added `Assets/_RangBarse/Tests/HoliBattleAITests.cs` (`4` EditMode tests).
+- Verified Roslyn compilation: `RUNTIME_EXIT=0` (`0` errors, `0` warnings). Forbidden-term scan clean (`0` hits).
+
+### Next
+- Re-run `Window → General → Test Runner → EditMode → Run All` (now `96` tests total) and playtest a full 12-competitor match through to **FINAL RANG DUEL** inside Unity Editor (`6000.7.0f1`).
+
+
+## 18-State AnimatorController Builder & Temporary Synty Humanoid Rigs (`main`)
+
+### Done
+- Verified workspace asset audit: `Assets/ThirdParty/` does not exist, `0` non-Synty FBX/GLB/OBJ/anim files, all `6` motion GUIDs in `PolygonAdventure/Models/Characters/Character.controller` are missing, and no Blender/DCC tool is installed.
+- Built `Assets/_RangBarse/Editor/HoliAnimatorControllerBuilder.cs` (`Rang Barse → Art → Build 18-State Humanoid AnimatorController`) generating `Assets/_RangBarse/Data/HoliHumanoid.controller` with all `18` states (`Idle`, `Walk`, `Jog`, `Sprint`, `Strafe`, `Crouch`, `Jump`, `Land`, `Aim`, `Shoot`, `Throw`, `Reload`, `Refill`, `Equip`, `HitReaction`, `Dodge`, `Celebrate`, `Elimination`) and exact parameters matching `HumanoidAnimationBridge.cs`.
+- Built `Assets/_RangBarse/Scripts/Player/SimpleHumanoidBoneMotion.cs` to relax arms from T-pose and drive smooth idle/walk/run/crouch/aim/celebration bone motion until real Mixamo / Asset Store `.anim` clips are dropped into `HoliHumanoid.controller` (automatically yields once clips exist).
+- Built `Assets/_RangBarse/Editor/HoliSyntyRigWiring.cs` (`[InitializeOnLoad]` + menus `Apply Temporary Synty Rigs to Open Scene` / `Revert to Fallback Rounded Rigs`) wiring all `12` distinct local Synty Humanoid prefabs (`PolygonCity` 8, `PolygonStarter` 2, `PolygonAdventure` 2) with distinct palette atlases upgraded to `RangBarse/HoliCharacterCoverage` (zero pink shaders, zero Synty files committed, safe fallback to `RoundedFigure`).
+- Added minimal clean hooks: `ColorEliminationController.SetVisualRoot(...)`, `ColorCoverageRenderer.RefreshSkinnedMeshes()`, and `HoliBattlegroundsBootstrap.ExternalRigSwapHandler` (plus immediate detachment of cloned `SyntyHumanoidVisual` before spawning unique AI rigs).
+
+### Next
+- In Unity Editor (`6000.7.0f1`), run **`Rang Barse → Art → Build 18-State Humanoid AnimatorController`**, then enter **Play Mode** in `Courtyard.unity` to inspect all 12 rigged Synty Humanoids shaded with `HoliCharacterCoverage`.
+- Replace temporary low-poly Synty rigs with licensed 75%-realistic semi-realistic humanoid FBXs + Mixamo/Asset Store `.anim` clips inside `Assets/ThirdParty/` when ready.
+
+### Known Issues
+- Temporary Synty rigs are low-poly flat-shaded style (not 75% realistic) and have `0` `.anim` clips on disk until external animation packs are imported; `SimpleHumanoidBoneMotion` provides clean arms-down stride/aim/celebration motion in the interim.

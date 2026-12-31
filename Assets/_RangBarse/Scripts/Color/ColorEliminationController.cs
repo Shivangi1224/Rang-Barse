@@ -41,6 +41,16 @@ namespace RangBarse.Color
         public bool IsRemovedFromMatch => isRemovedFromMatch;
         public bool IsLocalPlayer => isLocalPlayer;
 
+        /// <summary>Updates the visual root transform animated during colourful elimination (e.g., when swapping rigs).</summary>
+        public void SetVisualRoot(Transform newVisualRoot)
+        {
+            if (newVisualRoot != null)
+            {
+                visualRoot = newVisualRoot;
+                CaptureVisualBaseline();
+            }
+        }
+
         /// <summary>Wires optional scene references in code.</summary>
         public void Configure(
             bool localPlayer,
@@ -230,6 +240,9 @@ namespace RangBarse.Color
 
             BotBrain bot = GetComponent<BotBrain>();
             if (bot != null) bot.enabled = enabledState;
+
+            HoliBattleAI battleAi = GetComponent<HoliBattleAI>();
+            if (battleAi != null) battleAi.enabled = enabledState;
 
             NavMeshAgent agent = GetComponent<NavMeshAgent>();
             if (agent != null)
