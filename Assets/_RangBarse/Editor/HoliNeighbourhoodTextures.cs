@@ -13,22 +13,104 @@ namespace RangBarse.Editor
     public static class HoliNeighbourhoodTextures
     {
         public const string SandstonePlazaPath = "Assets/_RangBarse/Materials/Tex_HoliSandstonePlaza.png";
+        public const string SandstonePlazaNormalPath = "Assets/_RangBarse/Materials/Tex_HoliSandstonePlaza_N.png";
         public const string StreetCobblePath = "Assets/_RangBarse/Materials/Tex_HoliStreetCobble.png";
+        public const string StreetCobbleNormalPath = "Assets/_RangBarse/Materials/Tex_HoliStreetCobble_N.png";
         public const string GardenGrassPath = "Assets/_RangBarse/Materials/Tex_HoliGardenGrass.png";
+        public const string GardenGrassNormalPath = "Assets/_RangBarse/Materials/Tex_HoliGardenGrass_N.png";
         public const string TerracottaRoofPath = "Assets/_RangBarse/Materials/Tex_HoliTerracottaRoof.png";
+        public const string TerracottaRoofNormalPath = "Assets/_RangBarse/Materials/Tex_HoliTerracottaRoof_N.png";
         public const string RangoliPath = "Assets/_RangBarse/Materials/Tex_HoliRangoli.png";
         public const string ToranBannerPath = "Assets/_RangBarse/Materials/Tex_HoliToranBanner.png";
 
-        /// <summary>Ensures all six decorative textures exist and are configured cleanly for URP.</summary>
+        /// <summary>Ensures all decorative albedo and PBR normal textures exist and are configured cleanly for URP.</summary>
         public static void EnsureAllTextures()
         {
             GenerateSandstonePlaza(SandstonePlazaPath, 512);
+            GenerateNormalMapFromAlbedo(SandstonePlazaPath, SandstonePlazaNormalPath, 3.2f);
             GenerateStreetCobble(StreetCobblePath, 512);
+            GenerateNormalMapFromAlbedo(StreetCobblePath, StreetCobbleNormalPath, 4.0f);
             GenerateGardenGrass(GardenGrassPath, 512);
+            GenerateNormalMapFromAlbedo(GardenGrassPath, GardenGrassNormalPath, 2.0f);
             GenerateTerracottaRoof(TerracottaRoofPath, 512);
+            GenerateNormalMapFromAlbedo(TerracottaRoofPath, TerracottaRoofNormalPath, 3.6f);
             GenerateRangoli(RangoliPath, 1024);
             GenerateToranBanner(ToranBannerPath, 512, 128);
             AssetDatabase.Refresh();
+        }
+
+        /// <summary>Generates a seamless tangent-space normal map from an albedo texture's luminance heightfield.</summary>
+        public static void GenerateNormalMapFromAlbedo(string albedoPath, string normalPath, float strength)
+        {
+            if (!File.Exists(albedoPath))
+            {
+                return;
+            }
+
+            byte[] bytes = File.ReadAllBytes(albedoPath);
+            Texture2D src = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (!src.LoadImage(bytes))
+            {
+                Object.DestroyImmediate(src);
+                return;
+            }
+
+            int w = src.width;
+            int h = src.height;
+            Color32[] srcPixels = src.GetPixels32();
+            float[] heights = new float[w * h];
+            for (int i = 0; i < srcPixels.Length; i++)
+            {
+                Color32 p = srcPixels[i];
+                heights[i] = (0.299f * p.r + 0.587f * p.g + 0.114f * p.b) / 255f;
+            }
+            Object.DestroyImmediate(src);
+
+            Texture2D normalTex = new Texture2D(w, h, TextureFormat.RGBA32, true);
+            Color32[] outPixels = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                int ym = (y - 1 + h) % h;
+                int yp = (y + 1) % h;
+                for (int x = 0; x < w; x++)
+                {
+                    int xm = (x - 1 + w) % w;
+                    int xp = (x + 1) % w;
+
+                    float hL = heights[y * w + xm];
+                    float hR = heights[y * w + xp];
+                    float hD = heights[ym * w + x];
+                    float hU = heights[yp * w + x];
+
+                    float dx = (hL - hR) * strength;
+                    float dy = (hD - hU) * strength;
+                    Vector3 n = new Vector3(dx, dy, 1f).normalized;
+
+                    byte r = (byte)Mathf.Clamp(Mathf.RoundToInt((n.x * 0.5f + 0.5f) * 255f), 0, 255);
+                    byte g = (byte)Mathf.Clamp(Mathf.RoundToInt((n.y * 0.5f + 0.5f) * 255f), 0, 255);
+                    byte b = (byte)Mathf.Clamp(Mathf.RoundToInt((n.z * 0.5f + 0.5f) * 255f), 0, 255);
+                    outPixels[y * w + x] = new Color32(r, g, b, 255);
+                }
+            }
+
+            normalTex.SetPixels32(outPixels);
+            normalTex.Apply();
+            byte[] png = normalTex.EncodeToPNG();
+            Object.DestroyImmediate(normalTex);
+
+            File.WriteAllBytes(normalPath, png);
+            AssetDatabase.ImportAsset(normalPath, ImportAssetOptions.ForceUpdate);
+
+            TextureImporter importer = AssetImporter.GetAtPath(normalPath) as TextureImporter;
+            if (importer != null)
+            {
+                importer.textureType = TextureImporterType.NormalMap;
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.mipmapEnabled = true;
+                importer.anisoLevel = 4;
+                importer.maxTextureSize = 512;
+                importer.SaveAndReimport();
+            }
         }
 
         private static void GenerateSandstonePlaza(string path, int size)

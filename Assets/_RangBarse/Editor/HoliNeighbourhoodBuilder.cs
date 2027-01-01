@@ -106,6 +106,35 @@ namespace RangBarse.Editor
             Debug.Log("[HoliNeighbourhoodBuilder] Built 100m x 100m Indian Holi Festival Neighbourhood, upgraded URP materials, configured lighting/probes, and baked Courtyard_100m_NavMesh.asset.");
         }
 
+        [MenuItem("Rang Barse/Art/Upgrade Neighbourhood Normal Maps")]
+        public static void UpgradeNeighbourhoodNormalMaps()
+        {
+            HoliNeighbourhoodTextures.EnsureAllTextures();
+            ApplyNormalToExistingMaterial("Mat_NB_PlazaSandstone", HoliNeighbourhoodTextures.SandstonePlazaNormalPath, new Vector2(18f, 18f), 1.0f);
+            ApplyNormalToExistingMaterial("Mat_NB_TerraceSandstone", HoliNeighbourhoodTextures.SandstonePlazaNormalPath, new Vector2(2f, 2f), 1.0f);
+            ApplyNormalToExistingMaterial("Mat_NB_StreetCobble", HoliNeighbourhoodTextures.StreetCobbleNormalPath, new Vector2(4f, 14f), 1.15f);
+            ApplyNormalToExistingMaterial("Mat_NB_StreetCobbleCross", HoliNeighbourhoodTextures.StreetCobbleNormalPath, new Vector2(14f, 4f), 1.15f);
+            ApplyNormalToExistingMaterial("Mat_NB_GardenGrass", HoliNeighbourhoodTextures.GardenGrassNormalPath, new Vector2(8f, 8f), 0.75f);
+            ApplyNormalToExistingMaterial("Mat_NB_TerracottaDeck", HoliNeighbourhoodTextures.TerracottaRoofNormalPath, new Vector2(5f, 4f), 1.0f);
+            ApplyNormalToExistingMaterial("Mat_NB_TerraceTrim", HoliNeighbourhoodTextures.TerracottaRoofNormalPath, new Vector2(3f, 1f), 1.0f);
+            ApplyNormalToExistingMaterial("Mat_NB_StageWood", HoliNeighbourhoodTextures.TerracottaRoofNormalPath, new Vector2(3f, 2f), 0.9f);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[HoliNeighbourhoodBuilder] Generated and wired PBR normal maps onto all 8 neighbourhood surface materials.");
+        }
+
+        private static void ApplyNormalToExistingMaterial(string matName, string normalPath, Vector2 tiling, float bumpScale)
+        {
+            string path = GeneratedMatDir + "/" + matName + ".mat";
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            Texture normal = AssetDatabase.LoadAssetAtPath<Texture>(normalPath);
+            if (mat == null || normal == null) return;
+            mat.SetTexture("_BumpMap", normal);
+            mat.SetTextureScale("_BumpMap", tiling);
+            mat.SetFloat("_BumpScale", bumpScale);
+            mat.EnableKeyword("_NORMALMAP");
+            EditorUtility.SetDirty(mat);
+        }
+
         [MenuItem("Rang Barse/Art/Restore Legacy Courtyard")]
         public static void RestoreLegacyCourtyard()
         {
@@ -1074,6 +1103,20 @@ namespace RangBarse.Editor
             Texture tex = AssetDatabase.LoadAssetAtPath<Texture>(texPath);
             if (tex != null) mat.SetTexture("_BaseMap", tex);
             mat.SetTextureScale("_BaseMap", tiling);
+
+            string normalPath = ResolveNormalPath(texPath);
+            if (!string.IsNullOrEmpty(normalPath))
+            {
+                Texture normal = AssetDatabase.LoadAssetAtPath<Texture>(normalPath);
+                if (normal != null)
+                {
+                    mat.SetTexture("_BumpMap", normal);
+                    mat.SetTextureScale("_BumpMap", tiling);
+                    mat.SetFloat("_BumpScale", 1.05f);
+                    mat.EnableKeyword("_NORMALMAP");
+                }
+            }
+
             mat.SetColor("_BaseColor", UnityEngine.Color.white);
             mat.SetFloat("_Smoothness", smoothness);
             mat.SetFloat("_Metallic", metallic);
@@ -1081,6 +1124,15 @@ namespace RangBarse.Editor
             EditorUtility.SetDirty(mat);
             MaterialCache[key] = mat;
             return mat;
+        }
+
+        private static string ResolveNormalPath(string albedoPath)
+        {
+            if (albedoPath == HoliNeighbourhoodTextures.SandstonePlazaPath) return HoliNeighbourhoodTextures.SandstonePlazaNormalPath;
+            if (albedoPath == HoliNeighbourhoodTextures.StreetCobblePath) return HoliNeighbourhoodTextures.StreetCobbleNormalPath;
+            if (albedoPath == HoliNeighbourhoodTextures.GardenGrassPath) return HoliNeighbourhoodTextures.GardenGrassNormalPath;
+            if (albedoPath == HoliNeighbourhoodTextures.TerracottaRoofPath) return HoliNeighbourhoodTextures.TerracottaRoofNormalPath;
+            return null;
         }
 
         private static Material GetColoredUrpMaterial(string key, UnityEngine.Color color, float smoothness, float metallic)
