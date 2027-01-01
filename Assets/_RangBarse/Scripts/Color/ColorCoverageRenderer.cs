@@ -423,7 +423,15 @@ namespace RangBarse.Color
                 propertyBlock.SetVector(SplatRadiiProperty, radii);
                 for (int s = 0; s < MaxSplats; s++)
                 {
-                    propertyBlock.SetVector(SplatCenterProps[s], splatCenters[s]);
+                    Vector4 c = splatCenters[s];
+                    if (c.w > 0.5f)
+                    {
+                        // Convert root-local hit coordinate into the exact SkinnedMeshRenderer object space.
+                        Vector3 worldPt = transform.TransformPoint(new Vector3(c.x, c.y, c.z));
+                        Vector3 smrLocal = smr.transform.InverseTransformPoint(worldPt);
+                        c = new Vector4(smrLocal.x, smrLocal.y, smrLocal.z, c.w);
+                    }
+                    propertyBlock.SetVector(SplatCenterProps[s], c);
                     propertyBlock.SetColor(PigmentColorProps[s], splatColors[s]);
                 }
                 smr.SetPropertyBlock(propertyBlock);

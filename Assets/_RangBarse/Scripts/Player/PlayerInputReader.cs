@@ -50,6 +50,9 @@ namespace RangBarse.Player
         private bool isCursorLocked;
         private bool cursorLockAllowed = true;
         private bool isPointerOverUi;
+        private bool hasApplicationFocus = true;
+        private int lastFireInputFrame = -1;
+        private Vector2 lastLookDelta;
 
         /// <summary>Raised when Pause is pressed (Escape, P, or Gamepad Start).</summary>
         public event Action PauseRequested;
@@ -73,29 +76,70 @@ namespace RangBarse.Player
         public event Action InventoryToggleRequested;
 
         public Vector2 MoveInput => IsGameplayInputActive() && moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
-        public Vector2 LookInput => IsGameplayInputActive() && lookAction != null ? lookAction.ReadValue<Vector2>() : Vector2.zero;
-        public bool IsSprintHeld => IsGameplayInputActive() && sprintAction != null && sprintAction.IsPressed();
-        public bool IsCrouchHeld => IsGameplayInputActive() && crouchAction != null && crouchAction.IsPressed();
+
+        public Vector2 LookInput
+        {
+            get
+            {
+                if (!IsGameplayInputActive())
+                {
+                    lastLookDelta = Vector2.zero;
+                    return Vector2.zero;
+                }
+
+                Vector2 delta = lookAction != null ? lookAction.ReadValue<Vector2>() : Vector2.zero;
+                if (delta.sqrMagnitude < 0.0001f && Mouse.current != null)
+                {
+                    delta = Mouse.current.delta.ReadValue();
+                }
+
+                lastLookDelta = delta;
+                return delta;
+            }
+        }
+
+        public bool HasApplicationFocus => hasApplicationFocus;
+        public Vector2 LastLookDelta => lastLookDelta;
+        public bool FireInputReceivedRecently => Time.frameCount - lastFireInputFrame <= 2;
+        public bool IsCursorLockAllowed => cursorLockAllowed;
+        public bool IsSprintHeld =>
+            IsGameplayInputActive() &&
+            ((sprintAction != null && sprintAction.IsPressed()) ||
+             (Keyboard.current != null && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed)));
+
+        public bool IsCrouchHeld =>
+            IsGameplayInputActive() &&
+            ((crouchAction != null && crouchAction.IsPressed()) ||
+             (Keyboard.current != null && (Keyboard.current.cKey.isPressed || Keyboard.current.leftCtrlKey.isPressed)));
+
         public bool IsAimHeld => IsGameplayInputActive() && aimAction != null && aimAction.IsPressed();
         public bool IsUsingGamepadLook => lookAction != null && lookAction.activeControl != null && lookAction.activeControl.device is Gamepad;
         public bool IsCursorLocked => isCursorLocked;
 
-        /// <summary>Returns true while Throw/Fire is held with locked cursor or on gamepad and menus are closed.</summary>
+        /// <summary>Returns true while Throw/Fire is held during active gameplay (never silently swallows clicks over empty Game view).</summary>
         public bool IsThrowHeld
         {
             get
             {
-                if (!IsGameplayInputActive() || throwAction == null || !throwAction.IsPressed())
+                if (!IsGameplayInputActive() || IsPointerOverUi())
                 {
                     return false;
                 }
 
-                if (IsPointerOverUi())
+                bool actionHeld = throwAction != null && throwAction.IsPressed();
+                bool mouseHeld = Mouse.current != null && Mouse.current.leftButton.isPressed;
+                if (!actionHeld && !mouseHeld)
                 {
                     return false;
                 }
 
-                return isCursorLocked || (throwAction.activeControl != null && throwAction.activeControl.device is Gamepad);
+                bool isGamepad = throwAction != null && throwAction.activeControl != null && throwAction.activeControl.device is Gamepad;
+                if (isCursorLocked || isGamepad || mouseHeld)
+                {
+                    lastFireInputFrame = Time.frameCount;
+                    return true;
+                }
+                return false;
             }
         }
 
@@ -370,6 +414,21 @@ namespace RangBarse.Player
             }
         }
 
+        /// <summary>Explicitly locks cursor for active gameplay (only when allowed and focused).</summary>
+        public void LockCursorForGameplay()
+        {
+            if (cursorLockAllowed && Time.timeScale > 0f)
+            {
+                SetCursorLocked(true);
+            }
+        }
+
+        /// <summary>Explicitly unlocks cursor for menus, pause, inventory, or editor inspection.</summary>
+        public void UnlockCursorForMenu()
+        {
+            SetCursorLocked(false);
+        }
+
         private void OnLockCursorPerformed(InputAction.CallbackContext context)
         {
             if (!IsGameplayInputActive() || IsPointerOverUi())
@@ -390,10 +449,13 @@ namespace RangBarse.Player
                 return;
             }
 
-            if (isCursorLocked || (context.control != null && context.control.device is Gamepad))
+            if (!isCursorLocked && cursorLockAllowed && (context.control == null || !(context.control.device is Gamepad)))
             {
-                throwQueued = true;
+                SetCursorLocked(true);
             }
+
+            lastFireInputFrame = Time.frameCount;
+            throwQueued = true;
         }
 
         private void OnSelectTool1(InputAction.CallbackContext context)
@@ -475,8 +537,52 @@ namespace RangBarse.Player
 
         private void Update()
         {
-            isPointerOverUi = UnityEngine.EventSystems.EventSystem.current != null &&
-                              UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
+            isPointerOverUi = CheckPointerOverInteractiveUi();
+
+            // Fail-safe direct LMB detection so clicking inside the Game view always locks cursor & allows firing
+            // even if LockCursor/Throw bindings compete on Mouse.leftButton.
+            if (IsGameplayInputActive() && !isPointerOverUi && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                if (!isCursorLocked)
+                {
+                    SetCursorLocked(true);
+                }
+                lastFireInputFrame = Time.frameCount;
+                throwQueued = true;
+            }
+        }
+
+        private static bool CheckPointerOverInteractiveUi()
+        {
+            UnityEngine.EventSystems.EventSystem es = UnityEngine.EventSystems.EventSystem.current;
+            if (es == null || !es.IsPointerOverGameObject())
+            {
+                return false;
+            }
+
+            // Only treat actual clickable/draggable UI controls as blocking gameplay clicks & cursor lock.
+            if (Mouse.current == null)
+            {
+                return false;
+            }
+
+            UnityEngine.EventSystems.PointerEventData data = new UnityEngine.EventSystems.PointerEventData(es)
+            {
+                position = Mouse.current.position.ReadValue()
+            };
+            System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult> results = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>(4);
+            es.RaycastAll(data, results);
+            for (int i = 0; i < results.Count; i++)
+            {
+                GameObject go = results[i].gameObject;
+                if (go == null) continue;
+                if (go.GetComponentInParent<UnityEngine.UI.Selectable>() != null ||
+                    go.GetComponentInParent<UnityEngine.UI.ScrollRect>() != null)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private bool IsPointerOverUi()
@@ -486,6 +592,7 @@ namespace RangBarse.Player
 
         private void OnApplicationFocus(bool hasFocus)
         {
+            hasApplicationFocus = hasFocus;
             if (!hasFocus)
             {
                 SetCursorLocked(false);

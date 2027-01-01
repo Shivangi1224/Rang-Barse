@@ -4,8 +4,9 @@ using UnityEngine;
 namespace RangBarse.Color
 {
     /// <summary>
-    /// Temporary coloured smoke or fog volume that softens visually over its lifetime
-    /// and blocks AI visual tracking via zero-alloc segment-sphere checks.
+    /// Temporary coloured smoke or fog volume rendered as soft, drifting translucent particles
+    /// (never a giant solid opaque sphere) that softens over its lifetime and blocks AI visual
+    /// tracking via zero-alloc segment-sphere checks.
     /// </summary>
     public class SmokeVisibilityVolume : MonoBehaviour
     {
@@ -15,10 +16,9 @@ namespace RangBarse.Color
         private float density = 1.0f;
         private float remainingSeconds;
         private float totalDuration = 1.0f;
-        private Renderer visualRenderer;
-        private MaterialPropertyBlock propBlock;
+        private ParticleSystem smokeParticles;
+        private Material particleMaterial;
         private UnityEngine.Color baseColor;
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         /// <summary>Read-only list of all currently active smoke/fog volumes.</summary>
         public static IReadOnlyList<SmokeVisibilityVolume> AllActive => ActiveVolumes;
@@ -50,56 +50,38 @@ namespace RangBarse.Color
             return false;
         }
 
-        /// <summary>Activates this pooled smoke/fog volume at the given world position.</summary>
+        /// <summary>Activates this pooled soft particle smoke cloud at the given world position.</summary>
         public void Activate(Vector3 worldPos, float volumeRadius, float durationSeconds, UnityEngine.Color color, Material sharedMat)
         {
             transform.position = worldPos;
+            transform.localScale = Vector3.one;
             radius = Mathf.Max(0.6f, volumeRadius);
             totalDuration = Mathf.Max(0.2f, durationSeconds);
             remainingSeconds = totalDuration;
             density = 1.0f;
             baseColor = color;
 
-            if (visualRenderer == null)
+            // Hide any legacy opaque sphere MeshRenderer so zero giant solid coloured balls ever appear.
+            MeshRenderer legacyMr = GetComponent<MeshRenderer>();
+            if (legacyMr != null)
             {
-                visualRenderer = GetComponent<Renderer>();
-                if (visualRenderer == null)
-                {
-                    MeshFilter mf = gameObject.AddComponent<MeshFilter>();
-                    GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                    mf.sharedMesh = temp.GetComponent<MeshFilter>().sharedMesh;
-                    if (Application.isPlaying)
-                    {
-                        Destroy(temp);
-                    }
-                    else
-                    {
-                        DestroyImmediate(temp);
-                    }
-                    visualRenderer = gameObject.AddComponent<MeshRenderer>();
-                }
-                visualRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                visualRenderer.receiveShadows = false;
+                legacyMr.enabled = false;
             }
 
-            if (sharedMat != null)
-            {
-                visualRenderer.sharedMaterial = sharedMat;
-            }
+            EnsureParticleCloud(sharedMat);
+            ConfigureParticleEmission(color);
 
-            if (propBlock == null)
-            {
-                propBlock = new MaterialPropertyBlock();
-            }
-
-            transform.localScale = Vector3.one * (radius * 1.4f);
             gameObject.SetActive(true);
             if (!ActiveVolumes.Contains(this))
             {
                 ActiveVolumes.Add(this);
             }
 
-            ApplyVisual();
+            if (smokeParticles != null)
+            {
+                smokeParticles.Clear();
+                smokeParticles.Play();
+            }
         }
 
         /// <summary>Immediately clears this smoke volume (used on rematch reset).</summary>
@@ -108,12 +90,103 @@ namespace RangBarse.Color
             ActiveVolumes.Remove(this);
             remainingSeconds = 0f;
             density = 0f;
+            if (smokeParticles != null)
+            {
+                smokeParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
             gameObject.SetActive(false);
         }
 
         private void OnDisable()
         {
             ActiveVolumes.Remove(this);
+        }
+
+        private void OnDestroy()
+        {
+            if (particleMaterial != null)
+            {
+                Destroy(particleMaterial);
+            }
+        }
+
+        private void EnsureParticleCloud(Material sharedMat)
+        {
+            if (smokeParticles != null)
+            {
+                return;
+            }
+
+            smokeParticles = GetComponent<ParticleSystem>();
+            if (smokeParticles == null)
+            {
+                smokeParticles = gameObject.AddComponent<ParticleSystem>();
+            }
+
+            var main = smokeParticles.main;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.maxParticles = 28;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.4f, 2.4f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.25f, 0.75f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.55f, 1.15f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.gravityModifier = -0.05f;
+
+            var emission = smokeParticles.emission;
+            emission.rateOverTime = 12f;
+
+            var shape = smokeParticles.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = Mathf.Clamp(radius * 0.48f, 0.4f, 1.6f);
+
+            var colorOverLifetime = smokeParticles.colorOverLifetime;
+            colorOverLifetime.enabled = true;
+            Gradient g = new Gradient();
+            g.SetKeys(
+                new[] { new GradientColorKey(UnityEngine.Color.white, 0f), new GradientColorKey(UnityEngine.Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.28f, 0.25f), new GradientAlphaKey(0.16f, 0.7f), new GradientAlphaKey(0f, 1f) });
+            colorOverLifetime.color = g;
+
+            ParticleSystemRenderer psr = GetComponent<ParticleSystemRenderer>();
+            if (psr != null)
+            {
+                psr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                psr.receiveShadows = false;
+                if (particleMaterial == null)
+                {
+                    Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                    if (sh == null) sh = Shader.Find("Particles/Standard Unlit");
+                    if (sh == null) sh = Shader.Find("Universal Render Pipeline/Unlit");
+                    if (sh != null)
+                    {
+                        particleMaterial = new Material(sh);
+                        particleMaterial.name = "Mat_HoliSmokePuff_Runtime";
+                        particleMaterial.SetFloat("_Surface", 1f);
+                        particleMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                        particleMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                        particleMaterial.SetInt("_ZWrite", 0);
+                        particleMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                        particleMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                    }
+                }
+                psr.sharedMaterial = particleMaterial != null ? particleMaterial : sharedMat;
+            }
+        }
+
+        private void ConfigureParticleEmission(UnityEngine.Color color)
+        {
+            if (smokeParticles == null)
+            {
+                return;
+            }
+
+            UnityEngine.Color soft = new UnityEngine.Color(color.r, color.g, color.b, 0.30f);
+            var main = smokeParticles.main;
+            main.startColor = soft;
+
+            var shape = smokeParticles.shape;
+            shape.radius = Mathf.Clamp(radius * 0.45f, 0.4f, 1.5f);
         }
 
         private void Update()
@@ -131,35 +204,25 @@ namespace RangBarse.Color
             }
 
             density = Mathf.Clamp01(remainingSeconds / totalDuration);
-            ApplyVisual();
-        }
-
-        private void ApplyVisual()
-        {
-            if (visualRenderer == null || propBlock == null)
+            if (smokeParticles != null)
             {
-                return;
+                var emission = smokeParticles.emission;
+                emission.rateOverTime = 12f * density;
             }
-
-            UnityEngine.Color c = baseColor;
-            c.a = Mathf.Lerp(0.08f, 0.55f, density);
-            visualRenderer.GetPropertyBlock(propBlock);
-            propBlock.SetColor(BaseColorId, c);
-            visualRenderer.SetPropertyBlock(propBlock);
         }
 
-        private static bool SegmentIntersectsSphere(Vector3 a, Vector3 b, Vector3 center, float r)
+        private static bool SegmentIntersectsSphere(Vector3 a, Vector3 b, Vector3 center, float sphereRadius)
         {
             Vector3 ab = b - a;
             float abLenSq = ab.sqrMagnitude;
             if (abLenSq < 0.0001f)
             {
-                return (a - center).sqrMagnitude <= r * r;
+                return (a - center).sqrMagnitude <= sphereRadius * sphereRadius;
             }
 
             float t = Mathf.Clamp01(Vector3.Dot(center - a, ab) / abLenSq);
             Vector3 closest = a + ab * t;
-            return (closest - center).sqrMagnitude <= r * r;
+            return (closest - center).sqrMagnitude <= sphereRadius * sphereRadius;
         }
     }
 }

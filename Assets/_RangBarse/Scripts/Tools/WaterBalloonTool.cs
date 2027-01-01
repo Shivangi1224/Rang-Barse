@@ -41,6 +41,13 @@ namespace RangBarse.Tools
             balloonsCarried = MaxBalloons;
         }
 
+        /// <summary>Updates thrower identity and balloon colour (e.g. for cloned AI competitors).</summary>
+        public void SetOwner(string id, RangColor color)
+        {
+            if (!string.IsNullOrEmpty(id)) ownerId = id;
+            balloonColor = color != RangColor.None ? color : RangColor.Magenta;
+        }
+
         /// <summary>Enables or disables throwing for this tool slot.</summary>
         public void SetToolActive(bool active)
         {

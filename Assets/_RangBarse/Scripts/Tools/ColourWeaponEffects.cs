@@ -109,6 +109,13 @@ namespace RangBarse.Tools
                     continue;
                 }
 
+                // Never let the thrower's own collider eat a close-range cone/area shot.
+                ColorSaturationController sat = body.GetComponent<ColorSaturationController>();
+                if (sat != null && !string.IsNullOrEmpty(ownerId) && sat.CompetitorId == ownerId)
+                {
+                    continue;
+                }
+
                 if (ColorHitResolver.ActiveInstance != null)
                 {
                     ColorHitResult res = ColorHitResolver.ActiveInstance.ResolveHit(new ColorHitRequest(

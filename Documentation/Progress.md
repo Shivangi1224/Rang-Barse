@@ -363,3 +363,31 @@ Tracking milestones **P01–P18**.
 ### Known Issues
 - `Courtyard.unity` contains mixed pre-existing changes + local Synty prefab references (`+79,201 / -28,171` lines) and `Visor_Visual` (`1x`) / `KurtaShells` (`2x`) remain saved active inside the scene file (automatically hidden at runtime/Play Mode by `HoliBattlegroundsBootstrap.HideLegacyShellsRuntime` and `HoliSyntyRigWiring.HideLegacyPlaceholders`).
 - Local `Assets/SyntyStudios/` remains stylized low-poly rather than 75% photogrammetry.
+
+## PBR Normal Maps, Combat/Input/Refill Repair & Play Mode Pass (`main`)
+
+### Done
+- **PBR Normal-Map Pipeline:** Added Sobel tangent-space normal-map generation in `HoliNeighbourhoodTextures.cs` (`Tex_HoliSandstonePlaza_N.png`, `Tex_HoliStreetCobble_N.png`, `Tex_HoliGardenGrass_N.png`, `Tex_HoliTerracottaRoof_N.png`) and auto-wired `_BumpMap`/`_BumpScale`/`_NORMALMAP` in `HoliNeighbourhoodBuilder.cs` (`Rang Barse → Art → Upgrade Neighbourhood Normal Maps`).
+- **Input, Camera & Cursor Lock:** Added `Shift`/`C`/`LeftCtrl` and `Mouse.current.delta` fallbacks in `PlayerInputReader.cs`, restricted UI click blocking to interactive `Selectable`/`ScrollRect` controls, added fail-safe `LMB` cursor lock/fire queueing, allowed `Shift` sprint in any move direction in `ThirdPersonMotor.cs`, excluded player self-colliders in `OverTheShoulderCamera.cs`, and enabled cursor lock in `FestivalUIBootstrap.cs`.
+- **Water & Colour Weapon Shooting Fix:**
+  - `WaterWeaponBehavior.cs`: auto-wires null scene references, auto-primes `RequiresPumpBeforeShot` weapons when water/pressure remain, uses a `0.22m` self-excluding `SphereCastAll` (still blocked by walls), displays an active URP Unlit coloured `LineRenderer` stream (`0.14m -> 0.08m`, `0.20s` hold) with muzzle/impact puffs, adds direct `R` well refill, `LastFireResult`/`F9` telemetry, and `[WaterShot]` logging.
+  - `ColourWeaponController.cs`: auto-wires null references and `hitMask = ~0`, consumes both click and hold-to-spray `LMB` input via `CombatInputRouter`, adds camera-center aim convergence excluding self-colliders, active-in-hierarchy muzzle guard, direct `R` well refill, and `[ColourShot]` logging.
+  - `ColourWeaponEffects.cs`: excludes the thrower's own collider inside `ApplyAreaPigment(...)`.
+  - `WaterWeaponBootstrap.cs`: repairs null serialized references even when `WeaponInventorySelector` already exists.
+- **Refill Stations, Clones, Rematch & Visual Cleanup:**
+  - `WellRefillZone.cs` + new `RefillStationVisual.cs`: deliberate `[R]` refill for player restoring water, pressure, balloons, and all 16 colour weapons (AI still auto-refills), with glowing cyan ground ring, `11m` sky beacon, and floating billboard prompt.
+  - `PichkariTool.cs`, `GulalPouchThrower.cs`, `WaterBalloonTool.cs`: added `SetOwner(id, color)` so cloned bots no longer share `"Cousin"` identity/cooldowns.
+  - `HoliBattlegroundsBootstrap.cs` + `ColorEliminationController.cs`: keeps `SyntyHumanoidVisual` (never `RoundedFigure`) across `Play Again` rematches, guards `BotBrain` re-enable when `HoliBattleAI` is present, re-warps `NavMeshAgent` after reset, refills all weapons on rematch, hides legacy shells and `TestDummy`/`QA_TestDummy_5m` at runtime.
+  - `ColorCoverageRenderer.cs`: converts splat hit points to `smr.transform.InverseTransformPoint(worldPt)` in `ApplySkinnedMeshSplats()`.
+  - `SmokeVisibilityVolume.cs`: replaced giant opaque sphere mesh with soft translucent drifting `ParticleSystem` cloud (`maxParticles = 28`).
+  - `FestivalGameplayHud.cs`: added compact `CONTROLS` card and dynamic refill / empty / fire-result prompts.
+- **Diagnostics & Tests:** Added `#if UNITY_EDITOR || DEVELOPMENT_BUILD` `F9` `CombatDiagnosticsOverlay.cs`, `ControlledShootingTestSetup.cs` (`Rang Barse → QA → Spawn Controlled Shooting Test (5m AI)`), and `20` EditMode regression tests in `CombatRepairRegressionTests.cs`.
+- Verified Roslyn compilation: `RUNTIME_EXIT=0`, `EDITOR_EXIT=0` (`0` errors, `0` warnings), `TESTS_EXIT=0` (`0` errors, `0` warnings). User verified in Play Mode (`PASS, commit`).
+
+### Next
+- Optionally re-run `Window → General → Test Runner → EditMode → Run All` (now including `CombatRepairRegressionTests`) to keep test-runner results current.
+- Resolve remaining local-only mixed changes (`Courtyard.unity` and Synty-textured `Mat_NB_*.mat`) separately if/when replacing temporary Synty assets.
+
+### Known Issues
+- `Courtyard.unity` remains uncommitted locally because it mixes pre-existing dirty changes with local Synty prefab references (includes disabling `TestDummy` and 11 visual-only placeholders; `HoliBattlegroundsBootstrap` also hides them at runtime).
+- Local `Assets/SyntyStudios/` remains stylized low-poly rather than 75% photogrammetry.

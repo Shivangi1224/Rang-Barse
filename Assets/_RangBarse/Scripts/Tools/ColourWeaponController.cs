@@ -408,6 +408,25 @@ namespace RangBarse.Tools
             isReusableBallOut = false;
         }
 
+        private void Awake()
+        {
+            if (inputReader == null) inputReader = GetComponent<PlayerInputReader>();
+            if (aimCamera == null) aimCamera = Camera.main;
+            if (combatRouter == null) combatRouter = GetComponent<CombatInputRouter>();
+            if (effects == null) effects = GetComponent<ColourWeaponEffects>();
+            if (visualRig == null) visualRig = GetComponent<ColourWeaponVisualRig>();
+            if (waterWeaponBehavior == null) waterWeaponBehavior = GetComponent<WaterWeaponBehavior>();
+            if (characterAnimator == null) characterAnimator = GetComponent<ProceduralCharacterAnimator>();
+            if (hitMask.value == 0) hitMask = ~0;
+        }
+
+        private void Start()
+        {
+            if (aimCamera == null) aimCamera = Camera.main;
+            if (inputReader == null) inputReader = GetComponent<PlayerInputReader>();
+            if (combatRouter == null) combatRouter = GetComponent<CombatInputRouter>();
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;
@@ -427,6 +446,11 @@ namespace RangBarse.Tools
             {
                 if (kb.rightBracketKey.wasPressedThisFrame) Cycle(1);
                 if (kb.leftBracketKey.wasPressedThisFrame) Cycle(-1);
+                if (kb.rKey.wasPressedThisFrame && WellRefillZone.TryInstantRefillFor(gameObject))
+                {
+                    if (audioManager != null) audioManager.PlayRefill();
+                    if (characterAnimator != null) characterAnimator.TriggerPose(CharacterActionPose.Refill, 0.45f);
+                }
                 if (kb.eKey.wasPressedThisFrame && activeDef != null && activeDef.DeliveryMode == ColourDeliveryMode.ReusableBall && isReusableBallOut)
                 {
                     TriggerPrimary(GetNozzleOrigin(), GetAimForward(), dt);
@@ -439,19 +463,23 @@ namespace RangBarse.Tools
                 combatRouter = GetComponent<CombatInputRouter>();
             }
 
-            // Route LMB firing exclusively through CombatInputRouter when present.
-            bool firePressed = activeDef != null && (combatRouter != null
-                ? combatRouter.ConsumeFirePressed(ActiveWeaponLayer.ColourWeapon)
-                : inputReader.ConsumeThrowPressed());
-            if (firePressed)
+            // Route LMB firing (both click and hold-to-spray!) exclusively through CombatInputRouter when present.
+            bool fireRequested = activeDef != null && (combatRouter != null
+                ? (combatRouter.ConsumeFirePressed(ActiveWeaponLayer.ColourWeapon) || combatRouter.IsFireHeld(ActiveWeaponLayer.ColourWeapon))
+                : (inputReader.ConsumeThrowPressed() || inputReader.IsThrowHeld));
+            if (fireRequested)
             {
-                TriggerPrimary(GetNozzleOrigin(), GetAimForward(), dt);
+                bool fired = TriggerPrimary(GetNozzleOrigin(), GetAimForward(), dt);
+                if (fired)
+                {
+                    Debug.Log($"[ColourShot] Fired {activeDef.DisplayName} (mode={activeDef.DeliveryMode})");
+                }
             }
         }
 
         private Vector3 GetNozzleOrigin()
         {
-            if (muzzlePoint != null)
+            if (muzzlePoint != null && muzzlePoint.gameObject.activeInHierarchy)
             {
                 return muzzlePoint.position;
             }
@@ -461,8 +489,26 @@ namespace RangBarse.Tools
 
         private Vector3 GetAimForward()
         {
+            if (aimCamera == null) aimCamera = Camera.main;
             if (aimCamera != null)
             {
+                Vector3 origin = GetNozzleOrigin();
+                float range = activeDef != null ? Mathf.Max(6f, activeDef.MaxRange) : 16f;
+                Ray ray = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+                Vector3 targetPt = ray.origin + ray.direction * range;
+                RaycastHit[] hits = Physics.RaycastAll(ray.origin, ray.direction, range, hitMask, QueryTriggerInteraction.Ignore);
+                float best = float.MaxValue;
+                for (int i = 0; i < hits.Length; i++)
+                {
+                    if (hits[i].collider == null || hits[i].collider.transform.IsChildOf(transform) || hits[i].collider.transform == transform) continue;
+                    if (hits[i].distance < best)
+                    {
+                        best = hits[i].distance;
+                        targetPt = hits[i].point;
+                    }
+                }
+                Vector3 dir = targetPt - origin;
+                if (dir.sqrMagnitude > 0.001f) return dir.normalized;
                 return aimCamera.transform.forward;
             }
 

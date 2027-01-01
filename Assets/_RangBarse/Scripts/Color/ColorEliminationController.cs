@@ -154,12 +154,23 @@ namespace RangBarse.Color
             isRemovedFromMatch = false;
             celebrationTimer = 0f;
 
+            // Never re-enable legacy RoundedFigure when a Synty humanoid rig is installed.
+            Transform synty = transform.Find("SyntyHumanoidVisual");
+            if (synty != null)
+            {
+                visualRoot = synty;
+            }
             if (visualRoot != null)
             {
                 visualRoot.gameObject.SetActive(true);
                 visualRoot.localPosition = baseVisualLocalPos;
                 visualRoot.localRotation = baseVisualLocalRot;
                 visualRoot.localScale = baseVisualLocalScale;
+            }
+            if (synty != null)
+            {
+                Transform rounded = transform.Find("RoundedFigure");
+                if (rounded != null) rounded.gameObject.SetActive(false);
             }
 
             SetCombatAndMovementEnabled(true);
@@ -238,11 +249,12 @@ namespace RangBarse.Color
             ThirdPersonMotor motor = GetComponent<ThirdPersonMotor>();
             if (motor != null) motor.enabled = enabledState;
 
-            BotBrain bot = GetComponent<BotBrain>();
-            if (bot != null) bot.enabled = enabledState;
-
             HoliBattleAI battleAi = GetComponent<HoliBattleAI>();
             if (battleAi != null) battleAi.enabled = enabledState;
+
+            // Keep legacy cloth-era BotBrain disabled whenever the fair HoliBattleAI owns this opponent.
+            BotBrain bot = GetComponent<BotBrain>();
+            if (bot != null) bot.enabled = enabledState && battleAi == null;
 
             NavMeshAgent agent = GetComponent<NavMeshAgent>();
             if (agent != null)

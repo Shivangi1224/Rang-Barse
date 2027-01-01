@@ -208,6 +208,11 @@ namespace RangBarse.UI
             {
                 postLoadCleanupDone = true;
                 DisableLegacyCourtyardUI();
+                PlayerInputReader directReader = FindAnyObjectByType<PlayerInputReader>();
+                if (directReader != null)
+                {
+                    directReader.SetCursorLockAllowed(true);
+                }
                 if (boundInventory != null)
                 {
                     ThirdPersonMotor motor = FindAnyObjectByType<ThirdPersonMotor>();

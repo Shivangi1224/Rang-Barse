@@ -39,8 +39,25 @@ namespace RangBarse.Tools
         private WeaponResourceState activeState;
         private float streamBurstVisualTimer;
         private LineRenderer streamLine;
+        private Material runtimeStreamMaterial;
         private ColourWeaponController cachedColourController;
         private CombatInputRouter combatRouter;
+
+        // Live F9 combat diagnostics state.
+        private string lastFireResult = "READY";
+        private string lastHitObjectName = "-";
+        private string lastHitColliderName = "-";
+        private string lastResolvedTargetName = "-";
+        private float lastTargetSaturation;
+        private bool lastColourApplied;
+
+        public string LastFireResult => lastFireResult;
+        public string LastHitObjectName => lastHitObjectName;
+        public string LastHitColliderName => lastHitColliderName;
+        public string LastResolvedTargetName => lastResolvedTargetName;
+        public float LastTargetSaturation => lastTargetSaturation;
+        public bool LastColourApplied => lastColourApplied;
+        public bool HasValidMuzzle => true; // Always resolves either active muzzlePoint or unobstructed shoulder origin.
 
         /// <summary>Raised whenever active weapon resource state changes (for HUD bars/ammo).</summary>
         public event Action<WeaponDefinition, WeaponResourceState> OnWeaponStateChanged;
@@ -99,24 +116,72 @@ namespace RangBarse.Tools
 
         private void Awake()
         {
-            if (aimCamera == null && isPlayerControlled)
+            EnsureAutoWiredReferences();
+            EnsureStreamLineVisual();
+        }
+
+        private void Start()
+        {
+            EnsureAutoWiredReferences();
+            EnsureStreamLineVisual();
+        }
+
+        private void OnDestroy()
+        {
+            if (runtimeStreamMaterial != null)
             {
-                aimCamera = Camera.main;
+                Destroy(runtimeStreamMaterial);
             }
-            if (inputReader == null && isPlayerControlled)
+        }
+
+        /// <summary>Repairs any null scene-serialized references (e.g. inputReader, aimCamera, streamLine).</summary>
+        public void EnsureAutoWiredReferences()
+        {
+            if (aimCamera == null && isPlayerControlled) aimCamera = Camera.main;
+            if (inputReader == null && isPlayerControlled) inputReader = GetComponent<PlayerInputReader>();
+            if (characterAnimator == null) characterAnimator = GetComponent<ProceduralCharacterAnimator>();
+            if (combatRouter == null) combatRouter = GetComponent<CombatInputRouter>();
+            if (cachedColourController == null) cachedColourController = GetComponent<ColourWeaponController>();
+            if (puffPool == null) puffPool = FindAnyObjectByType<PuffPool>();
+            if (balloonPool == null) balloonPool = FindAnyObjectByType<WaterBalloonPool>();
+            if (audioManager == null) audioManager = FindAnyObjectByType<AudioManager>();
+            if (cameraController == null) cameraController = FindAnyObjectByType<OverTheShoulderCamera>();
+            if (aimRingView == null) aimRingView = FindAnyObjectByType<AimRingView>();
+            if (visualRig == null) visualRig = GetComponent<WeaponVisualRig>();
+            hitMask = hitMask.value == 0 ? ~0 : hitMask;
+        }
+
+        private void EnsureStreamLineVisual()
+        {
+            if (streamLine == null) streamLine = GetComponent<LineRenderer>();
+            if (streamLine == null)
             {
-                inputReader = GetComponent<PlayerInputReader>();
-            }
-            if (characterAnimator == null)
-            {
-                characterAnimator = GetComponent<ProceduralCharacterAnimator>();
+                streamLine = gameObject.AddComponent<LineRenderer>();
             }
 
-            streamLine = GetComponent<LineRenderer>();
-            if (streamLine != null)
+            if (runtimeStreamMaterial == null)
             {
-                streamLine.enabled = false;
+                Shader sh = Shader.Find("Universal Render Pipeline/Unlit");
+                if (sh == null) sh = Shader.Find("Universal Render Pipeline/Lit");
+                if (sh != null)
+                {
+                    runtimeStreamMaterial = new Material(sh);
+                    runtimeStreamMaterial.name = "Mat_PichkariStream_Runtime";
+                    runtimeStreamMaterial.SetColor("_BaseColor", RangColorPalette.ToUnityColor(ownerColor));
+                }
             }
+
+            if (runtimeStreamMaterial != null)
+            {
+                streamLine.sharedMaterial = runtimeStreamMaterial;
+            }
+            streamLine.useWorldSpace = true;
+            streamLine.numCapVertices = 4;
+            streamLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            streamLine.receiveShadows = false;
+            streamLine.startWidth = 0.12f;
+            streamLine.endWidth = 0.065f;
+            streamLine.enabled = false;
         }
 
         /// <summary>Equips the given <see cref="WeaponDefinition"/> and swaps visual geometry.</summary>
@@ -263,6 +328,7 @@ namespace RangBarse.Tools
             if (combatRouter != null && !combatRouter.CanReadFire(ActiveWeaponLayer.WaterWeapon))
             {
                 if (trajectoryPreview != null) trajectoryPreview.Hide();
+                if (inputReader.FireInputReceivedRecently) lastFireResult = "INPUT BLOCKED (Layer: " + combatRouter.ActiveLayer + ")";
                 return;
             }
 
@@ -277,7 +343,8 @@ namespace RangBarse.Tools
                 return;
             }
 
-            if (inputReader.ConsumeReloadPressed())
+            if (inputReader.ConsumeReloadPressed() ||
+                (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.rKey.wasPressedThisFrame))
             {
                 HandleReloadOrPump();
             }
@@ -364,23 +431,32 @@ namespace RangBarse.Tools
 
         private void HandleReloadOrPump()
         {
-            if (audioManager != null) audioManager.PlayRefill();
-            switch (activeDefinition.WaterWeaponType)
+            // Deliberate R-key refill ONLY inside a valid blue Water & Colour Refill Station.
+            if (WellRefillZone.TryInstantRefillFor(gameObject))
             {
-                case WaterWeaponType.PumpActionWaterGun:
-                case WaterWeaponType.PressureTankWaterGun:
-                    activeState.Pump(activeDefinition.PressurePumpGain);
-                    if (characterAnimator != null) characterAnimator.TriggerPose(CharacterActionPose.Reload, 0.3f);
-                    break;
+                if (audioManager != null) audioManager.PlayRefill();
+                ResetAllWeapons();
+                lastFireResult = "WATER & COLOUR REFILLED 100%!";
+                if (characterAnimator != null) characterAnimator.TriggerPose(CharacterActionPose.Refill, 0.45f);
+                OnWeaponStateChanged?.Invoke(activeDefinition, activeState);
+                return;
+            }
 
-                case WaterWeaponType.SyringePichkari:
-                    activeState.Refill(0.5f);
-                    if (characterAnimator != null) characterAnimator.TriggerPose(CharacterActionPose.Reload, 0.4f);
-                    break;
-
-                default:
-                    RefillCurrent(1f);
-                    break;
+            // Outside stations: repressurize/prime compatible weapons using existing reserves (no free water added).
+            if (activeDefinition.MaxPressure > 0f && activeState.Pressure < activeDefinition.MaxPressure)
+            {
+                if (audioManager != null) audioManager.PlayRefill();
+                activeState.Pump(activeDefinition.PressurePumpGain > 0f ? activeDefinition.PressurePumpGain : activeDefinition.MaxPressure * 0.5f);
+                lastFireResult = "REPRESSURIZED";
+                if (characterAnimator != null) characterAnimator.TriggerPose(CharacterActionPose.Reload, 0.3f);
+            }
+            else if (activeState.MaxWater > 0f && activeState.Water <= 0.01f)
+            {
+                lastFireResult = "WATER EMPTY — GO TO BLUE WELL & PRESS R";
+            }
+            else
+            {
+                lastFireResult = "READY (GO TO BLUE WELL FOR WATER)";
             }
 
             OnWeaponStateChanged?.Invoke(activeDefinition, activeState);
@@ -388,10 +464,65 @@ namespace RangBarse.Tools
 
         private bool ExecutePrimary(Vector3 origin, Vector3 aimDir, float dt, float chargeFactor)
         {
+            if (activeDefinition == null)
+            {
+                lastFireResult = "NO WEAPON EQUIPPED";
+                return false;
+            }
+
+            if (activeState == null)
+            {
+                lastFireResult = "NO RESOURCE STATE";
+                return false;
+            }
+
             float continuousDt = activeDefinition.FireMode == WeaponFireMode.ContinuousStream ? dt : 0f;
+            // Auto-prime pump-action weapons if water & pressure are available so LMB never dead-clicks.
+            if (activeDefinition.RequiresPumpBeforeShot && !activeState.IsPumped &&
+                (activeState.MaxWater <= 0f || activeState.Water >= activeDefinition.WaterCostPerAction) &&
+                (activeState.MaxPressure <= 0f || activeState.Pressure > 0.05f))
+            {
+                activeState.Pump(activeDefinition.PressurePumpGain > 0f ? activeDefinition.PressurePumpGain : 1f);
+            }
+
             if (!activeState.TryConsumeShot(activeDefinition, continuousDt))
             {
+                // Report exact failure reason (never silently swallow LMB!).
+                if (activeState.CooldownRemaining > 0.0001f)
+                {
+                    lastFireResult = "COOLDOWN ACTIVE";
+                }
+                else if (activeState.MaxWater > 0f && activeState.Water < Mathf.Max(0.01f, activeDefinition.WaterCostPerAction))
+                {
+                    lastFireResult = "WATER EMPTY";
+                }
+                else if (activeState.MaxPressure > 0f && activeState.Pressure <= 0.05f)
+                {
+                    lastFireResult = "PRESSURE EMPTY (PRESS R)";
+                }
+                else if (activeDefinition.RequiresPumpBeforeShot && !activeState.IsPumped)
+                {
+                    activeState.Pump(activeDefinition.PressurePumpGain > 0f ? activeDefinition.PressurePumpGain : 1f);
+                    lastFireResult = "PUMPED — CLICK TO FIRE";
+                    OnWeaponStateChanged?.Invoke(activeDefinition, activeState);
+                }
+                else if (activeState.MaxBattery > 0f && activeState.Battery < activeDefinition.BatteryCostPerShot)
+                {
+                    lastFireResult = "BATTERY EMPTY";
+                }
+                else
+                {
+                    lastFireResult = "OUT OF AMMO";
+                }
                 return false;
+            }
+
+            lastFireResult = "SUCCESS";
+
+            // Muzzle splash emission so firing always visibly originates from the weapon muzzle.
+            if (puffPool != null)
+            {
+                puffPool.Spawn(origin, RangColorPalette.ToUnityColor(ownerColor), 0.34f);
             }
 
             bool isBalloon = activeDefinition.FireMode == WeaponFireMode.PhysicsBalloon ||
@@ -443,9 +574,14 @@ namespace RangBarse.Tools
             float range = activeDefinition.MaxEffectiveRange;
             Vector3 endPoint = origin + direction * range;
 
-            if (Physics.Raycast(origin, direction, out RaycastHit hit, range, hitMask, QueryTriggerInteraction.Ignore))
+            if (TryRaycastExcludingSelf(origin, direction, range, out RaycastHit hit))
             {
                 endPoint = hit.point;
+                lastHitObjectName = hit.collider.gameObject.name;
+                lastHitColliderName = hit.collider.GetType().Name;
+                lastResolvedTargetName = "-";
+                lastColourApplied = false;
+
                 ColorBody body = hit.collider.GetComponentInParent<ColorBody>();
                 if (body != null && ColorHitResolver.ActiveInstance != null)
                 {
@@ -464,15 +600,25 @@ namespace RangBarse.Tools
                         profile,
                         hit.distance,
                         scale));
+                    lastResolvedTargetName = string.IsNullOrEmpty(res.TargetId) ? body.gameObject.name : res.TargetId;
+                    lastTargetSaturation = res.NewSaturation;
+                    lastColourApplied = res.WasApplied;
+                    if (!res.WasApplied && res.RejectReason != ColorHitRejectReason.None)
+                    {
+                        lastFireResult = "HIT REJECTED: " + res.RejectReason;
+                    }
                     OnStreamImpact?.Invoke(hit.point, body);
                     if (res.WasApplied && aimRingView != null)
                     {
                         aimRingView.TriggerHitMarker();
                     }
+                    Debug.Log($"[WaterShot] {activeDefinition.DisplayName} -> {res.TargetId} (applied={res.WasApplied}, reason={res.RejectReason}, sat={res.NewSaturation:F1}/100, dist={hit.distance:F1}m)");
                 }
                 else if (body != null)
                 {
                     body.ApplyPigment(hit.point, 0.18f, ownerColor, ownerId);
+                    lastResolvedTargetName = body.gameObject.name;
+                    lastColourApplied = true;
                     OnStreamImpact?.Invoke(hit.point, body);
                     if (aimRingView != null)
                     {
@@ -482,20 +628,34 @@ namespace RangBarse.Tools
 
                 if (puffPool != null)
                 {
-                    puffPool.Spawn(hit.point, RangColorPalette.ToUnityColor(ownerColor), 0.45f);
+                    puffPool.Spawn(hit.point, RangColorPalette.ToUnityColor(ownerColor), 0.58f);
                 }
+            }
+            else
+            {
+                lastHitObjectName = "NONE";
+                lastHitColliderName = "-";
+                lastResolvedTargetName = "-";
+                lastColourApplied = false;
             }
 
             if (streamLine != null)
             {
+                if (runtimeStreamMaterial != null)
+                {
+                    runtimeStreamMaterial.SetColor("_BaseColor", RangColorPalette.ToUnityColor(ownerColor));
+                    streamLine.sharedMaterial = runtimeStreamMaterial;
+                }
                 UnityEngine.Color streamTint = RangColorPalette.ToUnityColor(ownerColor);
                 streamLine.enabled = true;
                 streamLine.positionCount = 2;
                 streamLine.SetPosition(0, origin);
                 streamLine.SetPosition(1, endPoint);
+                streamLine.startWidth = 0.14f;
+                streamLine.endWidth = 0.08f;
                 streamLine.startColor = streamTint;
-                streamLine.endColor = UnityEngine.Color.Lerp(streamTint, UnityEngine.Color.white, 0.35f);
-                streamBurstVisualTimer = 0.08f;
+                streamLine.endColor = UnityEngine.Color.Lerp(streamTint, UnityEngine.Color.white, 0.4f);
+                streamBurstVisualTimer = 0.20f;
             }
         }
 
@@ -536,7 +696,12 @@ namespace RangBarse.Tools
 
         private Vector3 GetMuzzlePosition()
         {
-            return muzzlePoint != null ? muzzlePoint.position : transform.position + Vector3.up * 1.25f + transform.forward * 0.55f;
+            // Never fire from a disabled legacy RoundedFigure socket.
+            if (muzzlePoint != null && muzzlePoint.gameObject.activeInHierarchy)
+            {
+                return muzzlePoint.position;
+            }
+            return transform.position + Vector3.up * 1.28f + transform.forward * 0.65f;
         }
 
         private Vector3 GetAimDirection(Vector3 origin)
@@ -548,13 +713,37 @@ namespace RangBarse.Tools
 
             Ray ray = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             Vector3 targetPoint = ray.origin + ray.direction * activeDefinition.MaxEffectiveRange;
-            if (Physics.Raycast(ray, out RaycastHit hit, activeDefinition.MaxEffectiveRange, hitMask, QueryTriggerInteraction.Ignore))
+            if (TryRaycastExcludingSelf(ray.origin, ray.direction, activeDefinition.MaxEffectiveRange, out RaycastHit hit))
             {
                 targetPoint = hit.point;
             }
 
             Vector3 dir = targetPoint - origin;
             return dir.sqrMagnitude > 0.001f ? dir.normalized : aimCamera.transform.forward;
+        }
+
+        private bool TryRaycastExcludingSelf(Vector3 origin, Vector3 direction, float maxDist, out RaycastHit closestHit)
+        {
+            // Use a 0.22m SphereCast so the visible water stream hits moving AI capsules reliably while still respecting walls.
+            RaycastHit[] hits = Physics.SphereCastAll(origin, 0.22f, direction, maxDist, hitMask, QueryTriggerInteraction.Ignore);
+            closestHit = default;
+            float bestDist = float.MaxValue;
+            bool found = false;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider col = hits[i].collider;
+                if (col == null || col.transform.IsChildOf(transform) || col.transform == transform)
+                {
+                    continue;
+                }
+                if (hits[i].distance < bestDist)
+                {
+                    bestDist = hits[i].distance;
+                    closestHit = hits[i];
+                    found = true;
+                }
+            }
+            return found;
         }
     }
 }

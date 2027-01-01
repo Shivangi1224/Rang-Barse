@@ -32,6 +32,19 @@ namespace RangBarse.Tools
         private bool hasAimOverride;
         private Vector3 aimOverridePoint;
 
+        /// <summary>Updates owner identity and stream colour (e.g. for cloned AI competitors).</summary>
+        public void SetOwner(string id, RangColor color)
+        {
+            if (!string.IsNullOrEmpty(id)) ownerId = id;
+            streamColor = color != RangColor.None ? color : RangColor.Magenta;
+            if (streamLine != null)
+            {
+                UnityEngine.Color startTint = new UnityEngine.Color(0.42f, 0.90f, 1.0f, 0.92f);
+                streamLine.startColor = startTint;
+                streamLine.endColor = UnityEngine.Color.Lerp(startTint, RangColorPalette.ToUnityColor(streamColor), 0.35f);
+            }
+        }
+
         /// <summary>Sets a world-space aim override for AI bots; cleared with <see cref="ClearAimOverride"/>.</summary>
         public void SetAimOverride(Vector3 worldPoint)
         {

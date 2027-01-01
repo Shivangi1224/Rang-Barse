@@ -40,6 +40,8 @@ namespace RangBarse.Player
         public bool IsRightShoulder => targetShoulderSign > 0f;
         public float MouseSensitivityMultiplier => mouseSensitivityMultiplier;
         public float GamepadSensitivityMultiplier => gamepadSensitivityMultiplier;
+        public float CurrentYaw => yaw;
+        public float CurrentPitch => pitch;
 
         /// <summary>Triggers a subtle decaying pitch tilt (used by BucketDump).</summary>
         public void TriggerTilt(float degrees, float duration)
@@ -214,14 +216,12 @@ namespace RangBarse.Player
             Vector3 rayOrigin = pivot;
             Vector3 shoulderDir = shoulder.sqrMagnitude > 0.0001f ? shoulder.normalized : Vector3.right;
             float shoulderDist = shoulder.magnitude;
-            if (shoulderDist > 0.01f && Physics.SphereCast(
+            if (shoulderDist > 0.01f && TrySphereCastExcludingTarget(
                 pivot,
                 tuning.CameraCollisionRadius,
                 shoulderDir,
-                out RaycastHit shoulderHit,
                 shoulderDist,
-                collisionMask,
-                QueryTriggerInteraction.Ignore))
+                out RaycastHit shoulderHit))
             {
                 rayOrigin = pivot + shoulderDir * Mathf.Max(0f, shoulderHit.distance - tuning.CameraCollisionBuffer);
             }
@@ -234,14 +234,12 @@ namespace RangBarse.Player
             float desiredDistance = baseDistance;
             Vector3 castDirection = desiredOffset.normalized;
 
-            if (Physics.SphereCast(
+            if (TrySphereCastExcludingTarget(
                 rayOrigin,
                 tuning.CameraCollisionRadius,
                 castDirection,
-                out RaycastHit hit,
                 baseDistance,
-                collisionMask,
-                QueryTriggerInteraction.Ignore))
+                out RaycastHit hit))
             {
                 desiredDistance = Mathf.Max(tuning.CameraMinDistance, hit.distance - tuning.CameraCollisionBuffer);
             }
@@ -251,6 +249,34 @@ namespace RangBarse.Player
 
             Vector3 finalPosition = rayOrigin + castDirection * currentDistance;
             transform.SetPositionAndRotation(finalPosition, orbitRotation);
+        }
+
+        private bool TrySphereCastExcludingTarget(
+            Vector3 origin,
+            float radius,
+            Vector3 direction,
+            float distance,
+            out RaycastHit closestHit)
+        {
+            RaycastHit[] hits = Physics.SphereCastAll(origin, radius, direction, distance, collisionMask, QueryTriggerInteraction.Ignore);
+            closestHit = default;
+            float best = float.MaxValue;
+            bool found = false;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider col = hits[i].collider;
+                if (col == null || (target != null && (col.transform == target || col.transform.IsChildOf(target))))
+                {
+                    continue;
+                }
+                if (hits[i].distance < best)
+                {
+                    best = hits[i].distance;
+                    closestHit = hits[i];
+                    found = true;
+                }
+            }
+            return found;
         }
 
         private void SnapToTarget()

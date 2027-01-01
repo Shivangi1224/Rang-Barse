@@ -41,8 +41,23 @@ namespace RangBarse.Tools
             }
 
             GameObject player = motor.gameObject;
-            if (player.GetComponent<WeaponInventorySelector>() != null)
+            WeaponInventorySelector existingSelector = player.GetComponent<WeaponInventorySelector>();
+            if (existingSelector != null)
             {
+                // Repair scene-saved null references (inputReader, aimCamera, streamLine) even if already attached.
+                WaterWeaponBehavior existingBehavior = player.GetComponent<WaterWeaponBehavior>();
+                if (existingBehavior != null)
+                {
+                    existingBehavior.EnsureAutoWiredReferences();
+                }
+                existingSelector.ConfigureReferences(
+                    player.GetComponent<PlayerInputReader>(),
+                    existingBehavior,
+                    Object.FindAnyObjectByType<WeaponManager>());
+                if (existingBehavior != null && existingBehavior.ActiveDefinition == null && existingSelector.SlotCount > 0)
+                {
+                    existingSelector.SelectSlot(0);
+                }
                 return;
             }
 

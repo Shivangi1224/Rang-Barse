@@ -29,6 +29,13 @@ namespace RangBarse.Tools
         public float CooldownRemaining => cooldownRemaining;
         public bool IsToolActive => isToolActive;
 
+        /// <summary>Updates thrower identity and gulal pouch colour (e.g. for cloned AI competitors).</summary>
+        public void SetOwner(string id, RangColor color)
+        {
+            if (!string.IsNullOrEmpty(id)) ownerId = id;
+            pouchColor = color != RangColor.None ? color : RangColor.Magenta;
+        }
+
         /// <summary>Enables or disables throwing for this tool slot.</summary>
         public void SetToolActive(bool active)
         {

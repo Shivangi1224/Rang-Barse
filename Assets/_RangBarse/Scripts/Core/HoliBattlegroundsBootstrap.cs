@@ -228,6 +228,38 @@ namespace RangBarse.Core
                 ColorEliminationController elim = sat.GetComponent<ColorEliminationController>();
                 if (elim != null) elim.ResetForMatch();
 
+                // Always keep Synty humanoid rig active & legacy white cylindrical RoundedFigure hidden on rematch!
+                Transform synty = sat.transform.Find("SyntyHumanoidVisual");
+                if (synty != null)
+                {
+                    synty.gameObject.SetActive(true);
+                    if (elim != null) elim.SetVisualRoot(synty);
+                    HideLegacyShellsRuntime(sat.gameObject);
+                }
+
+                // Re-warp NavMeshAgent cleanly after ResetForMatch() re-enables it.
+                if (i < spawnPositions.Count)
+                {
+                    NavMeshAgent postAgent = sat.GetComponent<NavMeshAgent>();
+                    if (postAgent != null && postAgent.enabled && postAgent.isOnNavMesh)
+                    {
+                        postAgent.Warp(spawnPositions[i]);
+                    }
+                }
+
+                // Refill all tools & weapons so every competitor begins the rematch fresh.
+                PichkariTool pichkari = sat.GetComponent<PichkariTool>();
+                if (pichkari != null) pichkari.RefillFull();
+
+                WaterBalloonTool balloons = sat.GetComponent<WaterBalloonTool>();
+                if (balloons != null) balloons.RefillFull();
+
+                WaterWeaponBehavior waterWeapons = sat.GetComponent<WaterWeaponBehavior>();
+                if (waterWeapons != null) waterWeapons.ResetAllWeapons();
+
+                ColourWeaponController colourWeapons = sat.GetComponent<ColourWeaponController>();
+                if (colourWeapons != null) colourWeapons.ResetAll();
+
                 HoliBattleAI battleAi = sat.GetComponent<HoliBattleAI>();
                 if (battleAi != null) battleAi.ResetForMatch();
             }
@@ -466,17 +498,26 @@ namespace RangBarse.Core
             }
             sat.Configure(id, color, -1, ColorSaturationController.DefaultMaxSaturation);
 
+            // Ensure cloned AI weapons carry THIS competitor's unique ID and festival colour (prevents SelfHit/cooldown sharing!).
+            PichkariTool pichkariTool = go.GetComponent<PichkariTool>();
+            if (pichkariTool != null) pichkariTool.SetOwner(id, color);
+            GulalPouchThrower pouchThrower = go.GetComponent<GulalPouchThrower>();
+            if (pouchThrower != null) pouchThrower.SetOwner(id, color);
+            WaterBalloonTool balloonTool = go.GetComponent<WaterBalloonTool>();
+            if (balloonTool != null) balloonTool.SetOwner(id, color);
+
             ColorEliminationController elim = go.GetComponent<ColorEliminationController>();
             if (elim == null)
             {
                 elim = go.AddComponent<ColorEliminationController>();
             }
+            Transform syntyVis = go.transform.Find("SyntyHumanoidVisual");
             Transform rf = go.transform.Find("RoundedFigure");
             elim.Configure(
                 isLocalPlayer,
                 sat,
                 go.GetComponent<ProceduralCharacterAnimator>(),
-                rf != null ? rf : go.transform);
+                syntyVis != null ? syntyVis : (rf != null ? rf : go.transform));
 
             // Attach 18-state HumanoidAnimationBridge & apply distinct CompetitorVisualRoster profile.
             HumanoidAnimationBridge animBridge = go.GetComponent<HumanoidAnimationBridge>();
@@ -645,6 +686,8 @@ namespace RangBarse.Core
         {
             string[] retiredRoots =
             {
+                "TestDummy",
+                "QA_TestDummy_5m",
                 "HangingCloths",
                 "BalconyLipPigments",
                 "DripSystem",

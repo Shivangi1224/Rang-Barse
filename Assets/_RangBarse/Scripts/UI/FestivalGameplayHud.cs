@@ -40,6 +40,7 @@ namespace RangBarse.UI
         private CanvasGroup hudGroup;
         private TextMeshProUGUI weaponNameText;
         private TextMeshProUGUI ammoText;
+        private TextMeshProUGUI refillHintText;
         private UnityEngine.UI.Image waterBar;
         private UnityEngine.UI.Image pressureBar;
         private UnityEngine.UI.Image batteryBar;
@@ -251,6 +252,29 @@ namespace RangBarse.UI
             waterBar = AddMiniMeter(card, "WATER", -54f, FestivalUIPalette.VibrantCyan);
             pressureBar = AddMiniMeter(card, "PRESS", -84f, FestivalUIPalette.Marigold);
             batteryBar = AddMiniMeter(card, "BATT", -114f, FestivalUIPalette.RichViolet);
+
+            // Dynamic low-water / refill station prompt directly above the weapon card.
+            refillHintText = FestivalUIBuilder.CreateText(parent, "RefillHintText", string.Empty, 16f, FestivalUIPalette.VibrantCyan, FontStyles.Bold, TextAlignmentOptions.MidlineRight);
+            FestivalUIBuilder.Place(refillHintText.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-32f, 182f), new Vector2(400f, 26f));
+
+            // Always-visible compact Controls legend so players always know which key does what.
+            RectTransform ctrlCard = FestivalUIBuilder.CreatePanel(parent, "ControlsLegendCard", FestivalUIPalette.WithAlpha(FestivalUIPalette.DeepIndigoPanel, 0.86f), true, false);
+            FestivalUIBuilder.Place(ctrlCard, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 214f), new Vector2(288f, 152f));
+            FestivalUIBuilder.AddBorder(ctrlCard.gameObject, FestivalUIPalette.SoftBorder, 1.5f);
+
+            TextMeshProUGUI ctrlTitle = FestivalUIBuilder.CreateText(ctrlCard, "ControlsTitle", "CONTROLS", 13f, FestivalUIPalette.MarigoldBright, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            FestivalUIBuilder.Place(ctrlTitle.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(14f, -8f), new Vector2(260f, 18f));
+
+            TextMeshProUGUI ctrlBody = FestivalUIBuilder.CreateText(
+                ctrlCard,
+                "ControlsBody",
+                "WASD : Move    Shift : Sprint\nC / Ctrl : Crouch    Space : Jump\nLMB : Attack    RMB : Aim\nQ / Wheel : Weapons    X : Colour\nR : Pump / Refill (Blue Wells)\nTab : Loadout    Esc : Pause",
+                12.5f,
+                FestivalUIPalette.WarmCreamMuted,
+                FontStyles.Normal,
+                TextAlignmentOptions.TopLeft);
+            ctrlBody.lineSpacing = 12f;
+            FestivalUIBuilder.Place(ctrlBody.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(14f, -30f), new Vector2(264f, 114f));
         }
 
         private static UnityEngine.UI.Image AddMiniMeter(Transform parent, string label, float yOffset, UnityEngine.Color fill)
@@ -357,6 +381,43 @@ namespace RangBarse.UI
                 if (waterBar != null) waterBar.fillAmount = 1f;
                 if (pressureBar != null) pressureBar.fillAmount = 1f;
                 if (batteryBar != null) batteryBar.fillAmount = 1f;
+            }
+
+            // Dynamic low-water / refill station prompt.
+            if (refillHintText != null)
+            {
+                GameObject playerObj = waterWeapon != null ? waterWeapon.gameObject : null;
+                bool inWell = playerObj != null && WellRefillZone.IsCharacterInAnyZone(playerObj);
+                float waterFrac = (waterWeapon != null && waterWeapon.ActiveState != null)
+                    ? waterWeapon.ActiveState.WaterNormalized
+                    : 1f;
+                if (inWell)
+                {
+                    refillHintText.text = "PRESS [R] TO REFILL WATER & COLOUR";
+                    refillHintText.color = FestivalUIPalette.VibrantCyan;
+                }
+                else if (waterFrac <= 0.001f)
+                {
+                    refillHintText.text = "EMPTY! Go to BLUE WELL & PRESS [R]";
+                    refillHintText.color = FestivalUIPalette.FestivalPink;
+                }
+                else if (waterFrac < 0.25f)
+                {
+                    refillHintText.text = "LOW! Follow BLUE BEACON & PRESS [R]";
+                    refillHintText.color = FestivalUIPalette.MarigoldBright;
+                }
+                else if (waterWeapon != null && !string.IsNullOrEmpty(waterWeapon.LastFireResult) &&
+                         waterWeapon.LastFireResult != "READY" && waterWeapon.LastFireResult != "SUCCESS" &&
+                         waterWeapon.LastFireResult != "REFILLED TO 100%" && waterWeapon.LastFireResult != "REPRESSURIZED" &&
+                         waterWeapon.LastFireResult != "COOLDOWN ACTIVE")
+                {
+                    refillHintText.text = waterWeapon.LastFireResult;
+                    refillHintText.color = FestivalUIPalette.FestivalPink;
+                }
+                else
+                {
+                    refillHintText.text = string.Empty;
+                }
             }
 
             // Mode & Target & Objective

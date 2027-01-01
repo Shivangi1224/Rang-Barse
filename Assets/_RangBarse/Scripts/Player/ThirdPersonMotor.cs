@@ -118,7 +118,7 @@ namespace RangBarse.Player
                 OnAimChanged?.Invoke(isAiming);
             }
 
-            bool wantsSprint = inputReader.IsSprintHeld && !isCrouching && !isAiming && moveInput.y > 0.1f;
+            bool wantsSprint = inputReader.IsSprintHeld && !isCrouching && !isAiming && moveInput.sqrMagnitude > 0.04f;
             if (wantsSprint != isSprinting)
             {
                 isSprinting = wantsSprint;
