@@ -32,7 +32,8 @@ namespace RangBarse.AI
         private WaterBalloonTool waterBalloonTool;
 
         private readonly List<ColorSaturationController> competitors = new List<ColorSaturationController>(12);
-        private readonly List<Vector3> coverPoints = new List<Vector3>(16);
+        private readonly List<Vector3> coverPoints = new List<Vector3>(24);
+        private readonly List<Vector3> refillPositions = new List<Vector3>(4);
         private Transform wellPoint;
 
         private BattleAIPersonalityProfile profile;
@@ -51,6 +52,7 @@ namespace RangBarse.AI
         private float stuckTimer;
         private float smokeCooldown;
         private float lastSaturationSeen;
+        private float navRetryTimer;
         private Vector3 lastProgressPos;
         private bool finalDuelBoost;
         private bool isInitialized;
@@ -97,6 +99,12 @@ namespace RangBarse.AI
                 }
             }
 
+            refillPositions.Clear();
+            if (wellPoint != null)
+            {
+                refillPositions.Add(wellPoint.position);
+            }
+
             CacheComponents();
             activeWeapon = profile.PrimaryWeapon == AIWeaponChoice.SmokeDeploy
                 ? AIWeaponChoice.GulalPouch
@@ -104,7 +112,16 @@ namespace RangBarse.AI
 
             if (agent != null)
             {
+                agent.enabled = true;
                 agent.speed = baseMoveSpeed * profile.MoveSpeedMultiplier;
+                if (!agent.isOnNavMesh && NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 16f, NavMesh.AllAreas))
+                {
+                    agent.Warp(hit.position);
+                }
+                if (agent.isOnNavMesh)
+                {
+                    agent.isStopped = false;
+                }
             }
 
             if (saturation != null)
@@ -309,8 +326,30 @@ namespace RangBarse.AI
 
         private void Update()
         {
-            if (!isInitialized || agent == null || !agent.enabled || !agent.isOnNavMesh)
+            if (!isInitialized || agent == null)
             {
+                return;
+            }
+
+            float dt = Time.deltaTime;
+            if (dt <= 0.0001f) return;
+
+            if (!agent.enabled)
+            {
+                agent.enabled = true;
+            }
+
+            if (!agent.isOnNavMesh)
+            {
+                navRetryTimer -= dt;
+                if (navRetryTimer <= 0f)
+                {
+                    navRetryTimer = 0.5f;
+                    if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 20f, NavMesh.AllAreas))
+                    {
+                        agent.Warp(hit.position);
+                    }
+                }
                 return;
             }
 
@@ -320,9 +359,6 @@ namespace RangBarse.AI
                 StopPichkari();
                 return;
             }
-
-            float dt = Time.deltaTime;
-            if (dt <= 0.0001f) return;
 
             if (attackCooldown > 0f) attackCooldown -= dt;
             if (smokeCooldown > 0f) smokeCooldown -= dt;
@@ -349,12 +385,12 @@ namespace RangBarse.AI
                 return;
             }
 
-            // Refill when low on both water tank and balloons.
-            if (NeedsWellRefill() && wellPoint != null)
+            // Refill when low on both water tank and balloons (routes to nearest station across the arena).
+            if (NeedsWellRefill() && (refillPositions.Count > 0 || wellPoint != null))
             {
                 EnterState(BattleAIState.Refill);
                 StopPichkari();
-                SetDestination(wellPoint.position, false);
+                SetDestination(GetNearestRefillPosition(), false);
                 return;
             }
 
@@ -521,13 +557,15 @@ namespace RangBarse.AI
         private void UpdateSearch(float dt)
         {
             searchTimer -= dt;
-            if (searchTimer <= 0f || agent.remainingDistance < 1.2f)
+            if (searchTimer <= 0f || !agent.hasPath || agent.remainingDistance < 1.8f)
             {
-                searchTimer = UnityEngine.Random.Range(2.2f, 4.2f);
+                searchTimer = UnityEngine.Random.Range(2.0f, 3.8f);
+                // Bias 60% of patrol points toward the lively central Festival Square/streets so all 11 AI keep meeting & fighting.
+                float r = UnityEngine.Random.value < 0.6f ? Mathf.Min(18f, searchRadius) : searchRadius;
                 Vector3 randomPt = new Vector3(
-                    UnityEngine.Random.Range(-searchRadius, searchRadius),
+                    UnityEngine.Random.Range(-r, r),
                     0f,
-                    UnityEngine.Random.Range(-searchRadius, searchRadius));
+                    UnityEngine.Random.Range(-r, r));
                 SetDestination(randomPt, false);
             }
         }
@@ -551,6 +589,44 @@ namespace RangBarse.AI
             }
             coverDestination = best;
             return best;
+        }
+
+        /// <summary>Registers multiple water refill stations and expands patrol radius for larger arenas.</summary>
+        public void ConfigureArenaNavigation(IReadOnlyList<Vector3> waterRefillStations, float patrolRadius)
+        {
+            refillPositions.Clear();
+            if (waterRefillStations != null)
+            {
+                for (int i = 0; i < waterRefillStations.Count; i++)
+                {
+                    refillPositions.Add(waterRefillStations[i]);
+                }
+            }
+
+            if (patrolRadius > 5f)
+            {
+                searchRadius = patrolRadius;
+            }
+        }
+
+        private Vector3 GetNearestRefillPosition()
+        {
+            if (refillPositions.Count > 0)
+            {
+                Vector3 best = refillPositions[0];
+                float bestDistSq = (transform.position - best).sqrMagnitude;
+                for (int i = 1; i < refillPositions.Count; i++)
+                {
+                    float dSq = (transform.position - refillPositions[i]).sqrMagnitude;
+                    if (dSq < bestDistSq)
+                    {
+                        bestDistSq = dSq;
+                        best = refillPositions[i];
+                    }
+                }
+                return best;
+            }
+            return wellPoint != null ? wellPoint.position : transform.position;
         }
 
         private bool NeedsWellRefill()
@@ -590,7 +666,7 @@ namespace RangBarse.AI
             if (agent == null || !agent.isOnNavMesh) return;
             agent.isStopped = false;
             agent.speed = baseMoveSpeed * profile.MoveSpeedMultiplier * (sprint ? sprintBonus : 1f);
-            if (NavMesh.SamplePosition(worldPos, out NavMeshHit hit, 4.0f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(worldPos, out NavMeshHit hit, 12.0f, NavMesh.AllAreas))
             {
                 agent.SetDestination(hit.position);
             }

@@ -324,3 +324,31 @@ Tracking milestones **P01–P18**.
 
 ### Known Issues
 - Temporary Synty rigs are low-poly flat-shaded style (not 75% realistic) and have `0` `.anim` clips on disk until external animation packs are imported; `SimpleHumanoidBoneMotion` provides clean arms-down stride/aim/celebration motion in the interim.
+
+
+## 100m x 100m Indian Holi Festival Neighbourhood (`main`)
+
+### Done
+- Added `Assets/_RangBarse/Scripts/Core/HoliArenaLayout.cs` defining the interconnected `100m x 100m` arena layout across all `10` named districts (`Main Holi Festival Square`, `Indian Residential Streets`, `Colour Bazaar`, `Haveli Complex`, `Rooftop Routes`, `Festival Performance Stage`, `Water Refill Stations`, `Garden Area`, `Food Street`, `Narrow Tactical Alleys`), `12` well-separated spawns, `24` tactical cover points, and `4` water refill stations.
+- Added `Assets/_RangBarse/Editor/HoliNeighbourhoodTextures.cs` generating crisp new decorative PNG textures in `Assets/_RangBarse/Materials/` (`Tex_HoliSandstonePlaza.png`, `Tex_HoliStreetCobble.png`, `Tex_HoliGardenGrass.png`, `Tex_HoliTerracottaRoof.png`, `Tex_HoliRangoli.png`, `Tex_HoliToranBanner.png`) without touching any existing dirty materials.
+- Added `Assets/_RangBarse/Editor/HoliNeighbourhoodBuilder.cs` (`Rang Barse → Art → Build 100m Holi Festival Neighbourhood` and `Restore Legacy Courtyard`): hides legacy `Graybox_Courtyard`/cloth-drip props, assembles `114` verified local Synty prefabs (buildings, shops, stalls, doors, windows, stairs, rooftop decks, trees, bushes, flowers, planters, benches, umbrellas, carts, barrels, baskets, pots, braziers, lamps, wells — zero primitive cube buildings, zero Synty files committed), upgrades all spawned materials to **URP Lit** with original albedo/normal maps + **GPU Instancing** + `StaticEditorFlags.BatchingStatic | ContributeGI` + `LODGroup` distance culling, adds purely decorative rangoli decals, toran banners, dhol stage drums, and pooled ambient gulal/petal particles, configures golden-hour daylight + soft shadows + `ReflectionProbe` + `LightProbeGroup` + restrained Bloom on `Courtyard_VolumeProfile.asset`, and bakes `Courtyard_100m_NavMesh.asset`.
+- Updated `HoliBattlegroundsBootstrap.cs` and `HoliBattleAI.cs` so when `HoliNeighbourhood_100m` is active, competitors use all `12` spawns, `24` cover points, nearest-of-`4` refill stations, and wider `36m` patrol radius.
+- Added `Assets/_RangBarse/Tests/HoliArenaLayoutTests.cs` (`4` EditMode tests).
+- Verified Roslyn compilation: `RUNTIME_EXIT=0`, `EDITOR_EXIT=0` (`0` errors, `0` warnings — fixed 3 Unity 6.7 `CS0618` deprecation warnings on `OccluderStatic`/`OccludeeStatic`), `TESTS_EXIT=0` (`0` errors, `0` warnings), prefab audit `114/114` found, forbidden-term scan `0` hits.
+
+### Next
+- In Unity Editor (`6000.7.0f1`), run `Window → General → Test Runner → EditMode → Run All` (now `100` tests total) if not yet re-run since adding `HoliArenaLayoutTests`.
+
+### Known Issues
+- Local `Assets/SyntyStudios/` packs are stylized low-poly rather than 75%-realistic photogrammetry; no non-Synty Indian architecture packs are installed locally.
+
+## Rooftop Stairs, Humanoid Pose/Grounding, Face Features & AI NavMesh Polish (`main`)
+
+### Done
+- Rebuilt `BuildRooftopRoutes` / `BuildElevatedTerrace` in `HoliNeighbourhoodBuilder.cs` with full-height continuous `14`-step sandstone staircases (`Y = 0..4.2m`), solid under-step bases, terracotta nosing lips, sloped side parapet handrails with coping caps, corner newel posts, smooth flush `NavRamp` colliders, `4` grounded terrace masonry pillars, rear pavilion wall, grounded skybridge columns/parapets, unblocked stair entries, and shifted NW alley props clear of `Rooftop_West`.
+- Rewrote `SimpleHumanoidBoneMotion.cs` using rig-independent character-root-space `Quaternion.FromToRotation` / `Quaternion.AngleAxis` (fixes Synty right arm pointing straight up and `90°`-swapped leg bone axes) plus bind-pose restore and ankle-to-ground clamping.
+- Added `SyntyFaceFeatures.cs` mounted cleanly on Synty `Eyes`/`Head` sockets (glossy sclera, iris, pupil, specular catchlight glints, upper lash lines, sculpted eyebrows, curved smile, rosy cheek blush, signature Holi gulal cheek streaks, optional tilak/bindi, natural blinking, and aiming/celebration expressions; zero colliders).
+- Updated `HoliSyntyRigWiring.cs` (removed early-return skip on existing `SyntyHumanoidVisual`, recursively hides `Visor_Visual`/`KurtaShells`/`HeadBand`/`ID_Headband`/`RoundedFigure`, snaps bounds flush to `Y = 0`, sets `agent.baseOffset = 0f` & `CharacterController.center`, rebinds `WeaponVisualRig`/`ColourWeaponVisualRig`/`WearableAttachmentRig`, and configures `SyntyFaceFeatures`).
+- Updated `WeaponVisualRig.cs`, `ColourWeaponVisualRig.cs`, and `WearableAttachmentRig.cs` with `RebindMount`/`RebindMounts` and clamped `lossyScale` compensation.
+- Updated `HoliBattlegroundsBootstrap.cs` (runtime `HideLegacyShellsRuntime`, keeps cloned `Visor_Visual`/`KurtaShells` hidden, logs active AI & on-NavMesh count) and `HoliBattleAI.cs` (automatic `NavMesh.SamplePosition` + `agent.Warp` recovery, wider `12m` destination sampling, and `60%` central Festival Square patrol bias).
+- Verified Roslyn compilation: `RUNTIME_EXIT=0`, `EDITOR_EXIT=0` (`0` errors, `0` warnings), `TESTS_EXIT=0` (`0` errors, `0` warnings). User verified in Play Mode (`PASS. commit`).

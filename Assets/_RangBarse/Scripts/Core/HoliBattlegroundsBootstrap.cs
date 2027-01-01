@@ -327,11 +327,17 @@ namespace RangBarse.Core
             int needed = Mathf.Max(0, TotalCompetitors - competitors.Count);
             Transform botsParent = templateBot.transform.parent;
 
+            bool isNewNeighbourhood = GameObject.Find(HoliArenaLayout.RootObjectName) != null;
+            int spawnOffsetIndex = 0;
+
             for (int i = 0; i < needed && i < ExtraBotNames.Length; i++)
             {
                 string botName = ExtraBotNames[i];
                 RangColor color = ExtraBotColors[i];
-                Vector3 desiredPos = ExtraSpawnOffsets[i % ExtraSpawnOffsets.Length];
+                Vector3 desiredPos = isNewNeighbourhood
+                    ? HoliArenaLayout.SpawnPoints[(4 + spawnOffsetIndex) % HoliArenaLayout.SpawnPoints.Length]
+                    : ExtraSpawnOffsets[i % ExtraSpawnOffsets.Length];
+                spawnOffsetIndex++;
                 if (NavMesh.SamplePosition(desiredPos, out NavMeshHit hit, 5f, NavMesh.AllAreas))
                 {
                     desiredPos = hit.position;
@@ -352,6 +358,10 @@ namespace RangBarse.Core
                 {
                     clonedRounded.gameObject.SetActive(true);
                 }
+                Transform clonedVisor = clone.transform.Find("Visor_Visual");
+                if (clonedVisor != null) clonedVisor.gameObject.SetActive(false);
+                Transform clonedShells = clone.transform.Find("KurtaShells");
+                if (clonedShells != null) clonedShells.gameObject.SetActive(false);
 
                 NavMeshAgent agent = clone.GetComponent<NavMeshAgent>();
                 if (agent != null && agent.isOnNavMesh)
@@ -369,14 +379,34 @@ namespace RangBarse.Core
 
         private void UpdateAllBotTargets()
         {
+            bool isNewNeighbourhood = GameObject.Find(HoliArenaLayout.RootObjectName) != null;
             GameObject wellObj = GameObject.Find("CentralWell");
             Transform wellTransform = wellObj != null ? wellObj.transform : null;
 
+            Vector3[] activeCoverPoints = isNewNeighbourhood ? HoliArenaLayout.CoverPoints : ArenaCoverPoints;
+            Vector3[] activeRefills = isNewNeighbourhood ? HoliArenaLayout.RefillStationPositions : null;
+            float patrolRadius = isNewNeighbourhood ? 36f : 11.5f;
+
+            // Reposition the three existing scene bots neatly on the 100m map if active.
+            int existingSlot = 1;
             int personalityIndex = 0;
             for (int i = 0; i < competitors.Count; i++)
             {
                 ColorSaturationController sat = competitors[i];
                 if (sat == null || sat == playerSaturation) continue;
+
+                if (isNewNeighbourhood && existingSlot <= 3)
+                {
+                    Vector3 spawn = HoliArenaLayout.SpawnPoints[existingSlot];
+                    if (NavMesh.SamplePosition(spawn, out NavMeshHit hit, 5f, NavMesh.AllAreas))
+                    {
+                        spawn = hit.position;
+                    }
+                    NavMeshAgent navAgent = sat.GetComponent<NavMeshAgent>();
+                    if (navAgent != null && navAgent.isOnNavMesh) navAgent.Warp(spawn);
+                    else sat.transform.position = spawn;
+                    existingSlot++;
+                }
 
                 // Disable legacy cloth-era BotBrain so only the fair HoliBattleAI drives each opponent.
                 BotBrain oldBrain = sat.GetComponent<BotBrain>();
@@ -391,10 +421,24 @@ namespace RangBarse.Core
                     battleAi = sat.gameObject.AddComponent<HoliBattleAI>();
                 }
 
+                battleAi.enabled = true;
                 BattleAIPersonalityType pType = ElevenPersonalities[personalityIndex % ElevenPersonalities.Length];
                 personalityIndex++;
-                battleAi.Configure(pType, aiDifficulty, competitors, wellTransform, ArenaCoverPoints);
+                battleAi.Configure(pType, aiDifficulty, competitors, wellTransform, activeCoverPoints);
+                if (activeRefills != null)
+                {
+                    battleAi.ConfigureArenaNavigation(activeRefills, patrolRadius);
+                }
             }
+
+            int onNavCount = 0;
+            for (int i = 0; i < competitors.Count; i++)
+            {
+                if (competitors[i] == null || competitors[i] == playerSaturation) continue;
+                NavMeshAgent na = competitors[i].GetComponent<NavMeshAgent>();
+                if (na != null && na.isOnNavMesh) onNavCount++;
+            }
+            Debug.Log($"[HoliBattlegrounds] Configured {personalityIndex} active AI opponents ({onNavCount} on NavMesh, 100mMap={isNewNeighbourhood}).");
         }
 
         private static ColorSaturationController EnsureCompetitorComponents(
@@ -482,7 +526,28 @@ namespace RangBarse.Core
                 ExternalRigSwapHandler.Invoke(go, id);
             }
 
+            // Runtime safety pass: ensure legacy visor bar / pink waist shell never stay visible over a Synty rig.
+            if (go.transform.Find("SyntyHumanoidVisual") != null)
+            {
+                HideLegacyShellsRuntime(go);
+            }
+
             return sat;
+        }
+
+        private static void HideLegacyShellsRuntime(GameObject root)
+        {
+            Transform[] children = root.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+            {
+                Transform t = children[i];
+                if (t == null || t == root.transform) continue;
+                string n = t.name;
+                if (n == "Visor_Visual" || n == "KurtaShells" || n == "HeadBand" || n == "ID_Headband" || n == "RoundedFigure")
+                {
+                    t.gameObject.SetActive(false);
+                }
+            }
         }
 
         private void RegisterCompetitor(ColorSaturationController sat)

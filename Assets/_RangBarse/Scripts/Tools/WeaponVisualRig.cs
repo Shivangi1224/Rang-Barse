@@ -24,6 +24,22 @@ namespace RangBarse.Tools
             fallbackMaterial = urpMaterial;
         }
 
+        /// <summary>Re-parents any active weapon visual onto a new hand mount (e.g., after swapping to a Humanoid rig).</summary>
+        public void RebindMount(Transform newMount)
+        {
+            if (newMount == null)
+            {
+                return;
+            }
+
+            mountPoint = newMount;
+            if (activeVisual != null)
+            {
+                activeVisual.transform.SetParent(newMount, false);
+                ApplyHandAlignment(activeVisual.transform, newMount);
+            }
+        }
+
         /// <summary>Builds or swaps the visible geometry for <paramref name="def"/>.</summary>
         public void ShowWeapon(WeaponDefinition def)
         {
@@ -53,12 +69,12 @@ namespace RangBarse.Tools
             visual.localPosition = Vector3.zero;
             visual.localRotation = Quaternion.Euler(0f, 0f, -10f);
 
-            // RightHand is scaled to ~0.13 on RoundedFigure; compensate so weapons remain real-world 1:1 size.
-            Vector3 ps = parent != null ? parent.localScale : Vector3.one;
+            // Compensate scaled bones (e.g. RoundedFigure RightHand ~0.13) safely without exploding size on 1.0x Humanoid bones.
+            Vector3 ps = parent != null ? parent.lossyScale : Vector3.one;
             visual.localScale = new Vector3(
-                Mathf.Abs(ps.x) > 0.001f ? 1f / ps.x : 1f,
-                Mathf.Abs(ps.y) > 0.001f ? 1f / ps.y : 1f,
-                Mathf.Abs(ps.z) > 0.001f ? 1f / ps.z : 1f);
+                1f / Mathf.Clamp(Mathf.Abs(ps.x), 0.12f, 2f),
+                1f / Mathf.Clamp(Mathf.Abs(ps.y), 0.12f, 2f),
+                1f / Mathf.Clamp(Mathf.Abs(ps.z), 0.12f, 2f));
         }
 
         private Transform ResolveDefaultMount()

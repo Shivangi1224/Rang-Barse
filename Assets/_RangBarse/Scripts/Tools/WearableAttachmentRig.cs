@@ -25,6 +25,13 @@ namespace RangBarse.Tools
             fallbackMaterial = urpMat;
         }
 
+        /// <summary>Re-parents wearable mounts onto a new Humanoid rig without clearing the fallback material.</summary>
+        public void RebindMounts(Transform head, Transform hand)
+        {
+            if (head != null) headMount = head;
+            if (hand != null) handMount = hand;
+        }
+
         /// <summary>Attaches the visible cosmetic mesh for <paramref name="def"/> into its slot.</summary>
         public void Attach(WearableItemDefinition def)
         {
@@ -44,12 +51,12 @@ namespace RangBarse.Tools
                 BuildGeometry(visual.transform, def.ItemType, def.AccentColor);
             }
 
-            // Compensate scale when attaching to scaled bones such as RightHand (0.13).
-            Vector3 ps = parent != null ? parent.localScale : Vector3.one;
+            // Compensate scale safely without exploding size on 1.0x Humanoid bones.
+            Vector3 ps = parent != null ? parent.lossyScale : Vector3.one;
             visual.transform.localScale = new Vector3(
-                Mathf.Abs(ps.x) > 0.001f ? 1f / ps.x : 1f,
-                Mathf.Abs(ps.y) > 0.001f ? 1f / ps.y : 1f,
-                Mathf.Abs(ps.z) > 0.001f ? 1f / ps.z : 1f);
+                1f / Mathf.Clamp(Mathf.Abs(ps.x), 0.12f, 2f),
+                1f / Mathf.Clamp(Mathf.Abs(ps.y), 0.12f, 2f),
+                1f / Mathf.Clamp(Mathf.Abs(ps.z), 0.12f, 2f));
             attachedBySlot[def.Slot] = visual;
         }
 

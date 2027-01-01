@@ -22,6 +22,22 @@ namespace RangBarse.Tools
             fallbackMaterial = urpMaterial;
         }
 
+        /// <summary>Re-parents any active colour weapon visual onto a new hand mount (e.g., after swapping to a Humanoid rig).</summary>
+        public void RebindMount(Transform newMount)
+        {
+            if (newMount == null)
+            {
+                return;
+            }
+
+            mountPoint = newMount;
+            if (activeVisual != null)
+            {
+                activeVisual.transform.SetParent(newMount, false);
+                ApplyHandAlignment(activeVisual.transform, newMount);
+            }
+        }
+
         /// <summary>Displays the geometry for <paramref name="def"/>.</summary>
         public void ShowWeapon(ColourWeaponDefinition def)
         {
@@ -68,11 +84,11 @@ namespace RangBarse.Tools
             visual.localPosition = Vector3.zero;
             visual.localRotation = Quaternion.Euler(0f, 0f, -10f);
 
-            Vector3 ps = parent != null ? parent.localScale : Vector3.one;
+            Vector3 ps = parent != null ? parent.lossyScale : Vector3.one;
             visual.localScale = new Vector3(
-                Mathf.Abs(ps.x) > 0.001f ? 1f / ps.x : 1f,
-                Mathf.Abs(ps.y) > 0.001f ? 1f / ps.y : 1f,
-                Mathf.Abs(ps.z) > 0.001f ? 1f / ps.z : 1f);
+                1f / Mathf.Clamp(Mathf.Abs(ps.x), 0.12f, 2f),
+                1f / Mathf.Clamp(Mathf.Abs(ps.y), 0.12f, 2f),
+                1f / Mathf.Clamp(Mathf.Abs(ps.z), 0.12f, 2f));
         }
 
         private void BuildGeometry(Transform root, ColourWeaponType type, UnityEngine.Color tint)

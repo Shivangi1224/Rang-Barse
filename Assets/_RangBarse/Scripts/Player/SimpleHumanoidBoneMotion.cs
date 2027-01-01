@@ -4,8 +4,12 @@ using UnityEngine;
 namespace RangBarse.Player
 {
     /// <summary>
-    /// Lightweight humanoid bone motion driver that prevents T-pose stiffness when an imported
+    /// Rig-independent humanoid bone motion driver that prevents T-pose stiffness when an imported
     /// Humanoid rig does not yet have motion-capture <see cref="AnimationClip"/> assets assigned.
+    /// Computes all arm, leg, knee, and spine rotations in character-root space using bind-pose
+    /// limb vectors (<see cref="Quaternion.FromToRotation"/> and <see cref="Quaternion.AngleAxis"/>)
+    /// so arms always hang naturally down and legs swing strictly forward/backward regardless of
+    /// each rig's local bone axes (Synty, Mixamo, CC4, etc.). Also keeps feet grounded at local Y = 0.
     /// Automatically yields once real clips exist on the <see cref="Animator"/>'s runtime controller.
     /// </summary>
     public class SimpleHumanoidBoneMotion : MonoBehaviour
@@ -15,38 +19,52 @@ namespace RangBarse.Player
         [SerializeField] private ColorSaturationController saturation;
         [SerializeField] private float strideFrequency = 8.5f;
 
+        private Transform characterRoot;
+        private Transform hips;
+        private Transform spine;
         private Transform leftUpperArm;
         private Transform rightUpperArm;
         private Transform leftLowerArm;
         private Transform rightLowerArm;
+        private Transform leftHand;
+        private Transform rightHand;
         private Transform leftUpperLeg;
         private Transform rightUpperLeg;
         private Transform leftLowerLeg;
         private Transform rightLowerLeg;
-        private Transform spine;
+        private Transform leftFoot;
+        private Transform rightFoot;
 
-        private Quaternion lUpperArmBase;
-        private Quaternion rUpperArmBase;
-        private Quaternion lLowerArmBase;
-        private Quaternion rLowerArmBase;
-        private Quaternion lUpperLegBase;
-        private Quaternion rUpperLegBase;
-        private Quaternion lLowerLegBase;
-        private Quaternion rLowerLegBase;
-        private Quaternion spineBase;
+        // Bind-pose local rotations restored each LateUpdate so rotations never drift.
+        private Quaternion spineBind;
+        private Quaternion lUpperArmBind;
+        private Quaternion rUpperArmBind;
+        private Quaternion lLowerArmBind;
+        private Quaternion rLowerArmBind;
+        private Quaternion lUpperLegBind;
+        private Quaternion rUpperLegBind;
+        private Quaternion lLowerLegBind;
+        private Quaternion rLowerLegBind;
 
+        private float baseVisualLocalY;
         private Vector3 lastWorldPos;
         private float cyclePhase;
         private float breathPhase;
         private bool bonesCached;
         private bool hasAssignedClips;
 
-        /// <summary>Wires the humanoid animator and optional player motor.</summary>
-        public void Configure(Animator animator, ThirdPersonMotor playerMotor, ColorSaturationController sat = null)
+        /// <summary>Wires the humanoid animator, optional player motor, saturation controller, and character root.</summary>
+        public void Configure(
+            Animator animator,
+            ThirdPersonMotor playerMotor,
+            ColorSaturationController sat = null,
+            Transform rootOverride = null)
         {
             humanoidAnimator = animator;
             motor = playerMotor;
             saturation = sat;
+            characterRoot = rootOverride != null ? rootOverride : (transform.parent != null ? transform.parent : transform);
+            baseVisualLocalY = transform.localPosition.y;
             bonesCached = false;
             CacheBones();
         }
@@ -54,8 +72,10 @@ namespace RangBarse.Player
         private void Awake()
         {
             if (humanoidAnimator == null) humanoidAnimator = GetComponentInChildren<Animator>(true);
-            if (motor == null) motor = GetComponent<ThirdPersonMotor>();
-            if (saturation == null) saturation = GetComponent<ColorSaturationController>();
+            if (motor == null) motor = GetComponentInParent<ThirdPersonMotor>();
+            if (saturation == null) saturation = GetComponentInParent<ColorSaturationController>();
+            if (characterRoot == null) characterRoot = transform.parent != null ? transform.parent : transform;
+            baseVisualLocalY = transform.localPosition.y;
             CacheBones();
         }
 
@@ -67,28 +87,33 @@ namespace RangBarse.Player
             }
 
             bonesCached = true;
-            lastWorldPos = transform.position;
+            lastWorldPos = characterRoot != null ? characterRoot.position : transform.position;
             hasAssignedClips = CheckForAssignedClips();
 
+            hips = humanoidAnimator.GetBoneTransform(HumanBodyBones.Hips);
+            spine = humanoidAnimator.GetBoneTransform(HumanBodyBones.Spine);
             leftUpperArm = humanoidAnimator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
             rightUpperArm = humanoidAnimator.GetBoneTransform(HumanBodyBones.RightUpperArm);
             leftLowerArm = humanoidAnimator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
             rightLowerArm = humanoidAnimator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            leftHand = humanoidAnimator.GetBoneTransform(HumanBodyBones.LeftHand);
+            rightHand = humanoidAnimator.GetBoneTransform(HumanBodyBones.RightHand);
             leftUpperLeg = humanoidAnimator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
             rightUpperLeg = humanoidAnimator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
             leftLowerLeg = humanoidAnimator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
             rightLowerLeg = humanoidAnimator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
-            spine = humanoidAnimator.GetBoneTransform(HumanBodyBones.Spine);
+            leftFoot = humanoidAnimator.GetBoneTransform(HumanBodyBones.LeftFoot);
+            rightFoot = humanoidAnimator.GetBoneTransform(HumanBodyBones.RightFoot);
 
-            if (leftUpperArm != null) lUpperArmBase = leftUpperArm.localRotation;
-            if (rightUpperArm != null) rUpperArmBase = rightUpperArm.localRotation;
-            if (leftLowerArm != null) lLowerArmBase = leftLowerArm.localRotation;
-            if (rightLowerArm != null) rLowerArmBase = rightLowerArm.localRotation;
-            if (leftUpperLeg != null) lUpperLegBase = leftUpperLeg.localRotation;
-            if (rightUpperLeg != null) rUpperLegBase = rightUpperLeg.localRotation;
-            if (leftLowerLeg != null) lLowerLegBase = leftLowerLeg.localRotation;
-            if (rightLowerLeg != null) rLowerLegBase = rightLowerLeg.localRotation;
-            if (spine != null) spineBase = spine.localRotation;
+            if (spine != null) spineBind = spine.localRotation;
+            if (leftUpperArm != null) lUpperArmBind = leftUpperArm.localRotation;
+            if (rightUpperArm != null) rUpperArmBind = rightUpperArm.localRotation;
+            if (leftLowerArm != null) lLowerArmBind = leftLowerArm.localRotation;
+            if (rightLowerArm != null) rLowerArmBind = rightLowerArm.localRotation;
+            if (leftUpperLeg != null) lUpperLegBind = leftUpperLeg.localRotation;
+            if (rightUpperLeg != null) rUpperLegBind = rightUpperLeg.localRotation;
+            if (leftLowerLeg != null) lLowerLegBind = leftLowerLeg.localRotation;
+            if (rightLowerLeg != null) rLowerLegBind = rightLowerLeg.localRotation;
         }
 
         private bool CheckForAssignedClips()
@@ -120,12 +145,14 @@ namespace RangBarse.Player
                 return;
             }
 
-            Vector3 delta = transform.position - lastWorldPos;
+            Transform root = characterRoot != null ? characterRoot : transform;
+            Vector3 worldPos = root.position;
+            Vector3 delta = worldPos - lastWorldPos;
             delta.y = 0f;
             float speed = delta.magnitude / dt;
-            lastWorldPos = transform.position;
+            lastWorldPos = worldPos;
 
-            float moveFactor = Mathf.Clamp01(speed / 5.2f);
+            float moveFactor = Mathf.Clamp01(speed / 5.0f);
             bool isAiming = motor != null && motor.IsAiming;
             bool isSprinting = motor != null && motor.IsSprinting;
             bool isCrouching = motor != null && motor.IsCrouching;
@@ -138,67 +165,134 @@ namespace RangBarse.Player
             }
 
             float swing = Mathf.Sin(cyclePhase) * moveFactor;
-            float breathe = Mathf.Sin(breathPhase) * 2.0f;
+            float breathe = Mathf.Sin(breathPhase);
 
-            // Relax arms naturally downward from T-pose (approx 68 deg Z drop).
+            // Restore clean bind rotations before applying world-space pose so angles never accumulate.
+            RestoreBindPose();
+
+            Vector3 fwd = root.forward;
+            Vector3 right = root.right;
+            Vector3 up = Vector3.up;
+
+            // Subtle breathing / sprint / crouch lean strictly around character's right axis.
+            if (spine != null)
+            {
+                float leanDeg = isEliminated
+                    ? -6f
+                    : (isSprinting ? 10f * moveFactor : 3f * moveFactor) + (isCrouching ? 16f : 0f) + breathe * 0.9f;
+                spine.rotation = Quaternion.AngleAxis(leanDeg, right) * spine.rotation;
+            }
+
             if (isEliminated)
             {
-                if (leftUpperArm != null) leftUpperArm.localRotation = lUpperArmBase * Quaternion.Euler(0f, 0f, -20f) * Quaternion.Euler(-120f, 0f, 0f);
-                if (rightUpperArm != null) rightUpperArm.localRotation = rUpperArmBase * Quaternion.Euler(0f, 0f, 20f) * Quaternion.Euler(-120f, 0f, 0f);
-                if (spine != null) spine.localRotation = spineBase * Quaternion.Euler(-6f, Mathf.Sin(breathPhase * 2f) * 8f, 0f);
+                // Joyful Holi celebration arms raised forward & outward in a clean V.
+                Vector3 celebL = (up * 0.86f - right * 0.44f + fwd * 0.24f).normalized;
+                Vector3 celebR = (up * 0.86f + right * 0.44f + fwd * 0.24f).normalized;
+                AimLimbToward(leftUpperArm, leftLowerArm, celebL);
+                AimLimbToward(rightUpperArm, rightLowerArm, celebR);
+                AimLimbToward(leftLowerArm, leftHand, (up * 0.94f - right * 0.18f + fwd * 0.25f).normalized);
+                AimLimbToward(rightLowerArm, rightHand, (up * 0.94f + right * 0.18f + fwd * 0.25f).normalized);
+                GroundFeetToRoot(root);
                 return;
             }
 
-            if (leftUpperArm != null)
-            {
-                leftUpperArm.localRotation = lUpperArmBase * Quaternion.Euler(-swing * 26f, 0f, 68f + breathe * 0.5f);
-            }
+            // Relaxed natural downward arm targets in character-root space (never flips upward on any rig!).
+            Vector3 leftUpperDir = (-up * 0.95f - right * (0.18f + breathe * 0.015f) + fwd * (-swing * 0.45f + 0.06f)).normalized;
+            Vector3 rightUpperDir = isAiming
+                ? (fwd * 0.96f + up * 0.06f + right * 0.12f).normalized
+                : (-up * 0.95f + right * (0.18f + breathe * 0.015f) + fwd * (swing * 0.45f + 0.08f)).normalized;
 
-            if (rightUpperArm != null)
-            {
-                float rPitch = isAiming ? -72f : swing * 26f - 18f;
-                float rRoll = isAiming ? -18f : -66f - breathe * 0.5f;
-                rightUpperArm.localRotation = rUpperArmBase * Quaternion.Euler(rPitch, 0f, rRoll);
-            }
+            AimLimbToward(leftUpperArm, leftLowerArm, leftUpperDir);
+            AimLimbToward(rightUpperArm, rightLowerArm, rightUpperDir);
 
-            if (leftLowerArm != null)
-            {
-                leftLowerArm.localRotation = lLowerArmBase * Quaternion.Euler(0f, -14f, 0f);
-            }
+            // Slight natural elbow bend forward.
+            Vector3 leftForeDir = (leftUpperDir + fwd * (0.28f + Mathf.Max(0f, -swing) * 0.22f) + up * 0.08f).normalized;
+            Vector3 rightForeDir = isAiming
+                ? (fwd * 0.99f + up * 0.04f - right * 0.05f).normalized
+                : (rightUpperDir + fwd * (0.34f + Mathf.Max(0f, swing) * 0.22f) + up * 0.10f).normalized;
 
-            if (rightLowerArm != null)
-            {
-                rightLowerArm.localRotation = rLowerArmBase * Quaternion.Euler(0f, isAiming ? 26f : 18f, 0f);
-            }
+            AimLimbToward(leftLowerArm, leftHand, leftForeDir);
+            AimLimbToward(rightLowerArm, rightHand, rightForeDir);
+
+            // Leg swing strictly around character's right axis (immune to Synty's 90-deg-swapped hip bone axes!).
+            float crouchHip = isCrouching ? -34f : 0f;
+            float crouchKnee = isCrouching ? 48f : 0f;
 
             if (leftUpperLeg != null)
             {
-                float crouchBend = isCrouching ? -32f : 0f;
-                leftUpperLeg.localRotation = lUpperLegBase * Quaternion.Euler(swing * 30f + crouchBend, 0f, 0f);
+                leftUpperLeg.rotation = Quaternion.AngleAxis(-swing * 32f + crouchHip, right) * leftUpperLeg.rotation;
             }
-
             if (rightUpperLeg != null)
             {
-                float crouchBend = isCrouching ? -32f : 0f;
-                rightUpperLeg.localRotation = rUpperLegBase * Quaternion.Euler(-swing * 30f + crouchBend, 0f, 0f);
+                rightUpperLeg.rotation = Quaternion.AngleAxis(swing * 32f + crouchHip, right) * rightUpperLeg.rotation;
             }
-
             if (leftLowerLeg != null)
             {
-                float knee = Mathf.Max(0f, -swing) * 32f + (isCrouching ? 44f : 0f);
-                leftLowerLeg.localRotation = lLowerLegBase * Quaternion.Euler(knee, 0f, 0f);
+                float kneeL = Mathf.Max(0f, -swing) * 34f + crouchKnee;
+                leftLowerLeg.rotation = Quaternion.AngleAxis(kneeL, right) * leftLowerLeg.rotation;
             }
-
             if (rightLowerLeg != null)
             {
-                float knee = Mathf.Max(0f, swing) * 32f + (isCrouching ? 44f : 0f);
-                rightLowerLeg.localRotation = rLowerLegBase * Quaternion.Euler(knee, 0f, 0f);
+                float kneeR = Mathf.Max(0f, swing) * 34f + crouchKnee;
+                rightLowerLeg.rotation = Quaternion.AngleAxis(kneeR, right) * rightLowerLeg.rotation;
             }
 
-            if (spine != null)
+            GroundFeetToRoot(root);
+        }
+
+        private void RestoreBindPose()
+        {
+            if (spine != null) spine.localRotation = spineBind;
+            if (leftUpperArm != null) leftUpperArm.localRotation = lUpperArmBind;
+            if (rightUpperArm != null) rightUpperArm.localRotation = rUpperArmBind;
+            if (leftLowerArm != null) leftLowerArm.localRotation = lLowerArmBind;
+            if (rightLowerArm != null) rightLowerArm.localRotation = rLowerArmBind;
+            if (leftUpperLeg != null) leftUpperLeg.localRotation = lUpperLegBind;
+            if (rightUpperLeg != null) rightUpperLeg.localRotation = rUpperLegBind;
+            if (leftLowerLeg != null) leftLowerLeg.localRotation = lLowerLegBind;
+            if (rightLowerLeg != null) rightLowerLeg.localRotation = rLowerLegBind;
+        }
+
+        private static void AimLimbToward(Transform limb, Transform childJoint, Vector3 desiredWorldDir)
+        {
+            if (limb == null || childJoint == null)
             {
-                float lean = (isSprinting ? 10f * moveFactor : 3f * moveFactor) + (isCrouching ? 16f : 0f);
-                spine.localRotation = spineBase * Quaternion.Euler(lean + breathe * 0.35f, 0f, 0f);
+                return;
+            }
+
+            Vector3 currentDir = childJoint.position - limb.position;
+            if (currentDir.sqrMagnitude < 0.0001f || desiredWorldDir.sqrMagnitude < 0.0001f)
+            {
+                return;
+            }
+
+            Quaternion delta = Quaternion.FromToRotation(currentDir.normalized, desiredWorldDir.normalized);
+            limb.rotation = delta * limb.rotation;
+        }
+
+        private void GroundFeetToRoot(Transform root)
+        {
+            if (leftFoot == null && rightFoot == null)
+            {
+                return;
+            }
+
+            // Foot bone sits at ankle (~0.08m above sole of shoe), so keep lowest ankle at root.y + 0.08m.
+            float lowestFootY = float.MaxValue;
+            if (leftFoot != null && leftFoot.position.y < lowestFootY) lowestFootY = leftFoot.position.y;
+            if (rightFoot != null && rightFoot.position.y < lowestFootY) lowestFootY = rightFoot.position.y;
+            if (lowestFootY == float.MaxValue)
+            {
+                return;
+            }
+
+            float targetAnkleY = root.position.y + 0.085f;
+            float correction = targetAnkleY - lowestFootY;
+            if (Mathf.Abs(correction) > 0.005f && Mathf.Abs(correction) < 1.2f)
+            {
+                Vector3 lp = transform.localPosition;
+                lp.y = Mathf.Clamp(lp.y + correction, baseVisualLocalY - 0.5f, baseVisualLocalY + 0.9f);
+                transform.localPosition = lp;
             }
         }
     }
