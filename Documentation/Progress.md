@@ -352,3 +352,14 @@ Tracking milestones **P01–P18**.
 - Updated `WeaponVisualRig.cs`, `ColourWeaponVisualRig.cs`, and `WearableAttachmentRig.cs` with `RebindMount`/`RebindMounts` and clamped `lossyScale` compensation.
 - Updated `HoliBattlegroundsBootstrap.cs` (runtime `HideLegacyShellsRuntime`, keeps cloned `Visor_Visual`/`KurtaShells` hidden, logs active AI & on-NavMesh count) and `HoliBattleAI.cs` (automatic `NavMesh.SamplePosition` + `agent.Warp` recovery, wider `12m` destination sampling, and `60%` central Festival Square patrol bias).
 - Verified Roslyn compilation: `RUNTIME_EXIT=0`, `EDITOR_EXIT=0` (`0` errors, `0` warnings), `TESTS_EXIT=0` (`0` errors, `0` warnings). User verified in Play Mode (`PASS. commit`).
+
+## Environment Integration & Git Safety Audit (`main`)
+
+### Done
+- Audited `Courtyard.unity`: confirmed `HoliNeighbourhood_100m` is integrated with all `10` districts (`00_Ground_And_Streets` through `12_Ambient_Gulal_Petals`), `Rooftop_East`/`Rooftop_West`/`Rooftop_Bridge`, all `4` refill stations (new `CentralWell` active, legacy `CentralWell` inactive), `ReflectionProbe_Neighbourhood`, `LightProbeGroup_Neighbourhood`, `Courtyard_100m_NavMesh.asset` wired on `NavMeshBootstrap`, and all `6` legacy graybox/cloth-drip roots disabled (`Graybox_Courtyard`, `HaveliArtDressing`, `FestivalProps`, `BalconyLipPigments`, `DripSystem`, `DripGroundAnchors`).
+- Verified `63/63` unique script GUIDs in `Courtyard.unity` resolve (`0` missing scripts) and `43/43` `Mat_NB_*.mat` materials use `Universal Render Pipeline/Lit` (`0` missing BaseMap GUIDs, `0` pink shaders).
+- Separated `Assets/_RangBarse/Materials/Neighbourhood/`: committed only the `11` self-contained URP materials (`Tex_Holi*` textures or color-only, `0` Synty references) + `Neighbourhood.meta`; preserved the `32` Synty-textured `Mat_NB_*.mat` materials and mixed `Courtyard.unity` locally without deleting, resetting, or force-adding third-party assets.
+
+### Known Issues
+- `Courtyard.unity` contains mixed pre-existing changes + local Synty prefab references (`+79,201 / -28,171` lines) and `Visor_Visual` (`1x`) / `KurtaShells` (`2x`) remain saved active inside the scene file (automatically hidden at runtime/Play Mode by `HoliBattlegroundsBootstrap.HideLegacyShellsRuntime` and `HoliSyntyRigWiring.HideLegacyPlaceholders`).
+- Local `Assets/SyntyStudios/` remains stylized low-poly rather than 75% photogrammetry.
